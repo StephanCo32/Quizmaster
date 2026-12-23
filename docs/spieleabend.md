@@ -3,7 +3,8 @@
 ## Vorbereitung
 
 1. Als Host unter `/host` anmelden (Magic Link).
-2. Für das Bildunterschriften-Spiel: Bilder mit offizieller Unterschrift im Content-Bereich anlegen.
+2. Für das Bildunterschriften-Spiel: unter `/host/templates` eigene Fotos hochladen (oder einen
+   Bild-Link einfügen) und je eine offizielle Unterschrift dazu schreiben.
 3. Für das Duell um die Geld: unter `/host/duell/fragen` Fragen anlegen, importieren oder die
    Beispielfragen laden. „Alle als Datei sichern“ speichert die Bibliothek.
 4. Fernseher oder Beamer bereitstellen. Für Ton einmal auf der Anzeige „Ton an“ bzw. „Sound on“

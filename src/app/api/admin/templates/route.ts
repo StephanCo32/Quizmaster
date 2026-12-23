@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { pictureUrlSchema } from "@/lib/admin/picture-url";
 import { getContentAdmin } from "@/lib/host/session";
 import { createPictureCaptionTemplate, listPictureCaptionTemplates } from "@/lib/admin/templates";
 
-const createSchema = z.object({ commandId: z.string().uuid(), name: z.string().trim().min(1).max(100), pictureUrl: z.string().url().refine((value) => value.startsWith("https://")), officialCaption: z.string().trim().min(1).max(280) });
+const createSchema = z.object({ commandId: z.string().uuid(), name: z.string().trim().min(1).max(100), pictureUrl: pictureUrlSchema, officialCaption: z.string().trim().min(1).max(280) });
 
 export async function GET() {
     const admin = await getContentAdmin();

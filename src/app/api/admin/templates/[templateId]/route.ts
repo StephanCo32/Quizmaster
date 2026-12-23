@@ -1,9 +1,10 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { pictureUrlSchema } from "@/lib/admin/picture-url";
 import { getContentAdmin } from "@/lib/host/session";
 import { deletePictureCaptionTemplate, updatePictureCaptionTemplate } from "@/lib/admin/templates";
 
-const updateSchema = z.object({ commandId: z.string().uuid(), expectedRevision: z.number().int().nonnegative(), name: z.string().trim().min(1).max(100), pictureUrl: z.string().url().refine((value) => value.startsWith("https://")), officialCaption: z.string().trim().min(1).max(280) });
+const updateSchema = z.object({ commandId: z.string().uuid(), expectedRevision: z.number().int().nonnegative(), name: z.string().trim().min(1).max(100), pictureUrl: pictureUrlSchema, officialCaption: z.string().trim().min(1).max(280) });
 const deleteSchema = z.object({ commandId: z.string().uuid(), expectedRevision: z.number().int().nonnegative() });
 
 export async function PUT(request: Request, context: { params: Promise<{ templateId: string }> }) {
