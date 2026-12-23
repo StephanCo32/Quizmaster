@@ -16,3 +16,9 @@ export async function publishLobbyInvalidation(invalidation: LobbyInvalidation) 
         await supabase.removeChannel(channel).catch(() => undefined);
     }
 }
+
+// A snapshot read reports the round it advanced, exactly once per expiry, so other screens can follow.
+export async function announceAdvancedRound<T extends { advanced: LobbyInvalidation | null }>({ advanced, ...snapshot }: T) {
+    if (advanced) await publishLobbyInvalidation(advanced);
+    return snapshot;
+}

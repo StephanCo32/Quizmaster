@@ -6,18 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useEffectEvent, useState } from "react";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
-import type { ActivePictureCaptionRound, DisplayMemberProjection, DisplayPartyProjection, DisplayPictureCaptionCandidate, PictureCaptionCompletion, PictureCaptionResult, PictureCaptionRevealCandidate } from "@/lib/supabase/database.types";
-
-type DisplayProjection = {
-    canonicalCode: string;
-    party: DisplayPartyProjection;
-    roster: DisplayMemberProjection[];
-    activeRound: ActivePictureCaptionRound | null;
-    completion: PictureCaptionCompletion | null;
-    candidates: DisplayPictureCaptionCandidate[];
-    revealCandidates: PictureCaptionRevealCandidate[];
-    results: PictureCaptionResult[];
-};
+import type { ActivePictureCaptionRound, DisplayMemberProjection, DisplayPartyProjection, DisplayPartySnapshot, DisplayPictureCaptionCandidate, PictureCaptionCompletion, PictureCaptionResult, PictureCaptionRevealCandidate } from "@/lib/supabase/database.types";
 
 const LOBBY_MEMBER_LIMIT = 8;
 
@@ -44,7 +33,7 @@ export function DisplayOverview({ initialParty, initialRoster, initialActiveRoun
             throw new Error("display_session_unavailable");
         }
         if (!response.ok) throw new Error("display_projection_unavailable");
-        const projection = await response.json() as DisplayProjection;
+        const projection = await response.json() as DisplayPartySnapshot;
         if (projection.canonicalCode !== party.party_code) {
             router.replace(`/display/${projection.canonicalCode}`);
             return;

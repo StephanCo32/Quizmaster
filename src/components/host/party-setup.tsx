@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DialogFrame } from "@/components/ui/dialog-frame";
-import type { HostPictureCaptionBallot, HostPictureCaptionCompletion, HostPictureCaptionRevealCandidate, HostPictureCaptionTemplate, PartyMemberProjection, PartyProjection, PictureCaptionRound, PictureCaptionSubmission } from "@/lib/supabase/database.types";
+import type { HostPartySnapshot, HostPictureCaptionBallot, HostPictureCaptionCompletion, HostPictureCaptionRevealCandidate, HostPictureCaptionTemplate, PartyMemberProjection, PartyProjection, PictureCaptionRound, PictureCaptionSubmission } from "@/lib/supabase/database.types";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
 
@@ -47,30 +47,19 @@ export function PartySetup({
   const [revealCandidates, setRevealCandidates] = useState(initialRevealCandidates);
 
   async function refresh() {
-    const response = await fetch(`/api/host/parties/${party.party_id}/lobby`, {
+    const response = await fetch(`/api/host/parties/${party.party_id}/snapshot`, {
       cache: "no-store",
     });
     if (!response.ok) throw new Error("host_projection_unavailable");
-    const projection = (await response.json()) as {
-      party: PartyProjection;
-      roster: PartyMemberProjection[];
-    };
-    setParty(projection.party);
-    setRoster(projection.roster);
-    const roundsResponse = await fetch(`/api/host/parties/${party.party_id}/rounds`, { cache: "no-store" });
-    if (!roundsResponse.ok) throw new Error("round_projection_unavailable");
-    const roundProjection = await roundsResponse.json() as { rounds: PictureCaptionRound[]; templates: HostPictureCaptionTemplate[] };
-    setRounds(roundProjection.rounds); setTemplates(roundProjection.templates);
-    const captionsResponse = await fetch(`/api/host/parties/${party.party_id}/captions`, { cache: "no-store" });
-    if (!captionsResponse.ok) throw new Error("caption_projection_unavailable");
-    const captions = await captionsResponse.json() as { submissions: PictureCaptionSubmission[]; completion: HostPictureCaptionCompletion | null };
-    setSubmissions(captions.submissions); setCompletion(captions.completion);
-    const ballotsResponse = await fetch(`/api/host/parties/${party.party_id}/ballots`, { cache: "no-store" });
-    if (!ballotsResponse.ok) throw new Error("ballot_projection_unavailable");
-    setBallots((await ballotsResponse.json() as { ballots: HostPictureCaptionBallot[] }).ballots);
-    const revealResponse = await fetch(`/api/host/parties/${party.party_id}/results`, { cache: "no-store" });
-    if (!revealResponse.ok) throw new Error("reveal_projection_unavailable");
-    setRevealCandidates((await revealResponse.json() as { candidates: HostPictureCaptionRevealCandidate[] }).candidates);
+    const snapshot = (await response.json()) as HostPartySnapshot;
+    setParty(snapshot.party);
+    setRoster(snapshot.roster);
+    setRounds(snapshot.rounds);
+    setTemplates(snapshot.templates);
+    setSubmissions(snapshot.submissions);
+    setCompletion(snapshot.completion);
+    setBallots(snapshot.ballots);
+    setRevealCandidates(snapshot.revealCandidates);
   }
 
   const connectionState = useLobbySynchronization({

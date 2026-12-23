@@ -19,6 +19,7 @@ type RealtimeClient = {
 type LobbySubscriptionOptions = {
     client: RealtimeClient;
     gameSessionId: string;
+    isPlayer?: boolean;
     getRevision: () => number;
     refetch: () => Promise<void>;
     onConnectionState: (state: LobbyConnectionState) => void;
@@ -75,6 +76,7 @@ export function subscribeToLobby(options: LobbySubscriptionOptions) {
         .on("broadcast", { event: lobbyInvalidationEvent }, (message) => {
             if (disposed) return;
             if (!isLobbyInvalidation(message.payload)) return;
+            if (options.isPlayer && message.payload.affectsPlayers === false) return;
             if (message.payload.gameSessionId !== options.gameSessionId || message.payload.revision <= Math.max(options.getRevision(), newestRevision)) return;
             newestRevision = message.payload.revision;
             pendingRevision = message.payload.revision;

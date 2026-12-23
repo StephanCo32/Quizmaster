@@ -144,6 +144,38 @@ export type PictureCaptionResult = { caption: string; points: number; is_leader:
 export type PictureCaptionRevealCandidate = { candidate_id: string; letter: string; caption: string; is_official: boolean | null; revealed: boolean; author_nicknames: string[] | null; author_colors: string[] | null; voter_nicknames: string[] | null; voter_colors: string[] | null; game_session_id: string; session_revision: number };
 export type HostPictureCaptionRevealCandidate = Omit<PictureCaptionRevealCandidate, "is_official"> & { is_official: boolean };
 
+export type AdvancedRound = { gameSessionId: string; revision: number } | null;
+
+export type PlayerPartySnapshot = {
+    canonicalCode: string;
+    roster: PartyMemberProjection[];
+    activeRound: ActivePictureCaptionRound | null;
+    submission: { caption: string } | null;
+    candidates: PictureCaptionCandidate[];
+};
+
+export type DisplayPartySnapshot = {
+    canonicalCode: string;
+    party: DisplayPartyProjection;
+    roster: DisplayMemberProjection[];
+    activeRound: ActivePictureCaptionRound | null;
+    completion: PictureCaptionCompletion | null;
+    candidates: DisplayPictureCaptionCandidate[];
+    revealCandidates: PictureCaptionRevealCandidate[];
+    results: PictureCaptionResult[];
+};
+
+export type HostPartySnapshot = {
+    party: PartyProjection;
+    roster: PartyMemberProjection[];
+    rounds: PictureCaptionRound[];
+    templates: HostPictureCaptionTemplate[];
+    submissions: PictureCaptionSubmission[];
+    completion: HostPictureCaptionCompletion | null;
+    ballots: HostPictureCaptionBallot[];
+    revealCandidates: HostPictureCaptionRevealCandidate[];
+};
+
 export type Database = {
     public: {
         Tables: Record<string, never>;
@@ -211,7 +243,10 @@ export type Database = {
             host_picture_caption_round_picture: { Args: { p_host_id: string; p_party_id: string; p_round_id: string }; Returns: string | null };
             player_picture_caption_round_picture: { Args: { p_player_id: string; p_party_code: string; p_round_id: string }; Returns: string | null };
             display_picture_caption_round_picture: { Args: { p_display_session_id: string; p_party_code: string; p_round_id: string }; Returns: string | null };
-            submit_picture_caption: { Args: { p_player_id: string; p_party_code: string; p_command_id: string; p_round_id: string; p_caption: string }; Returns: LobbyCommandResult[] };
+            submit_picture_caption: { Args: { p_player_id: string; p_party_code: string; p_command_id: string; p_round_id: string; p_caption: string }; Returns: (LobbyCommandResult & { affects_players: boolean })[] };
+            player_party_snapshot: { Args: { p_player_id: string; p_party_code: string }; Returns: (PlayerPartySnapshot & { advanced: AdvancedRound }) | null };
+            display_party_snapshot: { Args: { p_display_session_id: string; p_party_code: string }; Returns: (DisplayPartySnapshot & { advanced: AdvancedRound }) | null };
+            host_party_snapshot: { Args: { p_host_id: string; p_party_id: string }; Returns: HostPartySnapshot | null };
             player_picture_caption_submission_projection: { Args: { p_player_id: string; p_party_code: string }; Returns: { caption: string; submitted_at: string; updated_at: string; game_session_id: string; session_revision: number }[] };
             host_picture_caption_submissions_projection: { Args: { p_host_id: string; p_party_id: string }; Returns: PictureCaptionSubmission[] };
             remove_picture_caption_submission: { Args: { p_host_id: string; p_party_id: string; p_submission_id: string; p_command_id: string; p_expected_revision: number }; Returns: LobbyCommandResult[] };

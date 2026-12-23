@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { canWriteLobby, subscribeToLobby, type LobbyConnectionState } from "./lobby-subscription";
 
-function harness(revision = 3) {
+function harness(revision = 3, isPlayer = false) {
     let broadcast: ((message: { payload?: unknown }) => void) | undefined;
     let status: ((status: string) => void) | undefined;
     const channel = {
@@ -11,12 +11,21 @@ function harness(revision = 3) {
     const client = { channel: vi.fn(() => channel), removeChannel: vi.fn().mockResolvedValue("ok") };
     const refetch = vi.fn<() => Promise<void>>().mockResolvedValue();
     const states: LobbyConnectionState[] = [];
-    const unsubscribe = subscribeToLobby({ client, gameSessionId: "session-1", getRevision: () => revision, refetch, onConnectionState: (state) => states.push(state) });
+    const unsubscribe = subscribeToLobby({ client, gameSessionId: "session-1", isPlayer, getRevision: () => revision, refetch, onConnectionState: (state) => states.push(state) });
     return { broadcast: (payload: unknown) => broadcast?.({ payload }), client, refetch, states, status: (value: string) => status?.(value), setRevision: (value: number) => { revision = value; }, unsubscribe };
 }
 
 describe("Lobby subscription", () => {
     afterEach(() => vi.useRealTimers());
+
+    it.each([[true, 0], [false, 1]])("skips events that do not affect phones (Player: %s)", async (isPlayer, refetches) => {
+        vi.useFakeTimers();
+        const subscription = harness(3, isPlayer);
+        subscription.broadcast({ gameSessionId: "session-1", revision: 4, affectsPlayers: false });
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(subscription.refetch).toHaveBeenCalledTimes(refetches);
+        await subscription.unsubscribe();
+    });
 
     it("ignores stale, foreign, malformed and duplicate invalidations", async () => {
         vi.useFakeTimers();

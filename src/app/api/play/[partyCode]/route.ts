@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getPlayerId } from "@/lib/player/identity";
-import { changeNickname, getPlayerPartyCanonicalCode, getPlayerPartyLobby, getPlayerPictureCaptionCandidates, getPlayerPictureCaptionResults, getPlayerPictureCaptionRound, getPlayerPictureCaptionSubmission, setReady } from "@/lib/player/parties";
+import { changeNickname, getPlayerPartySnapshot, setReady } from "@/lib/player/parties";
 import { publishLobbyInvalidation } from "@/lib/realtime/lobby-invalidation";
 
 const commandSchema = z.object({ commandId: z.string().uuid(), expectedRevision: z.number().int().nonnegative() });
@@ -13,11 +13,8 @@ export async function GET(_request: Request, context: { params: Promise<{ partyC
     const { partyCode } = await context.params;
     if (!playerId) return NextResponse.json({ error: "not_found" }, { status: 404 });
     try {
-        const canonicalCode = await getPlayerPartyCanonicalCode(playerId, partyCode);
-        if (!canonicalCode) return NextResponse.json({ error: "not_found" }, { status: 404 });
-        const activeRound = await getPlayerPictureCaptionRound(playerId, canonicalCode);
-        const [roster, submission, candidates, results] = await Promise.all([getPlayerPartyLobby(playerId, canonicalCode), getPlayerPictureCaptionSubmission(playerId, canonicalCode), getPlayerPictureCaptionCandidates(playerId, canonicalCode), getPlayerPictureCaptionResults(playerId, canonicalCode)]);
-        return NextResponse.json({ canonicalCode, roster, activeRound, submission, candidates, results });
+        const snapshot = await getPlayerPartySnapshot(playerId, partyCode);
+        return snapshot ? NextResponse.json(snapshot) : NextResponse.json({ error: "not_found" }, { status: 404 });
     }
     catch { return NextResponse.json({ error: "not_found" }, { status: 404 }); }
 }

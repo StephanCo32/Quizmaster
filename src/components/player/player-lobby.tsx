@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { isStaleRoster } from "@/lib/player/roster";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
-import type { ActivePictureCaptionRound, PartyMemberProjection, PictureCaptionCandidate } from "@/lib/supabase/database.types";
+import type { ActivePictureCaptionRound, PartyMemberProjection, PictureCaptionCandidate, PlayerPartySnapshot } from "@/lib/supabase/database.types";
 
 export function PlayerLobby({
   partyCode,
@@ -38,6 +38,7 @@ export function PlayerLobby({
   const connectionState = useLobbySynchronization({
     gameSessionId: member?.game_session_id ?? "unavailable",
     revision,
+    isPlayer: true,
     refetch: refresh,
   });
   const canWrite = canWriteLobby(connectionState);
@@ -99,13 +100,7 @@ export function PlayerLobby({
       cache: "no-store",
     });
     if (!response.ok) throw new Error("player_projection_unavailable");
-    const projection = (await response.json()) as {
-      canonicalCode: string;
-      roster: PartyMemberProjection[];
-      activeRound: ActivePictureCaptionRound | null;
-      submission: { caption: string } | null;
-      candidates: PictureCaptionCandidate[];
-    };
+    const projection = (await response.json()) as PlayerPartySnapshot;
     if (projection.canonicalCode !== partyCode) {
       router.replace(`/play/${projection.canonicalCode}`);
       return;
