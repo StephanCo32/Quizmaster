@@ -10,6 +10,9 @@
    Für viele Fragen auf einmal: „Vorlage herunterladen“, in Excel ausfüllen (eine Frage pro Zeile,
    Spalten Frage, Antwort, Einheit, Kategorie, Hinweis 1 bis 6), als CSV speichern und
    „CSV importieren“. Bereits vorhandene Fragen werden übersprungen.
+   Fertige Schätzfragen liegen in [fragen/schaetzfragen.csv](fragen/schaetzfragen.csv): 92 Stück mit
+   zwei Hinweisen und Quelle. Die Antworten stammen aus Suchergebnissen zu den genannten Seiten; wirf
+   vor dem Abend trotzdem einen Blick auf die, die du spielst.
 4. Fernseher oder Beamer bereitstellen. Für Ton einmal auf der Anzeige „Ton an“ bzw. „Sound on“
    klicken (Browser erlauben Ton erst nach einem Klick).
 
