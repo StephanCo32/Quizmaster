@@ -1640,3 +1640,65 @@ h1 {
 .display-ranking li.display-ranking-leader { border-color: var(--broadcast-yellow); box-shadow: 6px 6px 0 var(--broadcast-yellow); }
 .turn-banner-active .vote-letter { color: var(--broadcast-paper); background: var(--broadcast-deep); }
 .turn-banner-active .vote-letter[aria-pressed="true"] { color: var(--broadcast-deep); background: var(--broadcast-pink); }
+
+/* Duell um die Geld: public screen */
+.duel-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 2vh; height: 100svh; padding: clamp(20px, 3vw, 56px); overflow: hidden; color: #f9fbff; background: radial-gradient(circle at 50% 0%, #3a3560 0%, #171821 62%); font-family: "Trebuchet MS", "Segoe UI", sans-serif; }
+.duel-screen-header { display: flex; justify-content: space-between; gap: 24px; font-size: clamp(16px, 1.6vw, 30px); font-weight: 800; text-transform: uppercase; }
+.duel-screen-header strong { color: #f6dc6f; }
+.duel-live { color: #75e6b5; font-size: 0.7em; }
+.duel-live-off { color: #ff6b6b; }
+.duel-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vh; min-height: 0; overflow: hidden; text-align: center; }
+.duel-screen h1.duel-question { max-width: 24ch; margin: 0; font-size: clamp(34px, 4.6vw, 96px); font-weight: 800; line-height: 1.08; }
+.duel-screen h1.duel-question-long { max-width: 34ch; font-size: clamp(28px, 3.2vw, 68px); }
+.duel-screen h1.duel-idle { color: #c8c9d5; }
+.duel-hints { display: grid; gap: 1.2vh; margin: 0; padding: 0; list-style: none; }
+.duel-hints li { padding: 1.2vh 2vw; font-size: clamp(20px, 2.2vw, 44px); background: #34354a; border: 2px solid #66677b; animation: duel-in 0.45s ease-out; }
+.duel-hints li span { margin-right: 1vw; color: #f895c4; font-size: 0.6em; font-weight: 800; text-transform: uppercase; }
+.duel-answer { margin: 0; padding: 0.5vh 3vw; color: #171821; background: #f6dc6f; box-shadow: 10px 10px 0 #f895c4; font-size: clamp(48px, 7vw, 144px); font-weight: 900; animation: duel-pop 0.6s cubic-bezier(0.2, 1.6, 0.4, 1); }
+.duel-answer small { font-size: 0.4em; }
+.duel-pot { margin: 0; color: #c8c9d5; font-size: clamp(20px, 2vw, 40px); text-transform: uppercase; }
+.duel-pot strong { color: #75e6b5; font-size: 1.5em; }
+.duel-players { display: grid; gap: 1vw; margin: 0; padding: 0; list-style: none; }
+.duel-players li { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 1.4vh 1vw; background: #27283a; border: 2px solid #66677b; border-top-width: 10px; }
+.duel-players li.duel-leader { box-shadow: 0 0 0 3px #f6dc6f; }
+.duel-players li.duel-folded { opacity: 0.55; }
+.duel-players li.duel-out { opacity: 0.35; filter: grayscale(1); }
+.duel-name { max-width: 100%; overflow: hidden; font-size: clamp(18px, 2vw, 38px); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.duel-money { font-size: clamp(30px, 3.6vw, 76px); font-variant-numeric: tabular-nums; animation: duel-pop 0.5s ease-out; }
+.duel-stake { color: #f895c4; font-size: clamp(14px, 1.3vw, 26px); font-weight: 800; text-transform: uppercase; }
+@keyframes duel-in { from { opacity: 0; transform: translateY(16px); } }
+@keyframes duel-pop { from { transform: scale(0.7); } }
+@media (prefers-reduced-motion: reduce) { .duel-hints li, .duel-answer, .duel-money { animation: none; } }
+
+/* Duell um die Geld: Host pages */
+.duel-nav { display: flex; flex-wrap: wrap; gap: 16px; }
+.duel-admin a.broadcast-brand { text-decoration: none; color: inherit; }
+.duel-admin-body { max-width: 1500px; margin: 0 auto; padding: clamp(14px, 3vw, 36px); }
+.duel-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 20px; align-items: start; }
+.duel-columns > section { display: grid; gap: 20px; min-width: 0; }
+.duel-form { display: grid; gap: 14px; margin: 0; }
+.duel-form h2 { margin: 0; font-size: 22px; }
+.duel-form label { display: grid; gap: 6px; min-width: 0; font-weight: 700; }
+.duel-form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; }
+.duel-buttons, .duel-title-row, .duel-ante, .duel-bet { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.duel-title-row { justify-content: space-between; }
+.duel-admin .duel-title-row h1 { margin: 6px 0 14px; font-size: 30px; }
+.duel-admin button:disabled { opacity: 0.45; cursor: default; }
+.duel-ante { align-items: end; }
+.duel-admin .duel-ante input { width: 120px; }
+.duel-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.duel-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; background: #2b2c40; border: 1px solid #66677b; }
+.duel-list li > div { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
+.duel-list li > div > span { display: block; color: #c8c9d5; font-size: 13px; }
+.duel-list li.duel-used { opacity: 0.55; }
+.duel-picker { max-height: 60vh; overflow: auto; }
+.duel-secret { margin: 0; color: #f6dc6f; }
+.duel-secret strong { font-size: 24px; }
+.duel-hint-list { display: grid; gap: 6px; margin: 0; padding-left: 22px; color: #9a9bae; }
+.duel-hint-list li.duel-hint-shown { color: #75e6b5; font-weight: 700; }
+.duel-live-question { border-color: #75e6b5; }
+.duel-money-list li > div { flex-basis: 140px; }
+.duel-admin .duel-bet input { width: 96px; padding: 8px; }
+.duel-admin .duel-form label.duel-check { display: flex; align-items: center; gap: 4px; font-weight: 400; }
+.duel-admin .duel-check input { width: auto; }
+.duel-money-button { padding: 0; color: inherit; background: none; border: 0; border-bottom: 1px dashed currentColor; cursor: pointer; }

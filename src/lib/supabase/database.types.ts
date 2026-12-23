@@ -1,3 +1,4 @@
+import type { DuelState } from "@/lib/duel/game";
 export type PartyProjection = {
     party_id: string;
     party_code: string;
@@ -176,9 +177,42 @@ export type HostPartySnapshot = {
     revealCandidates: HostPictureCaptionRevealCandidate[];
 };
 
+export type DuelQuestionRow = {
+    id: string;
+    host_id: string;
+    prompt: string;
+    answer: string;
+    unit: string;
+    hints: string[];
+    category: string;
+    created_at: string;
+};
+
+export type DuelGameRow = {
+    id: string;
+    host_id: string;
+    title: string;
+    state: DuelState;
+    revision: number;
+    created_at: string;
+};
+
 export type Database = {
     public: {
-        Tables: Record<string, never>;
+        Tables: {
+            duel_questions: {
+                Row: DuelQuestionRow;
+                Insert: Omit<DuelQuestionRow, "id" | "created_at">;
+                Update: Partial<Omit<DuelQuestionRow, "id" | "created_at">>;
+                Relationships: [];
+            };
+            duel_games: {
+                Row: DuelGameRow;
+                Insert: Pick<DuelGameRow, "host_id" | "title" | "state">;
+                Update: Partial<Pick<DuelGameRow, "title" | "state" | "revision">>;
+                Relationships: [];
+            };
+        };
         Views: Record<string, never>;
         Functions: {
             create_party: {
