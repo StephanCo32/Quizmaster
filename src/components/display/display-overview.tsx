@@ -3,7 +3,8 @@
 import { Clock3, Radio, UsersRound } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useEffectEvent, useState } from "react";
+import { useState } from "react";
+import { useCountdown } from "@/lib/ui/use-countdown";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
 import type { ActivePictureCaptionRound, DisplayMemberProjection, DisplayPartyProjection, DisplayPartySnapshot, DisplayPictureCaptionCandidate, PictureCaptionCompletion, PictureCaptionResult, PictureCaptionRevealCandidate } from "@/lib/supabase/database.types";
@@ -24,7 +25,6 @@ export function DisplayOverview({ initialParty, initialRoster, initialActiveRoun
     const [candidates, setCandidates] = useState(initialCandidates);
     const [revealCandidates, setRevealCandidates] = useState(initialRevealCandidates);
     const [results, setResults] = useState(initialResults);
-    const [now, setNow] = useState<number | null>(null);
 
     async function refresh() {
         const response = await fetch(`/api/display/${party.party_code}`, { cache: "no-store" });
@@ -49,29 +49,19 @@ export function DisplayOverview({ initialParty, initialRoster, initialActiveRoun
 
     const connectionState = useLobbySynchronization({ gameSessionId: party.game_session_id, revision: party.session_revision, refetch: refresh });
     const deadline = activeRound?.captioning_deadline ?? activeRound?.turn_deadline ?? null;
-    const secondsRemaining = deadline && now !== null ? Math.max(0, Math.ceil((new Date(deadline).getTime() - now) / 1000)) : activeRound?.paused_remaining_seconds ?? activeRound?.turn_paused_remaining_seconds ?? null;
-    const refreshForCountdown = useEffectEvent(() => void refresh());
+    const secondsRemaining = useCountdown(deadline, activeRound?.paused_remaining_seconds ?? activeRound?.turn_paused_remaining_seconds ?? null, () => void refresh().catch(() => undefined));
     const readyCount = roster.filter((member) => member.ready).length;
     const visibleRoster = roster.slice(0, LOBBY_MEMBER_LIMIT);
     const hiddenRosterCount = roster.length - visibleRoster.length;
 
-    useEffect(() => {
-        if (!deadline) return;
-        const initialTimer = window.setTimeout(() => setNow(Date.now()), 0);
-        const timer = window.setInterval(() => setNow(Date.now()), 1000);
-        return () => { window.clearTimeout(initialTimer); window.clearInterval(timer); };
-    }, [deadline]);
-
-    useEffect(() => {
-        if (secondsRemaining !== 0) return;
-        const timer = window.setTimeout(refreshForCountdown, 0);
-        return () => window.clearTimeout(timer);
-    }, [secondsRemaining]);
-
     const header = <header className="display-overview-header"><span className="broadcast-brand"><span className="broadcast-mark">Q</span><span>Quizmaster</span></span><span className="signal-chip"><Radio size={16} /> Party {party.party_code}</span><span className="display-live-state">{canWriteLobby(connectionState) ? "Live" : "Reconnecting"}</span></header>;
 
+    const ranking = [...roster].sort((a, b) => b.score - a.score);
+    const topScore = ranking[0]?.score ?? 0;
+    const scoreboard = <ol className="display-ranking">{ranking.map((member) => <li className={topScore > 0 && member.score === topScore ? "display-ranking-leader" : undefined} key={member.member_id}><span className="roster-color" style={{ backgroundColor: member.color }} aria-hidden="true" /><strong>{member.nickname}</strong><b>{member.score}</b></li>)}</ol>;
+
     if (!activeRound && party.game_session_state === "live") {
-        return <main className="display-overview display-lobby-mode">{header}<section className="display-lobby-hero"><div><span className="broadcast-kicker">Between rounds</span><h1>Waiting for the Host.</h1><p>The next step is coming up shortly.</p></div></section></main>;
+        return <main className="display-overview display-lobby-mode">{header}<section className="display-game-heading"><div><span className="broadcast-kicker">Between rounds</span><h1>Scoreboard</h1></div></section>{scoreboard}</main>;
     }
 
     if (!activeRound && party.game_session_state !== "finished") {
@@ -79,7 +69,8 @@ export function DisplayOverview({ initialParty, initialRoster, initialActiveRoun
     }
 
     if (party.game_session_state === "finished") {
-        return <main className="display-overview display-lobby-mode">{header}<section className="display-lobby-hero"><div><span className="broadcast-kicker">Session complete</span><h1>That is a wrap.</h1><p>Waiting for the Host to start the next game.</p></div></section></main>;
+        const winners = ranking.filter((member) => member.score === topScore && topScore > 0).map((member) => member.nickname);
+        return <main className="display-overview display-lobby-mode">{header}<section className="display-game-heading"><div><span className="broadcast-kicker">Session complete</span><h1>{winners.length > 0 ? `${winners.join(" & ")} wins!` : "That is a wrap."}</h1></div></section>{scoreboard}</main>;
     }
 
     if (!activeRound) return null;

@@ -1,9 +1,10 @@
 "use client";
 
 import { Check, Pencil, Radio, RefreshCw, WifiOff } from "lucide-react";
-import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { isStaleRoster } from "@/lib/player/roster";
+import { useCountdown } from "@/lib/ui/use-countdown";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
 import type { ActivePictureCaptionRound, PartyMemberProjection, PictureCaptionCandidate, PlayerPartySnapshot } from "@/lib/supabase/database.types";
@@ -30,7 +31,7 @@ export function PlayerLobby({
   const [nickname, setNickname] = useState(initialRoster[0]?.nickname ?? "");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [now, setNow] = useState<number | null>(null);
+  const [savedCaption, setSavedCaption] = useState(initialSubmission?.caption ?? null);
   const syncedRoundIdRef = useRef(initialActiveRound?.round_id ?? null);
   const member = roster[0];
   const revision = member?.session_revision ?? 0;
@@ -44,23 +45,7 @@ export function PlayerLobby({
   const canWrite = canWriteLobby(connectionState);
 
   const deadline = activeRound?.captioning_deadline ?? activeRound?.turn_deadline ?? null;
-  const secondsRemaining = deadline && now !== null
-    ? Math.max(0, Math.ceil((new Date(deadline).getTime() - now) / 1000))
-    : activeRound?.paused_remaining_seconds ?? activeRound?.turn_paused_remaining_seconds ?? null;
-  const refreshForCountdown = useEffectEvent(() => void refresh());
-
-  useEffect(() => {
-    if (!deadline) return;
-    const initialTimer = window.setTimeout(() => setNow(Date.now()), 0);
-    const timer = window.setInterval(() => setNow(Date.now()), 1000);
-    return () => { window.clearTimeout(initialTimer); window.clearInterval(timer); };
-  }, [deadline]);
-
-  useEffect(() => {
-    if (secondsRemaining !== 0) return;
-    const timer = window.setTimeout(refreshForCountdown, 0);
-    return () => window.clearTimeout(timer);
-  }, [secondsRemaining]);
+  const secondsRemaining = useCountdown(deadline, activeRound?.paused_remaining_seconds ?? activeRound?.turn_paused_remaining_seconds ?? null, () => void refresh().catch(() => undefined));
 
   async function command(body: Record<string, unknown>) {
     if (!member || !canWrite) return;
@@ -114,6 +99,7 @@ export function PlayerLobby({
       syncedRoundIdRef.current = projection.activeRound?.round_id ?? null;
       setCaption(projection.submission?.caption ?? "");
     }
+    setSavedCaption(projection.submission?.caption ?? null);
     setCandidates(projection.candidates);
   }
 
@@ -130,7 +116,9 @@ export function PlayerLobby({
             ? "Your turn ran out. Waiting for the next turn."
             : payload?.error === "ballot_already_cast"
               ? "You already cast a ballot for this round."
-              : "Your ballot could not be saved.",
+              : payload?.error === "voting_paused"
+                ? "Voting is paused."
+                  : "Your ballot could not be saved.",
       );
       await refresh();
     } else { setSelectedCandidateId(null); await refresh(); }
@@ -155,6 +143,17 @@ export function PlayerLobby({
         </section>
       </main>
     );
+  const inLobby = member.session_state === "lobby" && !activeRound;
+  const paused = activeRound !== null && (activeRound.paused_remaining_seconds !== null || activeRound.turn_paused_remaining_seconds !== null);
+  const hasVoted = candidates[0]?.has_voted ?? false;
+  const ranking = inLobby ? roster : [...roster].sort((a, b) => b.score - a.score);
+  const heading = activeRound?.phase === "captioning" ? "Write a caption"
+    : activeRound?.phase === "voting" ? (activeRound.is_my_turn && !hasVoted ? "Your turn!" : hasVoted ? "Vote is in" : "Waiting for your turn")
+    : activeRound ? "Look at the screen"
+    : member.session_state === "finished" ? "Game over"
+    : member.session_state === "live" ? "Next round soon"
+    : member.ready ? "You are ready" : "Ready up";
+
   return (
     <main className="broadcast-shell">
       <header className="broadcast-header">
@@ -167,92 +166,82 @@ export function PlayerLobby({
         </span>
       </header>
       <div className="dashboard-grid">
-        <section className="dashboard-stage">
-          <p className="broadcast-kicker">Lobby / {member.session_state}</p>
-          <h1>Make some noise.</h1>
-          <p className="lede">
-            You are <strong>{member.nickname}</strong>. Watch the shared screen
-            for the next move.
-          </p>
+        <section className="dashboard-stage player-stage">
+          <div className="player-identity">
+            <span className="player-color" style={{ backgroundColor: member.color }} aria-label="Your assigned Player color" />
+            <strong>{member.nickname}</strong>
+            <span>{member.score} {member.score === 1 ? "point" : "points"}</span>
+          </div>
+          <div className="player-headline">
+            <h1>{heading}</h1>
+            {secondsRemaining !== null && <p className="round-countdown">{paused ? "Paused · " : ""}{secondsRemaining}s</p>}
+          </div>
           {connectionState !== "connected" && (
             <div className="status-notice status-error" role="status">
               <WifiOff aria-hidden="true" />{" "}
               {connectionState === "reconnecting"
-                ? "Reconnecting and refreshing the committed Lobby..."
+                ? "Reconnecting..."
                 : connectionState === "connecting"
-                  ? "Connecting to the Lobby; Player writes are paused."
-                  : "Disconnected. Showing the last committed Lobby; Player writes are paused."}
+                  ? "Connecting..."
+                  : "Disconnected. Reload if this stays."}
             </div>
           )}
-          {activeRound && <section className="broadcast-panel player-card"><div><span className="rail-label">{activeRound.phase}{(activeRound.paused_remaining_seconds !== null || activeRound.turn_paused_remaining_seconds !== null) ? " paused" : ""}</span><h2>{activeRound.phase === "captioning" ? "Write a caption." : ""}</h2>{secondsRemaining !== null && <p className="round-countdown">{secondsRemaining}s</p>}</div></section>}
-          {activeRound?.phase === "captioning" && <form className="broadcast-panel nickname-form caption-form" onSubmit={submitCaption}><label>Caption<textarea required maxLength={activeRound.caption_grapheme_limit} rows={3} value={caption} onChange={(event) => setCaption(event.target.value)} /></label><button className="broadcast-action" type="submit" disabled={busy || !canWrite || activeRound.captioning_deadline === null}>{caption ? "Update caption" : "Submit caption"}</button></form>}
-          {activeRound?.phase === "voting" && <section className={`broadcast-panel turn-banner${activeRound.is_my_turn ? " turn-banner-active" : ""}`}><h2>{activeRound.is_my_turn ? "Your turn - choose a letter!" : "Waiting for your turn..."}</h2><div className="roster-list">{candidates.map((candidate) => <button className="roster-row roster-row-selectable" type="button" key={candidate.candidate_id} disabled={busy || !canWrite || !activeRound.is_my_turn || candidate.has_voted} aria-pressed={selectedCandidateId === candidate.candidate_id} onClick={() => setSelectedCandidateId(candidate.candidate_id)}><span className="roster-color" style={{ backgroundColor: candidate.is_own ? candidate.own_color : "transparent" }} aria-label={candidate.is_own ? "Your caption" : undefined} /><strong>{candidate.letter}</strong></button>)}</div>{activeRound.is_my_turn && !candidates[0]?.has_voted && <button className="broadcast-action" type="button" disabled={busy || !canWrite || !selectedCandidateId} onClick={() => void castBallot()}>{selectedCandidateId ? `Submit answer ${candidates.find((candidate) => candidate.candidate_id === selectedCandidateId)?.letter ?? ""}` : "Choose a letter first"}</button>}{candidates[0]?.has_voted && <p>Ballot submitted. Waiting for the result.</p>}</section>}
-          {member.session_state === "finished" && <section className="broadcast-panel"><h2>Game session complete</h2><p>Scores are settled. Waiting for the Host to start the next session.</p></section>}
-          {member.session_state === "lobby" && !activeRound && <section className="broadcast-panel"><h2>Intermission</h2><p>The next Game session is ready. Mark yourself ready when the Host is set.</p></section>}
-          <div className="broadcast-panel player-card">
-            <div
-              className="player-color"
-              style={{ backgroundColor: member.color }}
-              aria-label="Your assigned Player color"
-            />
-            <div>
-              <span className="rail-label">Your status</span>
-              <h2>{member.ready ? "Ready to play" : "Not ready yet"}</h2>
-            </div>
-            <button
-              className="broadcast-action"
-              type="button"
-              disabled={busy || !canWrite || member.session_state !== "lobby"}
-              onClick={() => command({ ready: !member.ready })}
-            >
-              <Check aria-hidden="true" />{" "}
-              {member.ready ? "Set not ready" : "I am ready"}
-            </button>
-          </div>
-          <form
-            className="broadcast-panel nickname-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void command({ nickname });
-            }}
-          >
-            <label>
-              Nickname
-              <input
-                required
-                minLength={1}
-                maxLength={30}
-                value={nickname}
-                onChange={(event) => setNickname(event.target.value)}
-              />
-            </label>
-            <button
-              className="icon-button"
-              type="submit"
-              disabled={busy || !canWrite || member.session_state !== "lobby"}
-              title="Change nickname"
-              aria-label="Change nickname"
-            >
-              <Pencil aria-hidden="true" />
-            </button>
-          </form>
+          {error && <div className="status-notice status-error" role="alert">{error}</div>}
+          {activeRound?.phase === "captioning" && <form className="broadcast-panel nickname-form caption-form" onSubmit={submitCaption}><label>Caption<textarea required maxLength={activeRound.caption_grapheme_limit} rows={3} value={caption} onChange={(event) => setCaption(event.target.value)} /></label><span className="caption-meta">{caption.length} / {activeRound.caption_grapheme_limit}{savedCaption !== null && (savedCaption === caption.trim() ? " · Saved ✓" : " · Not saved yet")}</span><button className="broadcast-action" type="submit" disabled={busy || !canWrite || activeRound.captioning_deadline === null || savedCaption === caption.trim()}>{savedCaption !== null ? "Update caption" : "Submit caption"}</button></form>}
+          {activeRound?.phase === "voting" && <section className={`broadcast-panel turn-banner${activeRound.is_my_turn && !hasVoted ? " turn-banner-active" : ""}`}><div className="vote-grid">{candidates.map((candidate) => { return <button className="roster-row roster-row-selectable vote-letter" type="button" key={candidate.candidate_id} disabled={busy || !canWrite || paused || !activeRound.is_my_turn || hasVoted} aria-pressed={selectedCandidateId === candidate.candidate_id} onClick={() => setSelectedCandidateId(candidate.candidate_id)}><strong>{candidate.letter}</strong>{candidate.is_own && <span style={{ color: candidate.own_color }}>yours</span>}</button>; })}</div>{activeRound.is_my_turn && !hasVoted && <button className="broadcast-action" type="button" disabled={busy || !canWrite || paused || !selectedCandidateId} onClick={() => void castBallot()}>{selectedCandidateId ? `Submit answer ${candidates.find((candidate) => candidate.candidate_id === selectedCandidateId)?.letter ?? ""}` : "Choose a letter first"}</button>}{hasVoted && <p>Ballot submitted. Waiting for the result.</p>}</section>}
+          {member.session_state === "finished" && <section className="broadcast-panel"><p>Scores are settled. Waiting for the Host to start the next session.</p></section>}
+          {inLobby && (
+            <>
+              <button
+                className="broadcast-action ready-toggle"
+                type="button"
+                disabled={busy || !canWrite}
+                onClick={() => command({ ready: !member.ready })}
+              >
+                <Check aria-hidden="true" />{" "}
+                {member.ready ? "Set not ready" : "I am ready"}
+              </button>
+              <form
+                className="broadcast-panel nickname-form"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  void command({ nickname });
+                }}
+              >
+                <label>
+                  Nickname
+                  <input
+                    required
+                    minLength={1}
+                    maxLength={30}
+                    value={nickname}
+                    onChange={(event) => setNickname(event.target.value)}
+                  />
+                </label>
+                <button
+                  className="icon-button"
+                  type="submit"
+                  disabled={busy || !canWrite}
+                  title="Change nickname"
+                  aria-label="Change nickname"
+                >
+                  <Pencil aria-hidden="true" />
+                </button>
+              </form>
+            </>
+          )}
           <button
             className="back-link refresh-button"
             type="button"
-            onClick={() => void refresh()}
+            onClick={() => void refresh().catch(() => setError("Could not refresh."))}
           >
-            <RefreshCw size={18} /> Refresh Lobby
+            <RefreshCw size={18} /> Refresh
           </button>
-          {error && (
-            <div className="status-notice status-error" role="alert">
-              {error}
-            </div>
-          )}
         </section>
         <aside className="dashboard-rail">
-          <span className="rail-label">Player roster</span>
+          <span className="rail-label">{inLobby ? "Player roster" : "Scoreboard"}</span>
           <div className="roster-list">
-            {roster.map((item) => (
+            {ranking.map((item) => (
               <div className="roster-row" key={item.member_id}>
                 <span
                   className="roster-color"
@@ -261,9 +250,7 @@ export function PlayerLobby({
                 />
                 <div>
                   <strong>{item.nickname}</strong>
-                  <span>
-                    {item.ready ? "Ready" : "Waiting"} · Score {item.score}
-                  </span>
+                  <span>{inLobby ? (item.ready ? "Ready" : "Waiting") : `${item.score} ${item.score === 1 ? "point" : "points"}`}</span>
                 </div>
               </div>
             ))}
