@@ -57,9 +57,10 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
             if (!response.ok) throw new Error("upload_failed");
             const { pictureUrl } = (await response.json()) as { pictureUrl: string };
             setForm((current) => ({ ...current, pictureUrl, name: current.name || file.name.replace(/\.[^.]+$/, "").slice(0, 100) }));
+            // Cleared so the field does not still name the photo of the last template.
+            input.value = "";
         } catch {
             setError("The photo could not be uploaded. Try a JPEG or PNG.");
-            input.value = "";
         }
         setBusy(false);
     }
