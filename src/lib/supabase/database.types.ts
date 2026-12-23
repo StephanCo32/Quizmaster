@@ -257,6 +257,7 @@ export type Database = {
                 Returns: boolean;
             };
             picture_caption_templates_projection: { Args: { p_admin_id: string }; Returns: PictureCaptionTemplate[] };
+            picture_urls_in_use: { Args: Record<PropertyKey, never>; Returns: string[] };
             picture_caption_template_by_id: { Args: { p_template_id: string }; Returns: { template_id: string; picture_url: string }[] };
             open_party_lobby: { Args: { p_host_id: string; p_party_id: string; p_command_id: string; p_expected_revision: number }; Returns: LobbyCommandResult[] };
             set_party_joining: { Args: { p_host_id: string; p_party_id: string; p_command_id: string; p_expected_revision: number; p_joining_open: boolean }; Returns: LobbyCommandResult[] };

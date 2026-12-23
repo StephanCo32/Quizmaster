@@ -10,7 +10,7 @@ type TemplateForm = { name: string; pictureUrl: string; officialCaption: string 
 // Phone photos are far larger than a TV needs; this also turns them upright.
 async function shrinkPicture(file: File) {
     const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+    const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
     const canvas = document.createElement("canvas");
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
