@@ -2,7 +2,7 @@
 import { z } from "zod";
 
 export const DUEL_COLORS = ["#f895c4", "#75e6b5", "#f6dc6f", "#7cc4ff", "#ff9f68", "#c3a6ff", "#ff6b6b", "#a8e05f"];
-const HISTORY_LIMIT = 30;
+const HISTORY_LIMIT = 60;
 
 export type DuelPlayer = { id: string; name: string; color: string; money: number; stake: number; folded: boolean };
 
@@ -64,6 +64,15 @@ export function createDuelState(names: string[], startMoney: number, newId: () =
 
 export function isOut(player: DuelPlayer) {
     return player.money === 0 && player.stake === 0;
+}
+
+export function highestStake(players: DuelPlayer[]) {
+    return Math.max(0, ...players.map((player) => player.stake));
+}
+
+// What "Mitgehen" costs this Player; someone with less than that goes all-in.
+export function amountToCall(players: DuelPlayer[], player: DuelPlayer) {
+    return Math.min(highestStake(players) - player.stake, player.money);
 }
 
 function withPlayer(players: DuelPlayer[], playerId: string, change: (player: DuelPlayer) => DuelPlayer) {

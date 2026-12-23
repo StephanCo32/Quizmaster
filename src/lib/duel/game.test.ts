@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyDuelAction, createDuelState, toDuelScreen, type DuelAction, type DuelState, type RoundQuestion } from "./game";
+import { amountToCall, applyDuelAction, createDuelState, toDuelScreen, type DuelAction, type DuelState, type RoundQuestion } from "./game";
 import { parseQuestionLines, SAMPLE_QUESTIONS } from "./questions";
 
 const question: RoundQuestion = { questionId: "q1", prompt: "Wie viele?", answer: "42", unit: "Stück", hints: ["gerade", "unter 50"] };
@@ -38,6 +38,14 @@ describe("Duell um die Geld", () => {
         expect(paid.players.map((player) => player.money)).toEqual([0, 210, 90]);
         expect(paid.players.every((player) => player.stake === 0)).toBe(true);
         expect(total(paid)).toBe(300);
+    });
+
+    it("knows what it costs to call, capped at what a Player still has", () => {
+        let state = play(game(), { type: "select-question", questionId: "q1" }, { type: "set-money", playerId: "p3", money: 15 }, { type: "bet", playerId: "p1", amount: 40 });
+        expect(state.players.map((player) => amountToCall(state.players, player))).toEqual([0, 40, 15]);
+
+        state = play(state, { type: "bet", playerId: "p2", amount: amountToCall(state.players, state.players[1]) });
+        expect(amountToCall(state.players, state.players[1])).toBe(0);
     });
 
     it("splits the pot without losing a euro", () => {

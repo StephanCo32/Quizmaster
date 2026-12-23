@@ -1756,23 +1756,30 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 .duel-hint-list { display: grid; gap: 6px; margin: 0; padding-left: 22px; color: var(--muted); }
 .duel-hint-list li.duel-hint-shown { color: var(--accent-2); font-weight: 800; }
 .duel-live-question { border-color: var(--gold); }
-.duel-money-list li > div:first-child { flex: 1 1 55%; }
-.duel-money-list li > div:first-child strong { font-size: 18px; }
-.duel-money-list li > .broadcast-action { order: -1; margin-left: auto; min-height: 40px; }
-.duel-money-list li > div:first-child { order: -2; }
-.duel-admin .duel-bet input { width: 100px; padding: 8px 10px; }
-.duel-admin .duel-form label.duel-check { display: flex; align-items: center; gap: 6px; margin-left: auto; font-weight: 500; }
-.duel-money-button { padding: 0; color: var(--paper); font-weight: 800; font-size: 16px; background: none; border: 0; border-bottom: 1px dashed currentColor; cursor: pointer; }
-
-.dashboard-stage { background: var(--bg); }
-.live-panel > .rail-label { display: block; margin-bottom: 14px; }
-.live-panel { border-color: var(--accent); }
-.display-overview h1 { max-width: none; font-weight: 750; }
-.duel-screen h1.duel-question { max-width: none; }
-.auth-grid { background: none; }
-.empty-broadcast { background: var(--panel); border: 1px dashed var(--line-strong); border-radius: var(--radius); }
-@media (max-width: 800px) {
-	.auth-grid { align-content: start; gap: 22px; padding: 22px; }
-	.auth-intro p:last-child { font-size: 16px; }
-	.auth-grid .broadcast-panel { padding: 20px; }
-}
+.duel-money-button { padding: 0; color: var(--muted); font-weight: 800; font-size: 16px; background: none; border: 0; border-bottom: 1px dashed currentColor; cursor: pointer; }
+.duel-control { display: grid; gap: 20px; }
+.duel-save { color: var(--muted); font-size: 13px; }
+.duel-board-pot { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0; font-weight: 800; }
+.duel-board-pot strong { color: var(--gold); font-family: var(--font-display); font-size: 40px; font-variant-numeric: tabular-nums; }
+.duel-board-pot span { color: var(--muted); font-size: 14px; }
+.duel-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.duel-tile { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: 14px; background: var(--raised); border: 1px solid var(--line); border-top: 6px solid; border-radius: var(--radius); }
+.duel-tile-off { background: var(--panel); }
+.duel-tile-off .duel-tile-head, .duel-tile-off .duel-tile-stake { opacity: 0.5; }
+.duel-tile-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.duel-tile-head strong { min-width: 0; overflow: hidden; font-size: 20px; text-overflow: ellipsis; white-space: nowrap; }
+.duel-tile-stake { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 0; padding: 8px 12px; background: var(--deep); border-radius: var(--radius-s); }
+.duel-tile-stake span { color: var(--muted); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+.duel-tile-stake b { font-family: var(--font-display); font-size: 30px; font-variant-numeric: tabular-nums; }
+.duel-wide { justify-content: center; width: 100% !important; }
+.duel-admin .duel-tile button { touch-action: manipulation; }
+.duel-admin .duel-tile button.back-link { justify-content: center; margin: 0; }
+.duel-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.duel-admin .duel-chips button.back-link { width: 100%; min-height: 44px; padding: 6px 2px; font-weight: 800; }
+.duel-custom { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
+.duel-admin .duel-custom input { min-width: 0; padding: 8px 10px; }
+.duel-admin .duel-tile button.duel-fold { margin-top: auto; color: var(--danger); border-color: var(--danger); }
+.duel-payout { display: grid; justify-items: start; gap: 12px; padding: 16px; border: 1px solid var(--gold); border-radius: var(--radius); }
+.duel-admin button.duel-winner { min-width: 110px; justify-content: center; border-width: 2px; font-weight: 800; }
+.duel-admin .duel-payout button.duel-winner[aria-pressed="true"] { color: var(--on-accent); background: var(--gold); }
+.duel-admin .duel-tile-note { margin: 0; color: var(--muted); font-size: 14px; }
