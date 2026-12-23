@@ -1723,8 +1723,13 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 .duel-name { overflow: hidden; align-self: center; font-size: clamp(17px, 1.6vw, 34px); font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
 .duel-money { grid-column: 2; font-family: var(--font-display); font-size: clamp(22px, 2.2vw, 48px); font-variant-numeric: tabular-nums; animation: duel-pop 0.5s ease-out; }
 .duel-stake { grid-area: 2 / 1; align-self: center; min-height: 1.2em; color: var(--accent-2); font-size: clamp(12px, 1vw, 20px); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
-.duel-sound { padding: 4px 14px; color: var(--muted); font: inherit; font-size: 0.65em; letter-spacing: inherit; text-transform: uppercase; background: none; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
-.duel-sound[aria-pressed="true"] { color: var(--accent-2); border-color: var(--accent-2); }
+.screen-controls { display: inline-flex; gap: 8px; }
+.screen-controls button { padding: 4px 14px; color: var(--muted); font: inherit; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; background: none; border: 1px solid var(--line); border-radius: 999px; cursor: pointer; }
+.screen-controls button[aria-pressed="true"] { color: var(--accent-2); border-color: var(--accent-2); }
+.confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; }
+.confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; opacity: 0; animation-name: confetti-fall; animation-timing-function: linear; animation-iteration-count: 3; }
+@keyframes confetti-fall { 0% { opacity: 1; transform: translateY(0) rotate(0); } 100% { opacity: 1; transform: translateY(110vh) rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) { .confetti { display: none; } }
 .duel-countdown { margin: 0; color: var(--accent-2); font-family: var(--font-display); font-size: clamp(56px, 7vw, 150px); font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
 .duel-countdown-low { color: var(--danger); }
 .duel-player-guess { grid-area: 2 / 2; justify-self: end; font-family: var(--font-display); font-size: clamp(17px, 1.6vw, 34px); font-weight: 800; line-height: 1.2; white-space: nowrap; }

@@ -5,6 +5,9 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { JoinQr } from "@/components/ui/join-qr";
+import { Confetti } from "@/components/ui/confetti";
+import { ScreenControls } from "@/components/ui/screen-controls";
+import { useGameSounds } from "@/lib/ui/use-game-sounds";
 import { useCountdown } from "@/lib/ui/use-countdown";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
@@ -51,11 +54,12 @@ export function DisplayOverview({ initialParty, initialRoster, initialActiveRoun
     const connectionState = useLobbySynchronization({ gameSessionId: party.game_session_id, revision: party.session_revision, refetch: refresh });
     const deadline = activeRound?.captioning_deadline ?? activeRound?.turn_deadline ?? null;
     const secondsRemaining = useCountdown(deadline, activeRound?.paused_remaining_seconds ?? activeRound?.turn_paused_remaining_seconds ?? null, () => void refresh().catch(() => undefined));
+    const sound = useGameSounds(deadline ? secondsRemaining : null, party.game_session_state === "finished" || activeRound?.phase === "results");
     const readyCount = roster.filter((member) => member.ready).length;
     const visibleRoster = roster.slice(0, LOBBY_MEMBER_LIMIT);
     const hiddenRosterCount = roster.length - visibleRoster.length;
 
-    const header = <header className="display-overview-header"><span className="broadcast-brand"><span className="broadcast-mark">Q</span><span>Quizmaster</span></span><span className="signal-chip"><Radio size={16} /> Party {party.party_code}</span><span className="display-live-state">{canWriteLobby(connectionState) ? "Live" : "Reconnecting"}</span></header>;
+    const header = <header className="display-overview-header"><span className="broadcast-brand"><span className="broadcast-mark">Q</span><span>Quizmaster</span></span><span className="signal-chip"><Radio size={16} /> Party {party.party_code}</span><ScreenControls sound={sound} labels={{ soundOn: "Sound on", soundOff: "Sound off", fullscreen: "Full screen" }} /><span className="display-live-state">{canWriteLobby(connectionState) ? "Live" : "Reconnecting"}</span></header>;
 
     const ranking = [...roster].sort((a, b) => b.score - a.score);
     const topScore = ranking[0]?.score ?? 0;
@@ -72,7 +76,7 @@ export function DisplayOverview({ initialParty, initialRoster, initialActiveRoun
 
     if (party.game_session_state === "finished") {
         const winners = ranking.filter((member) => member.score === topScore && topScore > 0).map((member) => member.nickname);
-        return <main className="display-overview display-lobby-mode">{header}<section className="display-game-heading"><div><span className="broadcast-kicker">Session complete</span><h1>{winners.length > 0 ? `${winners.join(" & ")} wins!` : "That is a wrap."}</h1></div></section>{scoreboard}</main>;
+        return <main className="display-overview display-lobby-mode">{header}{winners.length > 0 && <Confetti />}<section className="display-game-heading"><div><span className="broadcast-kicker">Session complete</span><h1>{winners.length > 0 ? `${winners.join(" & ")} wins!` : "That is a wrap."}</h1></div></section>{scoreboard}</main>;
     }
 
     if (!activeRound) return null;

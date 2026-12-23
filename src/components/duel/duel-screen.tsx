@@ -4,7 +4,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { formatMoney, isOut, type DuelScreen } from "@/lib/duel/game";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
 import { useCountdown } from "@/lib/ui/use-countdown";
-import { useDuelSounds } from "./sounds";
+import { useGameSounds } from "@/lib/ui/use-game-sounds";
+import { Confetti } from "@/components/ui/confetti";
+import { ScreenControls } from "@/components/ui/screen-controls";
 
 // Long questions and many hints must never push the answer off the screen.
 function useFitToStage(content: unknown) {
@@ -54,7 +56,7 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
 
     const { question, players } = screen;
     const secondsLeft = useCountdown(screen.timerEndsAt, null, () => undefined);
-    const sound = useDuelSounds(screen.timerEndsAt ? secondsLeft : null, Boolean(question && question.answer !== null));
+    const sound = useGameSounds(screen.timerEndsAt ? secondsLeft : null, screen.finished || Boolean(question && question.answer !== null));
     const ranking = [...players].sort((a, b) => b.money - a.money);
     const fitRef = useFitToStage(screen);
     const totals = players.map((player) => player.money + player.stake);
@@ -67,13 +69,14 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
             <header className="duel-screen-header">
                 <strong>Duell um die Geld</strong>
                 <span>{screen.roundNumber > 0 ? `Frage ${screen.roundNumber}` : screen.title}</span>
-                <button className="duel-sound" type="button" aria-pressed={sound.enabled} onClick={sound.toggle}>Ton {sound.enabled ? "an" : "aus"}</button>
+                <ScreenControls sound={sound} labels={{ soundOn: "Ton an", soundOff: "Ton aus", fullscreen: "Vollbild" }} />
                 <span className={`duel-live${connection === "connected" ? "" : " duel-live-off"}`}>{connection === "connected" ? "Live" : "Verbinde..."}</span>
             </header>
             <section className="duel-stage">
                 <div className="duel-fit" ref={fitRef}>
                     {screen.finished ? (
                         <div className="duel-finale">
+                            <Confetti />
                             <p>Sieg für</p>
                             <h1>{ranking.filter((player) => player.money === ranking[0].money).map((player) => player.name).join(" & ")}</h1>
                             <ol>{ranking.map((player) => <li key={player.id} style={{ borderLeftColor: player.color }}><span>{player.name}</span><strong>{formatMoney(player.money)}</strong></li>)}</ol>
