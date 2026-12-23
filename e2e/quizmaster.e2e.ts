@@ -1,10 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { addRounds, captionBy, join, openParty, PLAYERS, revealAll, voteOnce } from "./quizmaster-steps";
 import { createHost, createRoom, expectFitsScreen, visit } from "./support";
+import { createMeter, expectWithinBudget } from "./usage";
 
 test("eight Players play a whole Quizmaster evening", async ({ browser }) => {
     const account = await createHost({ contentAdmin: true });
-    const room = createRoom(browser);
+    const meter = createMeter();
+    const room = createRoom(browser, meter);
 
     const { host, tv, party, templates } = await openParty(room, account);
 
@@ -72,5 +74,6 @@ test("eight Players play a whole Quizmaster evening", async ({ browser }) => {
     await visit(phones[0], `/join/${party.party_code}`);
     await expect(phones[0]).toHaveURL(/\/play\//);
 
+    expectWithinBudget("quizmaster", meter.read());
     expect(room.errors).toEqual([]);
 });

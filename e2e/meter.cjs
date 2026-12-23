@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-require-imports -- loaded with node --require, outside the app build */
 // Preloaded into the app server by the e2e run: notes every request it makes to Supabase.
 const fs = require("node:fs");
 

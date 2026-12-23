@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test";
 import { createHost, createRoom, expectFitsScreen, visit } from "./support";
+import { createMeter, expectWithinBudget } from "./usage";
 
 const PLAYERS = ["Anna", "Ben", "Carla", "David", "Emre", "Frieda", "Gustav", "Hannelore"];
 
 test("eight Players play a Duell um die Geld", async ({ browser }) => {
     const account = await createHost();
-    const room = createRoom(browser);
+    const meter = createMeter();
+    const room = createRoom(browser, meter);
     const host = await room.open("host", "desk", account.cookie);
 
     await visit(host, "/host/duell/fragen");
@@ -74,5 +76,6 @@ test("eight Players play a Duell um die Geld", async ({ browser }) => {
     await expect(tv.getByRole("heading", { name: "Carla" })).toBeVisible();
     await expectFitsScreen(tv);
 
+    expectWithinBudget("duel", meter.read());
     expect(room.errors).toEqual([]);
 });

@@ -2,6 +2,7 @@ import { createHmac, randomUUID } from "node:crypto";
 import { expect, type Browser, type Page, type WebSocketRoute } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { appEnvironment, BASE_URL } from "./env";
+import type { createMeter } from "./usage";
 
 export function database() {
     const environment = appEnvironment();
@@ -26,13 +27,14 @@ export async function createHost({ contentAdmin = false } = {}) {
 export const SCREENS = { tv: { width: 1280, height: 720 }, desk: { width: 1280, height: 900 }, phone: { width: 390, height: 844 } };
 
 // Every browser of the evening, so that one crash anywhere fails the test.
-export function createRoom(browser: Browser) {
+export function createRoom(browser: Browser, meter?: ReturnType<typeof createMeter>) {
     const errors: string[] = [];
     return {
         errors,
         async open(who: string, screen: keyof typeof SCREENS, cookie?: Awaited<ReturnType<typeof createHost>>["cookie"]) {
             const context = await browser.newContext({ viewport: SCREENS[screen], baseURL: BASE_URL });
             if (cookie) await context.addCookies([cookie]);
+            meter?.watch(context);
             const page = await context.newPage();
             page.on("pageerror", (error) => errors.push(`${who}: ${error.message}`));
             page.on("response", (response) => {
