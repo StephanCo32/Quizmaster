@@ -70,3 +70,21 @@ test("Duell with the longest texts, all-ins, a split pot and undo", async ({ bro
     await expectFitsScreen(tv);
     expect(room.errors).toEqual([]);
 });
+
+test("the ready-made question file imports once and only once", async ({ browser }) => {
+    const account = await createHost();
+    const room = createRoom(browser);
+    const host = await room.open("host", "desk", account.cookie);
+    await visit(host, "/host/duell/fragen");
+
+    const file = host.getByLabel("CSV importieren");
+    await file.setInputFiles("docs/fragen/schaetzfragen.csv");
+    await expect(host.getByText(/^\d+ Fragen importiert\.$/)).toBeVisible();
+    await file.setInputFiles("docs/fragen/schaetzfragen.csv");
+    await expect(host.getByText("Alle Fragen aus der Datei sind schon vorhanden.")).toBeVisible();
+    await expectNoSidewaysScroll(host);
+
+    await visit(host, "/host/abend");
+    await expect(host.getByRole("heading", { name: "Heute wurde noch nichts gespielt" })).toBeVisible();
+    expect(room.errors).toEqual([]);
+});
