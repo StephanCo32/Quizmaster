@@ -31,5 +31,10 @@ export async function revokeDisplaySession(hostId: string, partyId: string) {
 export async function getDisplayPartySnapshot(displaySessionId: string, partyCode: string): Promise<DisplayPartySnapshot | null> {
     const { data, error } = await createSupabaseAdminClient().rpc("display_party_snapshot", { p_display_session_id: displaySessionId, p_party_code: partyCode });
     if (error) throw new Error("display_projection_unavailable", { cause: error });
-    return data && announceAdvancedRound(data);
+    if (!data) return null;
+    const snapshot = await announceAdvancedRound(data);
+    if (snapshot.party?.game_session_state !== "finished") return snapshot;
+    // Decoration only: the closing screen works without it.
+    const best = await createSupabaseAdminClient().rpc("session_best_captions", { p_game_session_id: snapshot.party.game_session_id });
+    return { ...snapshot, bestCaptions: best.data ?? [] };
 }

@@ -164,7 +164,10 @@ export type DisplayPartySnapshot = {
     candidates: DisplayPictureCaptionCandidate[];
     revealCandidates: PictureCaptionRevealCandidate[];
     results: PictureCaptionResult[];
+    bestCaptions?: BestCaption[];
 };
+
+export type BestCaption = { caption: string; points: number; author_nicknames: string[] };
 
 export type HostPartySnapshot = {
     party: PartyProjection;
@@ -279,6 +282,7 @@ export type Database = {
             display_picture_caption_round_picture: { Args: { p_display_session_id: string; p_party_code: string; p_round_id: string }; Returns: string | null };
             submit_picture_caption: { Args: { p_player_id: string; p_party_code: string; p_command_id: string; p_round_id: string; p_caption: string }; Returns: (LobbyCommandResult & { affects_players: boolean })[] };
             player_party_snapshot: { Args: { p_player_id: string; p_party_code: string }; Returns: (PlayerPartySnapshot & { advanced: AdvancedRound }) | null };
+            session_best_captions: { Args: { p_game_session_id: string }; Returns: BestCaption[] };
             display_party_snapshot: { Args: { p_display_session_id: string; p_party_code: string }; Returns: (DisplayPartySnapshot & { advanced: AdvancedRound }) | null };
             host_party_snapshot: { Args: { p_host_id: string; p_party_id: string }; Returns: HostPartySnapshot | null };
             player_picture_caption_submission_projection: { Args: { p_player_id: string; p_party_code: string }; Returns: { caption: string; submitted_at: string; updated_at: string; game_session_id: string; session_revision: number }[] };

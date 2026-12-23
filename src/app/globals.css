@@ -1748,6 +1748,11 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 .join-qr svg { width: min(220px, 60vw); height: auto; border-radius: var(--radius-s); }
 .join-qr figcaption { color: var(--muted); font-size: 13px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
 .display-lobby-hero .join-qr svg { width: clamp(140px, 30vh, 340px); }
+.display-best h2 { margin: 3vh 0 1.5vh; color: var(--muted); font-size: clamp(14px, 1.3vw, 24px); letter-spacing: 0.14em; text-transform: uppercase; }
+.display-best ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.display-best li { padding: 16px 20px; background: var(--panel); border: 1px solid var(--line); border-left: 6px solid var(--gold); border-radius: var(--radius-s); }
+.display-best p { margin: 0 0 8px; font-family: var(--font-display); font-size: clamp(18px, 1.8vw, 34px); font-weight: 800; white-space: pre-line; overflow-wrap: anywhere; }
+.display-best span { color: var(--muted); font-weight: 800; }
 @keyframes duel-in { from { opacity: 0; transform: translateY(16px); } }
 @keyframes duel-pop { from { transform: scale(0.75); } }
 @media (prefers-reduced-motion: reduce) { .duel-hints li, .duel-answer, .duel-money, .duel-screen .duel-finale h1 { animation: none; } }

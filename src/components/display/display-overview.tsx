@@ -11,7 +11,7 @@ import { useGameSounds } from "@/lib/ui/use-game-sounds";
 import { useCountdown } from "@/lib/ui/use-countdown";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
-import type { ActivePictureCaptionRound, DisplayMemberProjection, DisplayPartyProjection, DisplayPartySnapshot, DisplayPictureCaptionCandidate, PictureCaptionCompletion, PictureCaptionResult, PictureCaptionRevealCandidate } from "@/lib/supabase/database.types";
+import type { ActivePictureCaptionRound, BestCaption, DisplayMemberProjection, DisplayPartyProjection, DisplayPartySnapshot, DisplayPictureCaptionCandidate, PictureCaptionCompletion, PictureCaptionResult, PictureCaptionRevealCandidate } from "@/lib/supabase/database.types";
 
 const LOBBY_MEMBER_LIMIT = 8;
 
@@ -20,7 +20,7 @@ function candidateGridStyle(itemCount: number) {
     return { gridTemplateColumns: `repeat(${Math.max(1, Math.ceil(Math.sqrt(itemCount)))}, minmax(0, 1fr))` };
 }
 
-export function DisplayOverview({ initialParty, initialRoster, initialActiveRound, initialCompletion, initialCandidates, initialRevealCandidates, initialResults }: { initialParty: DisplayPartyProjection; initialRoster: DisplayMemberProjection[]; initialActiveRound: ActivePictureCaptionRound | null; initialCompletion: PictureCaptionCompletion | null; initialCandidates: DisplayPictureCaptionCandidate[]; initialRevealCandidates: PictureCaptionRevealCandidate[]; initialResults: PictureCaptionResult[] }) {
+export function DisplayOverview({ initialParty, initialRoster, initialActiveRound, initialCompletion, initialCandidates, initialRevealCandidates, initialResults, initialBestCaptions }: { initialBestCaptions?: BestCaption[];  initialParty: DisplayPartyProjection; initialRoster: DisplayMemberProjection[]; initialActiveRound: ActivePictureCaptionRound | null; initialCompletion: PictureCaptionCompletion | null; initialCandidates: DisplayPictureCaptionCandidate[]; initialRevealCandidates: PictureCaptionRevealCandidate[]; initialResults: PictureCaptionResult[] }) {
     const router = useRouter();
     const [party, setParty] = useState(initialParty);
     const [roster, setRoster] = useState(initialRoster);
@@ -29,6 +29,7 @@ export function DisplayOverview({ initialParty, initialRoster, initialActiveRoun
     const [candidates, setCandidates] = useState(initialCandidates);
     const [revealCandidates, setRevealCandidates] = useState(initialRevealCandidates);
     const [results, setResults] = useState(initialResults);
+    const [bestCaptions, setBestCaptions] = useState(initialBestCaptions ?? []);
 
     async function refresh() {
         const response = await fetch(`/api/display/${party.party_code}`, { cache: "no-store" });
@@ -49,6 +50,7 @@ export function DisplayOverview({ initialParty, initialRoster, initialActiveRoun
         setCandidates(projection.candidates);
         setRevealCandidates(projection.revealCandidates);
         setResults(projection.results);
+        setBestCaptions(projection.bestCaptions ?? []);
     }
 
     const connectionState = useLobbySynchronization({ gameSessionId: party.game_session_id, revision: party.session_revision, refetch: refresh });
@@ -76,7 +78,7 @@ export function DisplayOverview({ initialParty, initialRoster, initialActiveRoun
 
     if (party.game_session_state === "finished") {
         const winners = ranking.filter((member) => member.score === topScore && topScore > 0).map((member) => member.nickname);
-        return <main className="display-overview display-lobby-mode">{header}{winners.length > 0 && <Confetti />}<section className="display-game-heading"><div><span className="broadcast-kicker">Session complete</span><h1>{winners.length > 0 ? `${winners.join(" & ")} wins!` : "That is a wrap."}</h1></div></section>{scoreboard}</main>;
+        return <main className="display-overview display-lobby-mode">{header}{winners.length > 0 && <Confetti />}<section className="display-game-heading"><div><span className="broadcast-kicker">Session complete</span><h1>{winners.length > 0 ? `${winners.join(" & ")} wins!` : "That is a wrap."}</h1></div></section>{scoreboard}{bestCaptions.length > 0 && <section className="display-best"><h2>Best captions of the night</h2><ul>{bestCaptions.map((best, index) => <li key={index}><p>{best.caption}</p><span>{best.author_nicknames.join(", ")} · {best.points} {best.points === 1 ? "vote" : "votes"}</span></li>)}</ul></section>}</main>;
     }
 
     if (!activeRound) return null;
