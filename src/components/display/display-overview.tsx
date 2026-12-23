@@ -78,7 +78,7 @@ export function DisplayOverview({ initialParty, initialRoster, initialActiveRoun
 
     if (party.game_session_state === "finished") {
         const winners = ranking.filter((member) => member.score === topScore && topScore > 0).map((member) => member.nickname);
-        return <main className="display-overview display-lobby-mode">{header}{winners.length > 0 && <Confetti />}<section className="display-game-heading"><div><span className="broadcast-kicker">Session complete</span><h1>{winners.length > 0 ? `${winners.join(" & ")} wins!` : "That is a wrap."}</h1></div></section>{scoreboard}{bestCaptions.length > 0 && <section className="display-best"><h2>Best captions of the night</h2><ul>{bestCaptions.map((best, index) => <li key={index}><p>{best.caption}</p><span>{best.author_nicknames.join(", ")} · {best.points} {best.points === 1 ? "vote" : "votes"}</span></li>)}</ul></section>}</main>;
+        return <main className="display-overview display-lobby-mode display-finished">{header}{winners.length > 0 && <Confetti />}<section className="display-game-heading"><div><span className="broadcast-kicker">Session complete</span><h1>{winners.length > 0 ? `${winners.join(" & ")} wins!` : "That is a wrap."}</h1></div></section>{scoreboard}{bestCaptions.length > 0 && <section className="display-best"><h2>Best captions of the night</h2><ul>{bestCaptions.map((best, index) => <li key={index}><p>{best.caption}</p><span>{best.author_nicknames.join(", ")} · {best.points} {best.points === 1 ? "vote" : "votes"}</span></li>)}</ul></section>}</main>;
     }
 
     if (!activeRound) return null;
