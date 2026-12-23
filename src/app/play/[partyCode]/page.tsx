@@ -13,8 +13,9 @@ export default async function PlayerPartyPage({ params }: { params: Promise<{ pa
     const canonicalCode = await getPlayerPartyCanonicalCode(playerId, partyCode);
     if (!canonicalCode) notFound();
     if (canonicalCode !== partyCode.toUpperCase()) redirect(`/play/${canonicalCode}`);
+    const activeRound = await getPlayerPictureCaptionRound(playerId, canonicalCode);
     const roster = await getPlayerPartyLobby(playerId, canonicalCode);
     if (roster.length === 0) notFound();
-    const [activeRound, submission, candidates] = await Promise.all([getPlayerPictureCaptionRound(playerId, canonicalCode), getPlayerPictureCaptionSubmission(playerId, canonicalCode), getPlayerPictureCaptionCandidates(playerId, canonicalCode)]);
+    const [submission, candidates] = await Promise.all([getPlayerPictureCaptionSubmission(playerId, canonicalCode), getPlayerPictureCaptionCandidates(playerId, canonicalCode)]);
     return <PlayerLobby partyCode={canonicalCode} initialRoster={roster} initialActiveRound={activeRound} initialSubmission={submission} initialCandidates={candidates} />;
 }

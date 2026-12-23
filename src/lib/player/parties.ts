@@ -1,4 +1,5 @@
 import "server-only";
+import { resolvePictureCaptionDeadline } from "@/lib/realtime/resolve-deadline";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { ActivePictureCaptionRound, LobbyCommandResult, PartyMemberProjection, PictureCaptionCandidate, PictureCaptionResult } from "@/lib/supabase/database.types";
 
@@ -48,7 +49,7 @@ export async function getPlayerPictureCaptionRound(playerId: string, partyCode: 
     let round = data.at(0) ?? null;
     const deadline = round?.phase === "captioning" ? round.captioning_deadline : round?.phase === "voting" ? round.turn_deadline : null;
     if (round && deadline && Date.parse(deadline) <= Date.now()) {
-        const { error: deadlineError } = await client.rpc("resolve_picture_caption_deadline", { p_game_session_id: round.game_session_id });
+        const { error: deadlineError } = await resolvePictureCaptionDeadline(client, round.game_session_id);
         if (deadlineError) throw new Error("player_projection_unavailable", { cause: deadlineError });
         const { data: resolved, error: resolvedError } = await client.rpc("player_picture_caption_round_projection", { p_player_id: playerId, p_party_code: partyCode });
         if (resolvedError) throw new Error("player_projection_unavailable", { cause: resolvedError });
@@ -63,9 +64,9 @@ export async function getPlayerPictureCaptionSubmission(playerId: string, partyC
     return data.at(0) ?? null;
 }
 
-export async function submitPictureCaption(command: { playerId: string; partyCode: string; commandId: string; expectedRevision: number; caption: string }): Promise<LobbyCommandResult> {
-    const { data, error } = await createSupabaseAdminClient().rpc("submit_picture_caption", { p_player_id: command.playerId, p_party_code: command.partyCode, p_command_id: command.commandId, p_expected_revision: command.expectedRevision, p_caption: command.caption });
-    if (error) throw new Error(error.code === "40001" ? "stale_revision" : error.message === "invalid_caption" ? "invalid_caption" : "caption_submission_failed", { cause: error });
+export async function submitPictureCaption(command: { playerId: string; partyCode: string; commandId: string; roundId: string; caption: string }): Promise<LobbyCommandResult> {
+    const { data, error } = await createSupabaseAdminClient().rpc("submit_picture_caption", { p_player_id: command.playerId, p_party_code: command.partyCode, p_command_id: command.commandId, p_round_id: command.roundId, p_caption: command.caption });
+    if (error) throw new Error(error.code === "40001" ? "captioning_closed" : error.message === "invalid_caption" ? "invalid_caption" : "caption_submission_failed", { cause: error });
     const result = data.at(0); if (!result) throw new Error("caption_submission_failed"); return result;
 }
 

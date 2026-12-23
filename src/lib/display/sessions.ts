@@ -1,5 +1,6 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { resolvePictureCaptionDeadline } from "@/lib/realtime/resolve-deadline";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { ActivePictureCaptionRound, DisplayMemberProjection, DisplayPartyProjection, DisplayPictureCaptionCandidate, PictureCaptionCompletion, PictureCaptionResult, PictureCaptionRevealCandidate } from "@/lib/supabase/database.types";
 
@@ -52,7 +53,7 @@ export async function getDisplayPictureCaptionRound(displaySessionId: string, pa
     let round = data.at(0) ?? null;
     const deadline = round?.phase === "captioning" ? round.captioning_deadline : round?.phase === "voting" ? round.turn_deadline : null;
     if (round && deadline && Date.parse(deadline) <= Date.now()) {
-        const { error: deadlineError } = await client.rpc("resolve_picture_caption_deadline", { p_game_session_id: round.game_session_id });
+        const { error: deadlineError } = await resolvePictureCaptionDeadline(client, round.game_session_id);
         if (deadlineError) throw new Error("display_projection_unavailable", { cause: deadlineError });
         const { data: resolved, error: resolvedError } = await client.rpc("display_picture_caption_round_projection", { p_display_session_id: displaySessionId, p_party_code: partyCode });
         if (resolvedError) throw new Error("display_projection_unavailable", { cause: resolvedError });

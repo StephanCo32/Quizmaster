@@ -15,7 +15,8 @@ export async function GET(_request: Request, context: { params: Promise<{ partyC
     try {
         const canonicalCode = await getPlayerPartyCanonicalCode(playerId, partyCode);
         if (!canonicalCode) return NextResponse.json({ error: "not_found" }, { status: 404 });
-        const [roster, activeRound, submission, candidates, results] = await Promise.all([getPlayerPartyLobby(playerId, canonicalCode), getPlayerPictureCaptionRound(playerId, canonicalCode), getPlayerPictureCaptionSubmission(playerId, canonicalCode), getPlayerPictureCaptionCandidates(playerId, canonicalCode), getPlayerPictureCaptionResults(playerId, canonicalCode)]);
+        const activeRound = await getPlayerPictureCaptionRound(playerId, canonicalCode);
+        const [roster, submission, candidates, results] = await Promise.all([getPlayerPartyLobby(playerId, canonicalCode), getPlayerPictureCaptionSubmission(playerId, canonicalCode), getPlayerPictureCaptionCandidates(playerId, canonicalCode), getPlayerPictureCaptionResults(playerId, canonicalCode)]);
         return NextResponse.json({ canonicalCode, roster, activeRound, submission, candidates, results });
     }
     catch { return NextResponse.json({ error: "not_found" }, { status: 404 }); }

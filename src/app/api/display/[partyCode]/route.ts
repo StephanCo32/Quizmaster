@@ -10,7 +10,8 @@ export async function GET(_request: Request, context: { params: Promise<{ partyC
         if (!canonicalCode) return NextResponse.json({ error: "not_found" }, { status: 404 });
         const party = await getDisplayParty(displaySessionId, canonicalCode);
         if (!party) return NextResponse.json({ error: "not_found" }, { status: 404 });
-        const [roster, activeRound, completion, candidates, revealCandidates, results] = await Promise.all([getDisplayPartyLobby(displaySessionId, canonicalCode), getDisplayPictureCaptionRound(displaySessionId, canonicalCode), getDisplayPictureCaptionCompletion(displaySessionId, canonicalCode), getDisplayPictureCaptionCandidates(displaySessionId, canonicalCode), getDisplayPictureCaptionRevealCandidates(displaySessionId, canonicalCode), getDisplayPictureCaptionResults(displaySessionId, canonicalCode)]);
+        const activeRound = await getDisplayPictureCaptionRound(displaySessionId, canonicalCode);
+        const [roster, completion, candidates, revealCandidates, results] = await Promise.all([getDisplayPartyLobby(displaySessionId, canonicalCode), getDisplayPictureCaptionCompletion(displaySessionId, canonicalCode), getDisplayPictureCaptionCandidates(displaySessionId, canonicalCode), getDisplayPictureCaptionRevealCandidates(displaySessionId, canonicalCode), getDisplayPictureCaptionResults(displaySessionId, canonicalCode)]);
         return NextResponse.json({ canonicalCode, party, roster, activeRound, completion, candidates, revealCandidates, results });
     } catch {
         return NextResponse.json({ error: "not_found" }, { status: 404 });

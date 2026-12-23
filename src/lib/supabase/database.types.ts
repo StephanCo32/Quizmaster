@@ -211,7 +211,7 @@ export type Database = {
             host_picture_caption_round_picture: { Args: { p_host_id: string; p_party_id: string; p_round_id: string }; Returns: string | null };
             player_picture_caption_round_picture: { Args: { p_player_id: string; p_party_code: string; p_round_id: string }; Returns: string | null };
             display_picture_caption_round_picture: { Args: { p_display_session_id: string; p_party_code: string; p_round_id: string }; Returns: string | null };
-            submit_picture_caption: { Args: { p_player_id: string; p_party_code: string; p_command_id: string; p_expected_revision: number; p_caption: string }; Returns: LobbyCommandResult[] };
+            submit_picture_caption: { Args: { p_player_id: string; p_party_code: string; p_command_id: string; p_round_id: string; p_caption: string }; Returns: LobbyCommandResult[] };
             player_picture_caption_submission_projection: { Args: { p_player_id: string; p_party_code: string }; Returns: { caption: string; submitted_at: string; updated_at: string; game_session_id: string; session_revision: number }[] };
             host_picture_caption_submissions_projection: { Args: { p_host_id: string; p_party_id: string }; Returns: PictureCaptionSubmission[] };
             remove_picture_caption_submission: { Args: { p_host_id: string; p_party_id: string; p_submission_id: string; p_command_id: string; p_expected_revision: number }; Returns: LobbyCommandResult[] };
@@ -229,7 +229,7 @@ export type Database = {
             player_picture_caption_reveal_projection: { Args: { p_player_id: string; p_party_code: string }; Returns: PictureCaptionRevealCandidate[] };
             start_picture_caption_reveal: { Args: { p_host_id: string; p_party_id: string; p_command_id: string; p_expected_revision: number }; Returns: LobbyCommandResult[] };
             continue_picture_caption_round: { Args: { p_host_id: string; p_party_id: string; p_command_id: string; p_expected_revision: number }; Returns: LobbyCommandResult[] };
-            resolve_picture_caption_deadline: { Args: { p_game_session_id: string }; Returns: undefined };
+            resolve_picture_caption_deadline: { Args: { p_game_session_id: string }; Returns: number | null };
             player_picture_caption_results_projection: { Args: { p_player_id: string; p_party_code: string }; Returns: PictureCaptionResult[] };
             display_picture_caption_results_projection: { Args: { p_display_session_id: string; p_party_code: string }; Returns: PictureCaptionResult[] };
             finish_game_session: { Args: { p_host_id: string; p_party_id: string; p_command_id: string; p_expected_revision: number }; Returns: LobbyCommandResult[] };

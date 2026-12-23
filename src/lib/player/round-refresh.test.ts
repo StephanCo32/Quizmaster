@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ActivePictureCaptionRound } from "@/lib/supabase/database.types";
 
-const { rpc } = vi.hoisted(() => ({ rpc: vi.fn() }));
+const { rpc, publish } = vi.hoisted(() => ({ rpc: vi.fn(), publish: vi.fn() }));
+vi.mock("@/lib/realtime/lobby-invalidation", () => ({ publishLobbyInvalidation: publish }));
 vi.mock("server-only", () => ({}));
 vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: () => ({ rpc }) }));
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
@@ -25,6 +26,7 @@ describe.each([
             turn_deadline: null, turn_paused_remaining_seconds: null,
         };
         rpc.mockReset();
+        publish.mockReset();
         rpc.mockImplementation(async () => ({ data: [round], error: null }));
     });
 
@@ -53,5 +55,14 @@ describe.each([
         await getRound("viewer-1", "ABC123");
         expect(rpc).toHaveBeenCalledTimes(3);
         expect(rpc).toHaveBeenNthCalledWith(2, "resolve_picture_caption_deadline", { p_game_session_id: "session-1" });
+    });
+
+    it("announces the new revision only when this request advanced the round", async () => {
+        round.captioning_deadline = "2026-09-06T11:59:59Z";
+        for (const revision of [5, null]) {
+            rpc.mockImplementation(async (name) => ({ data: name === "resolve_picture_caption_deadline" ? revision : [round], error: null }));
+            await getRound("viewer-1", "ABC123");
+        }
+        expect(publish).toHaveBeenCalledExactlyOnceWith({ gameSessionId: "session-1", revision: 5 });
     });
 });

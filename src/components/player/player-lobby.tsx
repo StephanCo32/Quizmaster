@@ -3,6 +3,7 @@
 import { Check, Pencil, Radio, RefreshCw, WifiOff } from "lucide-react";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { isStaleRoster } from "@/lib/player/roster";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
 import type { ActivePictureCaptionRound, PartyMemberProjection, PictureCaptionCandidate } from "@/lib/supabase/database.types";
@@ -111,10 +112,7 @@ export function PlayerLobby({
     }
     const nextRoster = projection.roster;
     setRoster((currentRoster) =>
-      (nextRoster[0]?.session_revision ?? 0) >=
-        (currentRoster[0]?.session_revision ?? 0)
-        ? nextRoster
-        : currentRoster,
+      isStaleRoster(currentRoster, nextRoster) ? currentRoster : nextRoster,
     );
     setActiveRound(projection.activeRound);
     if (projection.activeRound?.round_id !== syncedRoundIdRef.current) {
@@ -147,7 +145,7 @@ export function PlayerLobby({
   async function submitCaption(event: React.FormEvent) {
     event.preventDefault(); if (!activeRound || !canWrite) return;
     setBusy(true); setError(null);
-    const response = await fetch(`/api/play/${partyCode}/caption`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), expectedRevision: revision, caption }) });
+    const response = await fetch(`/api/play/${partyCode}/caption`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), roundId: activeRound.round_id, caption }) });
     if (!response.ok) setError(response.status === 400 ? "Use one to three non-empty lines within the caption limit." : "Captioning changed. Refresh and try again.");
     else await refresh();
     setBusy(false);

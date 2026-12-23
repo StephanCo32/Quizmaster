@@ -11,6 +11,7 @@ export default async function DisplayPartyPage({ params }: { params: Promise<{ p
     if (canonicalCode !== partyCode.toUpperCase()) redirect(`/display/${canonicalCode}`);
     const party = await getDisplayParty(displaySessionId, canonicalCode);
     if (!party) notFound();
-    const [roster, activeRound, completion, candidates, revealCandidates, results] = await Promise.all([getDisplayPartyLobby(displaySessionId, canonicalCode), getDisplayPictureCaptionRound(displaySessionId, canonicalCode), getDisplayPictureCaptionCompletion(displaySessionId, canonicalCode), getDisplayPictureCaptionCandidates(displaySessionId, canonicalCode), getDisplayPictureCaptionRevealCandidates(displaySessionId, canonicalCode), getDisplayPictureCaptionResults(displaySessionId, canonicalCode)]);
+    const activeRound = await getDisplayPictureCaptionRound(displaySessionId, canonicalCode);
+    const [roster, completion, candidates, revealCandidates, results] = await Promise.all([getDisplayPartyLobby(displaySessionId, canonicalCode), getDisplayPictureCaptionCompletion(displaySessionId, canonicalCode), getDisplayPictureCaptionCandidates(displaySessionId, canonicalCode), getDisplayPictureCaptionRevealCandidates(displaySessionId, canonicalCode), getDisplayPictureCaptionResults(displaySessionId, canonicalCode)]);
     return <DisplayOverview initialParty={party} initialRoster={roster} initialActiveRound={activeRound} initialCompletion={completion} initialCandidates={candidates} initialRevealCandidates={revealCandidates} initialResults={results} />;
 }
