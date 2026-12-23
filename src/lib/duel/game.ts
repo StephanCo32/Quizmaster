@@ -4,7 +4,7 @@ import { z } from "zod";
 export const DUEL_COLORS = ["#f895c4", "#75e6b5", "#f6dc6f", "#7cc4ff", "#ff9f68", "#c3a6ff", "#ff6b6b", "#a8e05f"];
 const HISTORY_LIMIT = 60;
 
-export type DuelPlayer = { id: string; name: string; color: string; money: number; stake: number; folded: boolean };
+export type DuelPlayer = { id: string; name: string; color: string; money: number; stake: number; folded: boolean; guess?: string };
 
 export type DuelRound = {
     questionId: string;
@@ -15,6 +15,7 @@ export type DuelRound = {
     hintsShown: number;
     questionShown: boolean;
     answerShown: boolean;
+    timerEndsAt?: string | null;
 };
 
 export type DuelSnapshot = {
@@ -23,6 +24,7 @@ export type DuelSnapshot = {
     roundNumber: number;
     pot: number;
     usedQuestionIds: string[];
+    finished?: boolean;
 };
 
 export type DuelState = DuelSnapshot & { history: DuelSnapshot[] };
@@ -43,6 +45,10 @@ export const duelActionSchema = z.discriminatedUnion("type", [
     z.object({ type: z.literal("refund") }),
     z.object({ type: z.literal("end-round") }),
     z.object({ type: z.literal("set-money"), playerId: id, money: amount }),
+    z.object({ type: z.literal("set-guess"), playerId: id, guess: z.string().trim().max(20) }),
+    z.object({ type: z.literal("start-timer"), seconds: z.number().int().min(5).max(600) }),
+    z.object({ type: z.literal("stop-timer") }),
+    z.object({ type: z.literal("finish"), finished: z.boolean() }),
     z.object({ type: z.literal("undo") }),
 ]);
 
@@ -75,6 +81,28 @@ export function amountToCall(players: DuelPlayer[], player: DuelPlayer) {
     return Math.min(highestStake(players) - player.stake, player.money);
 }
 
+// Reads what a Host types for a written answer: "8.849", "1,5", "ca. 300 Meter".
+export function parseNumber(text: string) {
+    const match = text.replace(/(\d)[ '](?=\d{3}\b)/g, "$1").match(/-?\d+(?:[.,]\d+)*/);
+    if (!match) return null;
+    let digits = match[0];
+    if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(digits)) digits = digits.replaceAll(".", "");
+    const value = Number(digits.replace(",", "."));
+    return Number.isFinite(value) ? value : null;
+}
+
+// Who is nearest among those still in the round; empty when nothing can be compared.
+export function closestIds(players: DuelPlayer[], answer: string) {
+    const target = parseNumber(answer);
+    if (target === null) return [];
+    const distances = players.flatMap((player) => {
+        const guess = player.folded ? null : parseNumber(player.guess ?? "");
+        return guess === null ? [] : [{ id: player.id, distance: Math.abs(guess - target) }];
+    });
+    const best = Math.min(...distances.map((entry) => entry.distance));
+    return distances.filter((entry) => entry.distance === best).map((entry) => entry.id);
+}
+
 function withPlayer(players: DuelPlayer[], playerId: string, change: (player: DuelPlayer) => DuelPlayer) {
     if (!players.some((player) => player.id === playerId)) throw new DuelRuleError("Unbekannter Spieler.");
     return players.map((player) => (player.id === playerId ? change(player) : player));
@@ -89,6 +117,11 @@ function clearedBets(players: DuelPlayer[]) {
     return players.map((player) => ({ ...player, stake: 0, folded: false }));
 }
 
+// Written answers stay on screen after the payout and go only with the question.
+function clearedRound(players: DuelPlayer[]) {
+    return clearedBets(players).map((player) => ({ ...player, guess: "" }));
+}
+
 function step(state: DuelSnapshot, action: Exclude<DuelAction, { type: "undo" }>, question?: RoundQuestion): DuelSnapshot {
     switch (action.type) {
         case "select-question": {
@@ -96,7 +129,8 @@ function step(state: DuelSnapshot, action: Exclude<DuelAction, { type: "undo" }>
             if (state.pot > 0) throw new DuelRuleError("Erst den Topf verteilen oder zurückgeben.");
             return {
                 ...state,
-                players: clearedBets(state.players),
+                players: clearedRound(state.players),
+                finished: false,
                 round: { ...question, hintsShown: 0, questionShown: false, answerShown: false },
                 roundNumber: state.round && !state.round.questionShown ? state.roundNumber : state.roundNumber + 1,
                 usedQuestionIds: state.usedQuestionIds.includes(question.questionId) ? state.usedQuestionIds : [...state.usedQuestionIds, question.questionId],
@@ -114,7 +148,7 @@ function step(state: DuelSnapshot, action: Exclude<DuelAction, { type: "undo" }>
             return { ...state, round: { ...round, hintsShown: Math.max(0, round.hintsShown - 1) } };
         }
         case "show-answer":
-            return { ...state, round: { ...requireRound(state), questionShown: true, answerShown: true } };
+            return { ...state, round: { ...requireRound(state), questionShown: true, answerShown: true, timerEndsAt: null } };
         case "bet": {
             // Betting more than a Player owns means all-in.
             let moved = 0;
@@ -154,9 +188,20 @@ function step(state: DuelSnapshot, action: Exclude<DuelAction, { type: "undo" }>
             return { ...state, players: clearedBets(state.players.map((player) => ({ ...player, money: player.money + player.stake }))), pot: 0 };
         case "end-round":
             if (state.pot > 0) throw new DuelRuleError("Erst den Topf verteilen oder zurückgeben.");
-            return { ...state, players: clearedBets(state.players), round: null };
+            return { ...state, players: clearedRound(state.players), round: null };
         case "set-money":
             return { ...state, players: withPlayer(state.players, action.playerId, (player) => ({ ...player, money: action.money })) };
+        case "set-guess":
+            requireRound(state);
+            return { ...state, players: withPlayer(state.players, action.playerId, (player) => ({ ...player, guess: action.guess })) };
+        case "start-timer":
+            return { ...state, round: { ...requireRound(state), questionShown: true, timerEndsAt: new Date(Date.now() + action.seconds * 1000).toISOString() } };
+        case "stop-timer":
+            return { ...state, round: { ...requireRound(state), timerEndsAt: null } };
+        case "finish":
+            if (!action.finished) return { ...state, finished: false };
+            if (state.pot > 0) throw new DuelRuleError("Erst den Topf verteilen oder zurückgeben.");
+            return { ...state, players: clearedRound(state.players), round: null, finished: true };
     }
 }
 
@@ -177,6 +222,9 @@ export type DuelScreen = {
     pot: number;
     players: DuelPlayer[];
     question: { prompt: string; unit: string; hints: string[]; answer: string | null } | null;
+    closestIds: string[];
+    timerEndsAt: string | null;
+    finished: boolean;
 };
 
 // What the public screen may see: nothing the Host has not revealed.
@@ -187,7 +235,11 @@ export function toDuelScreen(title: string, revision: number, state: DuelState):
         revision,
         roundNumber: state.roundNumber,
         pot: state.pot,
-        players: state.players,
+        // Written answers are secret until the right one is out.
+        players: state.players.map((player) => ({ ...player, guess: round?.answerShown ? player.guess ?? "" : "" })),
+        closestIds: round?.answerShown ? closestIds(state.players, round.answer) : [],
+        timerEndsAt: round?.timerEndsAt ?? null,
+        finished: state.finished ?? false,
         question: round?.questionShown
             ? { prompt: round.prompt, unit: round.unit, hints: round.hints.slice(0, round.hintsShown), answer: round.answerShown ? round.answer : null }
             : null,

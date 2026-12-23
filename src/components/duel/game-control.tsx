@@ -1,14 +1,17 @@
 "use client";
 
-import { MonitorUp, Undo2 } from "lucide-react";
+import { Flag, MonitorUp, Timer, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { applyDuelAction, type DuelAction, type DuelPlayer, type DuelState, type RoundQuestion } from "@/lib/duel/game";
 import type { DuelQuestionRow } from "@/lib/supabase/database.types";
+import { useCountdown } from "@/lib/ui/use-countdown";
 import { MoneyBoard } from "./money-board";
 import { duelRequest } from "./request";
 
 type Game = { id: string; title: string; state: DuelState; revision: number };
+
+const TIMERS = [30, 60, 90];
 
 const pickRandom = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)];
 
@@ -70,6 +73,7 @@ export function GameControl({ initialGame, questions }: { initialGame: Game; que
     const [filter, setFilter] = useState("");
     const { state } = game;
     const { round, pot } = state;
+    const secondsLeft = useCountdown(round?.timerEndsAt ?? null, null, () => undefined);
 
     function correctMoney(player: DuelPlayer) {
         const input = window.prompt(`Neuer Kontostand für ${player.name} (ohne Einsatz):`, String(player.money));
@@ -111,6 +115,7 @@ export function GameControl({ initialGame, questions }: { initialGame: Game; que
                 <div className="duel-buttons">
                     <span className="duel-save" role="status">{saving ? "Speichert …" : "Gespeichert"}</span>
                     <button className="back-link" type="button" disabled={state.history.length === 0} onClick={() => act({ type: "undo" })}><Undo2 aria-hidden="true" /> Rückgängig</button>
+                    <button className="back-link" type="button" disabled={pot > 0} title={pot > 0 ? "Erst den Topf verteilen" : "Siegerbild auf der Anzeige"} onClick={() => act({ type: "finish", finished: !state.finished })}><Flag aria-hidden="true" /> {state.finished ? "Weiterspielen" : "Spiel beenden"}</button>
                     <a className="back-link" href={`/display/duell/${game.id}`} target="_blank" rel="noreferrer"><MonitorUp aria-hidden="true" /> Anzeige öffnen</a>
                 </div>
             </div>
@@ -124,6 +129,13 @@ export function GameControl({ initialGame, questions }: { initialGame: Game; que
                         <ol className="duel-hint-list">
                             {round.hints.map((hint, index) => <li key={index} className={index < round.hintsShown ? "duel-hint-shown" : undefined}>{hint}</li>)}
                         </ol>
+                        {!round.answerShown && (
+                            <div className="duel-buttons" aria-label="Schreibzeit">
+                                <Timer aria-hidden="true" />
+                                {TIMERS.map((seconds) => <button className="back-link" type="button" key={seconds} onClick={() => act({ type: "start-timer", seconds })}>{seconds} s</button>)}
+                                {round.timerEndsAt && <><strong className="duel-timer-left">{secondsLeft ?? "…"} s</strong><button className="back-link" type="button" onClick={() => act({ type: "stop-timer" })}>Stopp</button></>}
+                            </div>
+                        )}
                         <div className="duel-buttons">
                             {!round.questionShown && <button className="broadcast-action" type="button" onClick={() => act({ type: "show-question" })}>Frage zeigen</button>}
                             {round.questionShown && round.hintsShown < round.hints.length && !round.answerShown && <button className="broadcast-action" type="button" onClick={() => act({ type: "show-hint" })}>Hinweis {round.hintsShown + 1} zeigen</button>}
@@ -134,7 +146,7 @@ export function GameControl({ initialGame, questions }: { initialGame: Game; que
                     </div>
                 )}
                 {(!round || (round.answerShown && pot === 0)) && picker}
-                <MoneyBoard players={state.players} pot={pot} act={act} correctMoney={correctMoney} />
+                <MoneyBoard players={state.players} pot={pot} round={round} roundNumber={state.roundNumber} act={act} correctMoney={correctMoney} />
             </div>
         </>
     );

@@ -1,24 +1,33 @@
 "use client";
 
 import { useState } from "react";
-import { amountToCall, formatMoney, highestStake, isOut, type DuelAction, type DuelPlayer } from "@/lib/duel/game";
+import { amountToCall, closestIds, formatMoney, highestStake, isOut, type DuelAction, type DuelPlayer, type DuelRound } from "@/lib/duel/game";
 
 const CHIPS = [10, 50, 100, 500];
 
-type Props = { players: DuelPlayer[]; pot: number; act: (action: DuelAction) => void; correctMoney: (player: DuelPlayer) => void };
+type Props = { players: DuelPlayer[]; pot: number; round: DuelRound | null; roundNumber: number; act: (action: DuelAction) => void; correctMoney: (player: DuelPlayer) => void };
 
-export function MoneyBoard({ players, pot, act, correctMoney }: Props) {
+export function MoneyBoard({ players, pot, round, roundNumber, act, correctMoney }: Props) {
     const [ante, setAnte] = useState("10");
     const [amounts, setAmounts] = useState<Record<string, string>>({});
-    const [winners, setWinners] = useState<string[]>([]);
+    // null: follow the written answers until the Host picks someone.
+    const [picked, setWinners] = useState<string[] | null>(null);
     const highest = highestStake(players);
     const contenders = players.filter((player) => !player.folded && !isOut(player));
+    const closest = round ? closestIds(players, round.answer) : [];
+    const winners = picked ?? closest;
     // With everyone else gone there is nothing to choose.
     const chosen = contenders.length === 1 ? [contenders[0]] : contenders.filter((player) => winners.includes(player.id));
 
     function award() {
         act({ type: "award-pot", winnerIds: chosen.map((player) => player.id) });
-        setWinners([]);
+        setWinners(null);
+    }
+
+    function saveGuess(player: DuelPlayer, value: string) {
+        if (value.trim() === (player.guess ?? "")) return;
+        setWinners(null);
+        act({ type: "set-guess", playerId: player.id, guess: value.trim() });
     }
 
     function betCustom(event: React.FormEvent, player: DuelPlayer) {
@@ -36,7 +45,7 @@ export function MoneyBoard({ players, pot, act, correctMoney }: Props) {
                 <div className="duel-ante">
                     <label>Grundeinsatz<input type="number" min={1} inputMode="numeric" value={ante} onChange={(event) => setAnte(event.target.value)} /></label>
                     <button className="back-link" type="button" disabled={!(Number(ante) >= 1)} onClick={() => act({ type: "ante", amount: Math.floor(Number(ante)) })}>Von allen einziehen</button>
-                    {pot > 0 && <button className="back-link" type="button" onClick={() => act({ type: "refund" })}>Einsätze zurück</button>}
+                    {pot > 0 && <button className="back-link" type="button" onClick={() => { setWinners(null); act({ type: "refund" }); }}>Einsätze zurück</button>}
                 </div>
             </div>
 
@@ -56,6 +65,9 @@ export function MoneyBoard({ players, pot, act, correctMoney }: Props) {
                                 <span>{out ? "Ausgeschieden" : player.folded ? "Aufgegeben" : allIn ? "All-in" : "Einsatz"}</span>
                                 <b>{formatMoney(player.stake)}</b>
                             </p>
+                            {round && !(out && !player.guess) && (
+                                <input className={closest.includes(player.id) ? "duel-guess duel-guess-closest" : "duel-guess"} key={`${roundNumber}:${player.guess ?? ""}`} aria-label={`Schätzung ${player.name}`} placeholder="Schätzung" maxLength={20} autoComplete="off" defaultValue={player.guess ?? ""} onBlur={(event) => saveGuess(player, event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} />
+                            )}
                             {out ? null : allIn && !player.folded ? (
                                 <p className="duel-tile-note">Alles gesetzt, wartet auf das Ergebnis.</p>
                             ) : player.folded ? (
@@ -89,6 +101,7 @@ export function MoneyBoard({ players, pot, act, correctMoney }: Props) {
                             {contenders.map((player) => <button className="back-link duel-winner" type="button" key={player.id} aria-pressed={winners.includes(player.id)} style={{ borderColor: player.color }} onClick={() => setWinners(winners.includes(player.id) ? winners.filter((id) => id !== player.id) : [...winners, player.id])}>{player.name}</button>)}
                         </div>
                     )}
+                    {closest.length > 0 && <p className="duel-closest-note">Am nächsten dran: {players.filter((player) => closest.includes(player.id)).map((player) => player.name).join(" & ")}</p>}
                     <button className="broadcast-action" type="button" disabled={chosen.length === 0} onClick={award}>
                         {chosen.length === 0 ? "Erst Gewinner antippen" : chosen.length === 1 ? `${formatMoney(pot)} an ${chosen[0].name}` : `${formatMoney(pot)} auf ${chosen.length} teilen`}
                     </button>

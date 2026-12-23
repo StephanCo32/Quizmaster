@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { formatMoney, isOut, type DuelScreen } from "@/lib/duel/game";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
+import { useCountdown } from "@/lib/ui/use-countdown";
+import { useDuelSounds } from "./sounds";
 
 // Long questions and many hints must never push the answer off the screen.
 function useFitToStage(content: unknown) {
@@ -51,6 +53,9 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
     }, [connection, gameId]);
 
     const { question, players } = screen;
+    const secondsLeft = useCountdown(screen.timerEndsAt, null, () => undefined);
+    const sound = useDuelSounds(screen.timerEndsAt ? secondsLeft : null, Boolean(question && question.answer !== null));
+    const ranking = [...players].sort((a, b) => b.money - a.money);
     const fitRef = useFitToStage(screen);
     const totals = players.map((player) => player.money + player.stake);
     const top = Math.max(...totals);
@@ -62,11 +67,18 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
             <header className="duel-screen-header">
                 <strong>Duell um die Geld</strong>
                 <span>{screen.roundNumber > 0 ? `Frage ${screen.roundNumber}` : screen.title}</span>
+                <button className="duel-sound" type="button" aria-pressed={sound.enabled} onClick={sound.toggle}>Ton {sound.enabled ? "an" : "aus"}</button>
                 <span className={`duel-live${connection === "connected" ? "" : " duel-live-off"}`}>{connection === "connected" ? "Live" : "Verbinde..."}</span>
             </header>
             <section className="duel-stage">
                 <div className="duel-fit" ref={fitRef}>
-                    {question ? (
+                    {screen.finished ? (
+                        <div className="duel-finale">
+                            <p>Sieg für</p>
+                            <h1>{ranking.filter((player) => player.money === ranking[0].money).map((player) => player.name).join(" & ")}</h1>
+                            <ol>{ranking.map((player) => <li key={player.id} style={{ borderLeftColor: player.color }}><span>{player.name}</span><strong>{formatMoney(player.money)}</strong></li>)}</ol>
+                        </div>
+                    ) : question ? (
                         <>
                             <h1 className={question.prompt.length > 90 ? "duel-question duel-question-long" : "duel-question"}>{question.prompt}</h1>
                             {question.hints.length > 0 && (
@@ -79,6 +91,7 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
                         <h1 className="duel-question duel-idle">{screen.roundNumber === 0 ? screen.title : "Gleich geht's weiter"}</h1>
                     )}
                     <div className="duel-bottom">
+                        {screen.timerEndsAt && secondsLeft !== null && <p className={secondsLeft <= 5 ? "duel-countdown duel-countdown-low" : "duel-countdown"} role="timer">{secondsLeft > 0 ? secondsLeft : "Stifte weg!"}</p>}
                         {question && question.answer !== null && <p className="duel-answer">{question.answer} <small>{question.unit}</small></p>}
                         {screen.pot > 0 && <p className="duel-pot">Im Topf <strong>{formatMoney(screen.pot)}</strong></p>}
                     </div>
@@ -86,9 +99,10 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
             </section>
             <ul className="duel-players">
                 {players.map((player) => (
-                    <li key={player.id} className={[isOut(player) ? "duel-out" : "", player.folded ? "duel-folded" : "", leading(player) ? "duel-leader" : ""].join(" ")} style={{ borderLeftColor: player.color }}>
+                    <li key={player.id} className={[isOut(player) ? "duel-out" : "", player.folded ? "duel-folded" : "", leading(player) ? "duel-leader" : "", screen.closestIds.includes(player.id) ? "duel-closest" : ""].join(" ")} style={{ borderLeftColor: player.color }}>
                         <span className="duel-name">{player.name}</span>
                         <strong key={player.money} className="duel-money">{formatMoney(player.money)}</strong>
+                        {player.guess && <span className="duel-player-guess">{screen.closestIds.includes(player.id) ? "★ " : ""}{player.guess}</span>}
                         <span className="duel-stake">{isOut(player) ? "Ausgeschieden" : player.folded ? "Ausgestiegen" : player.stake > 0 ? (player.money === 0 ? `All-in ${formatMoney(player.stake)}` : `Einsatz ${formatMoney(player.stake)}`) : " "}</span>
                     </li>
                 ))}
