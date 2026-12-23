@@ -33,4 +33,17 @@ Wie lang ist ein Marathon? | 42195 | Meter | Er ist länger als 40 Kilometer. | 
 Wie viele Elemente stehen im Periodensystem? | 118 | Elemente | Uran hat die Ordnungszahl 92. | Das letzte heißt Oganesson.
 Wie viele Sekunden braucht das Licht von der Sonne zur Erde? | 499 | Sekunden | Es sind mehr als fünf Minuten. | Die Entfernung beträgt rund 150 Millionen Kilometer.
 Wie viele Mitgliedstaaten hat die Europäische Union? | 27 | Staaten | 2013 kam als bisher letztes Land Kroatien dazu. | Seit dem Brexit ist es einer weniger.
+Wie hoch ist der Eiffelturm samt Antenne? | 330 | Meter | Beim Bau 1889 war er rund 312 Meter hoch. | 2022 wuchs er durch eine neue Antenne um 6 Meter.
+Wie hoch ist der Kölner Dom? | 157 | Meter | Er ist höher als 140 Meter. | Das Ulmer Münster ist mit gut 161 Metern etwas höher.
+Wie viele Tage stand die Berliner Mauer? | 10315 | Tage | Sie wurde im August 1961 gebaut. | Sie fiel im November 1989.
+Welchen Durchmesser hat der Mond? | 3474 | Kilometer | Die Erde ist fast viermal so breit. | Er ist kleiner als die Strecke von Berlin nach New York.
+Wie viele Länder in Afrika sind Mitglied der Vereinten Nationen? | 54 | Länder | Es sind mehr als in Europa. | Das jüngste ist der Südsudan.
+Wie hoch ist die Zugspitze? | 2962 | Meter | Sie ist niedriger als 3000 Meter. | Der Mont Blanc ist über 1800 Meter höher.
+Wie viele Jahre dauerte der Hundertjährige Krieg? | 116 | Jahre | Länger, als der Name sagt. | Er begann 1337.
+In welchem Jahr fand das erste Oktoberfest statt? | 1810 | | Anlass war eine königliche Hochzeit in Bayern. | Napoleon war damals noch Kaiser.
+Wie viele Monate ist eine Elefantenkuh trächtig? | 22 | Monate | Länger als ein Jahr. | Knapp zwei Jahre.
+Wie viele verschiedene Quadrate stecken in einem Schachbrett? | 204 | Quadrate | Es zählen auch 2×2, 3×3 und so weiter. | Allein die kleinsten sind schon 64.
+Wie schnell ist der Schall in Luft bei 20 Grad? | 343 | Meter pro Sekunde | Ein Kilometer dauert etwa drei Sekunden. | Umgerechnet sind das gut 1200 km/h.
+In welchem Jahr sank die Titanic? | 1912 | | Der Erste Weltkrieg hatte noch nicht begonnen. | Es war eine Nacht im April.
+Wie viele Steine hat ein Domino-Spiel bis zur Doppel-Sechs? | 28 | Steine | Jede Kombination gibt es genau einmal. | Sieben davon sind Doppelsteine.
 `).questions;

@@ -99,6 +99,7 @@ describe("question import", () => {
     });
 
     it("ships usable sample questions", () => {
-        expect(SAMPLE_QUESTIONS).toHaveLength(8);
+        expect(SAMPLE_QUESTIONS).toHaveLength(21);
+        expect(SAMPLE_QUESTIONS.every((sample) => sample.hints.length === 2 && parseNumber(sample.answer) !== null)).toBe(true);
     });
 });

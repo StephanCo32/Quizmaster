@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DialogFrame } from "@/components/ui/dialog-frame";
+import { JoinQr } from "@/components/ui/join-qr";
 import type { HostPartySnapshot, HostPictureCaptionBallot, HostPictureCaptionCompletion, HostPictureCaptionRevealCandidate, HostPictureCaptionTemplate, PartyMemberProjection, PartyProjection, PictureCaptionRound, PictureCaptionSubmission } from "@/lib/supabase/database.types";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
@@ -204,6 +205,7 @@ export function PartySetup({
                   ? "Players can now join this Lobby from their phones."
                   : party.game_session_state === "live" ? "The game is running." : "The game is over."}
             </p>
+            {party.game_session_state === "lobby" && joiningOpen && <JoinQr partyCode={party.party_code} />}
             <div className="session-actions">
               {party.game_session_state === "setup" && (
                 <OpenLobbyButton

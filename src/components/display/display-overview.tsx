@@ -4,6 +4,7 @@ import { Clock3, Radio, UsersRound } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { JoinQr } from "@/components/ui/join-qr";
 import { useCountdown } from "@/lib/ui/use-countdown";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
@@ -66,7 +67,7 @@ export function DisplayOverview({ initialParty, initialRoster, initialActiveRoun
     }
 
     if (!activeRound && party.game_session_state !== "finished") {
-        return <main className="display-overview display-lobby-mode">{header}<section className="display-lobby-hero"><div><span className="broadcast-kicker">Lobby open</span><h1>Join the party</h1><p>Enter this code on your phone.</p></div><div className="display-party-code" aria-label={`Party code ${party.party_code}`}>{party.party_code}</div></section><section className="display-lobby-roster"><div className="display-lobby-summary"><UsersRound aria-hidden="true" /><div><span>{roster.length} Players</span><strong>{readyCount} ready</strong></div></div><div className="display-roster">{visibleRoster.map((member) => <div className="display-member" key={member.member_id}><span className="roster-color" style={{ backgroundColor: member.color }} aria-hidden="true" /><strong>{member.nickname}</strong><span>{member.ready ? "Ready" : "Joining"}</span></div>)}{hiddenRosterCount > 0 && <div className="display-member display-overflow"><strong>+{hiddenRosterCount}</strong><span>more Players</span></div>}</div></section></main>;
+        return <main className="display-overview display-lobby-mode">{header}<section className="display-lobby-hero"><div><span className="broadcast-kicker">Lobby open</span><h1>Join the party</h1><p>Scan the QR code or enter this code on your phone.</p></div><JoinQr partyCode={party.party_code} /><div className="display-party-code" aria-label={`Party code ${party.party_code}`}>{party.party_code}</div></section><section className="display-lobby-roster"><div className="display-lobby-summary"><UsersRound aria-hidden="true" /><div><span>{roster.length} Players</span><strong>{readyCount} ready</strong></div></div><div className="display-roster">{visibleRoster.map((member) => <div className="display-member" key={member.member_id}><span className="roster-color" style={{ backgroundColor: member.color }} aria-hidden="true" /><strong>{member.nickname}</strong><span>{member.ready ? "Ready" : "Joining"}</span></div>)}{hiddenRosterCount > 0 && <div className="display-member display-overflow"><strong>+{hiddenRosterCount}</strong><span>more Players</span></div>}</div></section></main>;
     }
 
     if (party.game_session_state === "finished") {

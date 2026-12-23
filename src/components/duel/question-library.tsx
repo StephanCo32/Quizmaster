@@ -56,6 +56,16 @@ export function QuestionLibrary({ initialQuestions }: { initialQuestions: DuelQu
         if (await add(parsed, `${parsed.length} Fragen importiert.`)) setBulk("");
     }
 
+    // The same format as the import box, as a backup or to hand to someone else.
+    function exportLines() {
+        const lines = questions.map((question) => [question.prompt, question.answer, question.unit, ...question.hints].map((part) => part.replace(/[|\r\n]+/g, " ")).join(" | "));
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
+        link.download = "schaetzfragen.txt";
+        link.click();
+        URL.revokeObjectURL(link.href);
+    }
+
     const field = (name: keyof typeof EMPTY) => ({ value: form[name], onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [name]: event.target.value }) });
     const needle = filter.trim().toLowerCase();
     const visible = questions.filter((question) => !needle || `${question.prompt} ${question.category}`.toLowerCase().includes(needle));
@@ -85,6 +95,7 @@ export function QuestionLibrary({ initialQuestions }: { initialQuestions: DuelQu
                     <div className="duel-buttons">
                         <button className="broadcast-action" type="button" disabled={busy || !bulk.trim()} onClick={() => void importLines()}>Importieren</button>
                         {newSamples.length > 0 && <button className="back-link" type="button" disabled={busy} onClick={() => void add(newSamples, "Beispielfragen geladen.")}>{newSamples.length} Beispielfragen laden</button>}
+                        {questions.length > 0 && <button className="back-link" type="button" onClick={exportLines}>Alle als Datei sichern</button>}
                     </div>
                 </div>
             </section>
