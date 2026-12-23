@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { addRounds, join, openParty, revealAll, voteOnce } from "./quizmaster-steps";
+import { addRounds, join, openParty, revealAll } from "./quizmaster-steps";
 import { closeRooms, createHost, createRoom, expectFitsScreen, expectNoSidewaysScroll, visit } from "./support";
 
 // Thirty characters, the longest a nickname can be.
