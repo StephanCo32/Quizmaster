@@ -28,3 +28,10 @@ npm run test:e2e
 Die Tests bauen und starten die App selbst. Sie laufen nur gegen ein lokales Supabase und brechen
 sonst ab. Ein schon laufender Server auf Port 3000 wird wiederverwendet; er muss dann gegen dasselbe
 lokale Supabase gebaut sein und `CONTENT_ADMIN_SECRET=local-e2e-secret` gesetzt haben.
+
+Danach liegen ihre Spiele noch in der lokalen Datenbank, und die Datenbanktests in `npm run check`
+erwarten eine leere. Vorher also zurücksetzen:
+
+```bash
+npx supabase db reset
+```
