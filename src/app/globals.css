@@ -1708,8 +1708,9 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 .duel-live-off { color: var(--danger); }
 .duel-stage { grid-area: stage; display: flex; flex-direction: column; justify-content: center; min-height: 0; overflow: hidden; }
 .duel-fit { display: flex; flex-direction: column; align-items: flex-start; gap: 2.4vh; flex: 0 0 auto; width: 100%; }
-.duel-screen h1.duel-question { margin: 0; font-size: clamp(30px, 3.8vw, 80px); font-weight: 750; line-height: 1.08; text-wrap: balance; }
-.duel-screen h1.duel-question-long { font-size: clamp(24px, 2.8vw, 58px); }
+.duel-screen h1 { max-width: none; }
+.duel-screen h1.duel-question { margin: 0; align-self: stretch; font-size: clamp(30px, 3.8vw, 80px); font-weight: 750; line-height: 1.08; text-wrap: balance; }
+.duel-screen h1.duel-question-long { text-wrap: pretty; font-size: clamp(24px, 2.8vw, 58px); }
 .duel-screen h1.duel-idle { align-self: center; text-align: center; font-size: clamp(40px, 6vw, 130px); color: var(--paper); }
 .duel-hints { display: grid; gap: 1.1vh; width: 100%; margin: 0; padding: 0; list-style: none; }
 .duel-hints li { display: flex; align-items: baseline; gap: 1.2vw; padding: 1.1vh 1.4vw; font-size: clamp(17px, 1.75vw, 36px); line-height: 1.3; background: rgb(255 255 255 / 0.05); border-left: 4px solid var(--accent-2); border-radius: var(--radius-s); animation: duel-in 0.45s ease-out; }
