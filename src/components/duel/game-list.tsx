@@ -9,11 +9,12 @@ import { duelRequest } from "./request";
 
 type Game = { id: string; title: string; summary: string };
 
-export function GameList({ initialGames, questionCount }: { initialGames: Game[]; questionCount: number }) {
+export function GameList({ initialGames, questionCount, lastNames }: { initialGames: Game[]; questionCount: number; lastNames: string }) {
     const router = useRouter();
     const [games, setGames] = useState(initialGames);
     const [title, setTitle] = useState("Spieleabend");
-    const [names, setNames] = useState("");
+    // The same friends usually play again.
+    const [names, setNames] = useState(lastNames);
     const [startMoney, setStartMoney] = useState("1000");
     const [message, setMessage] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);

@@ -4,6 +4,8 @@ Real-time party games for people sharing the same room. This baseline exposes
 the Host, Player, and Public display route shells and verifies Supabase
 connectivity through a public health endpoint.
 
+How to run an evening with friends: [docs/spieleabend.md](docs/spieleabend.md) (German).
+
 ## Local development
 
 Requirements: Node.js 24 and npm. Docker is required only for the isolated

@@ -15,6 +15,9 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
     async function submit(event: React.FormEvent) {
         event.preventDefault(); setBusy(true); setError(null);
         const code = partyCode.trim().toUpperCase();
+        // Already a member (closed tab, typed the code again): straight back in.
+        const mine = await fetch(`/api/play/${code}`, { cache: "no-store" });
+        if (mine.ok && ((await mine.json()) as { roster: unknown[] }).roster.length > 0) { router.push(`/play/${code}`); return; }
         const statusResponse = await fetch(`/api/play/status/${code}`);
         if (!statusResponse.ok) { setError("That Party could not be found."); setBusy(false); return; }
         const { status } = await statusResponse.json() as { status: { session_revision: number; joining_open: boolean; session_state: string } };

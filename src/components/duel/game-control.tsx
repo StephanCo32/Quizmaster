@@ -6,6 +6,7 @@ import { useRef, useState } from "react";
 import { applyDuelAction, type DuelAction, type DuelPlayer, type DuelState, type RoundQuestion } from "@/lib/duel/game";
 import type { DuelQuestionRow } from "@/lib/supabase/database.types";
 import { useCountdown } from "@/lib/ui/use-countdown";
+import { useStayAwake } from "@/lib/ui/use-stay-awake";
 import { MoneyBoard } from "./money-board";
 import { duelRequest } from "./request";
 
@@ -71,6 +72,7 @@ function useDuelGame(initialGame: Game, questions: DuelQuestionRow[]) {
 export function GameControl({ initialGame, questions }: { initialGame: Game; questions: DuelQuestionRow[] }) {
     const { game, saving, error, setError, act } = useDuelGame(initialGame, questions);
     const [filter, setFilter] = useState("");
+    useStayAwake(() => undefined);
     const { state } = game;
     const { round, pot } = state;
     const secondsLeft = useCountdown(round?.timerEndsAt ?? null, null, () => undefined);

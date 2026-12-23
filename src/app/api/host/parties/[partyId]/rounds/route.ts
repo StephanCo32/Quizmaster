@@ -26,6 +26,6 @@ export async function POST(request: Request, context: { params: Promise<{ partyI
             ...(command.action === "add" ? { roundId: null, templateId: command.templateId, captioningSeconds: command.captioningSeconds, votingSeconds: command.votingSeconds ?? 60, captionGraphemeLimit: command.captionGraphemeLimit } : command.action === "reorder" ? { roundId: command.roundId, position: command.position } : command.action === "edit" ? { roundId: command.roundId, templateId: command.templateId, captioningSeconds: command.captioningSeconds, votingSeconds: command.votingSeconds, captionGraphemeLimit: command.captionGraphemeLimit } : { roundId: command.roundId }),
         });
         await publishLobbyInvalidation({ gameSessionId: result.game_session_id, revision: result.session_revision });
-        return NextResponse.json({ updated: true });
+        return NextResponse.json({ updated: true, sessionRevision: result.session_revision });
     } catch (error) { const message = error instanceof Error ? error.message : "unavailable"; const known = ["stale_revision", "official_caption_required"]; return NextResponse.json({ error: known.includes(message) ? message : "unavailable" }, { status: message === "stale_revision" ? 409 : message === "official_caption_required" ? 422 : 503 }); }
 }
