@@ -60,8 +60,9 @@ export function DisplayOverview({ initialParty, initialRoster, initialActiveRoun
     const topScore = ranking[0]?.score ?? 0;
     const scoreboard = <ol className="display-ranking">{ranking.map((member) => <li className={topScore > 0 && member.score === topScore ? "display-ranking-leader" : undefined} key={member.member_id}><span className="roster-color" style={{ backgroundColor: member.color }} aria-hidden="true" /><strong>{member.nickname}</strong><b>{member.score}</b></li>)}</ol>;
 
+    // No scores here: points are booked when Voting ends, before the Host has revealed anything.
     if (!activeRound && party.game_session_state === "live") {
-        return <main className="display-overview display-lobby-mode">{header}<section className="display-game-heading"><div><span className="broadcast-kicker">Between rounds</span><h1>Scoreboard</h1></div></section>{scoreboard}</main>;
+        return <main className="display-overview display-lobby-mode">{header}<section className="display-lobby-hero"><div><span className="broadcast-kicker">Between rounds</span><h1>Waiting for the Host.</h1><p>The next step is coming up shortly.</p></div></section></main>;
     }
 
     if (!activeRound && party.game_session_state !== "finished") {
