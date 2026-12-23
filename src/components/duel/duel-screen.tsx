@@ -64,6 +64,21 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
     // Nobody leads while everyone has the same.
     const leading = (player: (typeof players)[number]) => player.money + player.stake === top && totals.some((total) => total !== top);
 
+    // Half of the table each, like seats at a poker table.
+    const half = Math.ceil(players.length / 2);
+    const seats = (side: typeof players, position: "top" | "bottom") => (
+        <ul className={`duel-players duel-players-${position}`}>
+            {side.map((player) => (
+                <li key={player.id} className={[isOut(player) ? "duel-out" : "", player.folded ? "duel-folded" : "", leading(player) ? "duel-leader" : "", screen.closestIds.includes(player.id) ? "duel-closest" : ""].join(" ")} style={{ borderTopColor: player.color }}>
+                    <span className="duel-name">{player.name}</span>
+                    <strong key={player.money} className="duel-money">{formatMoney(player.money)}</strong>
+                    <span className="duel-stake">{isOut(player) ? "Ausgeschieden" : player.folded ? "Ausgestiegen" : player.stake > 0 ? <><i className="duel-chip" aria-hidden="true" /> {player.money === 0 ? "All-in" : "Einsatz"} {formatMoney(player.stake)}</> : " "}</span>
+                    {player.guess && <span className="duel-player-guess">{screen.closestIds.includes(player.id) ? "★ " : ""}{player.guess}</span>}
+                </li>
+            ))}
+        </ul>
+    );
+
     return (
         <main className="duel-screen">
             <header className="duel-screen-header">
@@ -72,7 +87,9 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
                 <ScreenControls sound={sound} labels={{ soundOn: "Ton an", soundOff: "Ton aus", fullscreen: "Vollbild" }} />
                 <span className={`duel-live${connection === "connected" ? "" : " duel-live-off"}`}>{connection === "connected" ? "Live" : "Verbinde..."}</span>
             </header>
-            <section className="duel-stage">
+            <div className="duel-room">
+            {seats(players.slice(0, half), "top")}
+            <div className="duel-table"><div className="duel-felt"><section className="duel-stage">
                 <div className="duel-fit" ref={fitRef}>
                     {screen.finished ? (
                         <div className="duel-finale">
@@ -96,20 +113,12 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
                     <div className="duel-bottom">
                         {screen.timerEndsAt && secondsLeft !== null && <p className={secondsLeft <= 5 ? "duel-countdown duel-countdown-low" : "duel-countdown"} role="timer">{secondsLeft > 0 ? secondsLeft : "Stifte weg!"}</p>}
                         {question && question.answer !== null && <p className="duel-answer">{question.answer} <small>{question.unit}</small></p>}
-                        {screen.pot > 0 && <p className="duel-pot">Im Topf <strong>{formatMoney(screen.pot)}</strong></p>}
+                        {screen.pot > 0 && <p className="duel-pot"><i className="duel-chip" aria-hidden="true" />Im Topf <strong>{formatMoney(screen.pot)}</strong><i className="duel-chip" aria-hidden="true" /></p>}
                     </div>
                 </div>
-            </section>
-            <ul className="duel-players">
-                {players.map((player) => (
-                    <li key={player.id} className={[isOut(player) ? "duel-out" : "", player.folded ? "duel-folded" : "", leading(player) ? "duel-leader" : "", screen.closestIds.includes(player.id) ? "duel-closest" : ""].join(" ")} style={{ borderLeftColor: player.color }}>
-                        <span className="duel-name">{player.name}</span>
-                        <strong key={player.money} className="duel-money">{formatMoney(player.money)}</strong>
-                        {player.guess && <span className="duel-player-guess">{screen.closestIds.includes(player.id) ? "★ " : ""}{player.guess}</span>}
-                        <span className="duel-stake">{isOut(player) ? "Ausgeschieden" : player.folded ? "Ausgestiegen" : player.stake > 0 ? (player.money === 0 ? `All-in ${formatMoney(player.stake)}` : `Einsatz ${formatMoney(player.stake)}`) : " "}</span>
-                    </li>
-                ))}
-            </ul>
+            </section></div></div>
+            {seats(players.slice(half), "bottom")}
+            </div>
         </main>
     );
 }

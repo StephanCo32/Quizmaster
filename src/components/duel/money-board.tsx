@@ -1,5 +1,6 @@
 "use client";
 
+import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { amountToCall, closestIds, formatMoney, highestStake, isOut, type DuelAction, type DuelPlayer, type DuelRound } from "@/lib/duel/game";
 
@@ -59,7 +60,7 @@ export function MoneyBoard({ players, pot, round, roundNumber, act, correctMoney
                         <li key={player.id} aria-label={player.name} className={out || player.folded ? "duel-tile duel-tile-off" : "duel-tile"} style={{ borderTopColor: player.color }}>
                             <div className="duel-tile-head">
                                 <strong>{player.name}</strong>
-                                <button className="duel-money-button" type="button" title="Kontostand korrigieren" onClick={() => correctMoney(player)}>{formatMoney(player.money)}</button>
+                                <button className="duel-money-button" type="button" title="Geld ändern" aria-label={`Geld ändern: ${player.name}, ${formatMoney(player.money)}`} onClick={() => correctMoney(player)}>{formatMoney(player.money)}<Pencil aria-hidden="true" /></button>
                             </div>
                             <p className="duel-tile-stake">
                                 <span>{out ? "Ausgeschieden" : player.folded ? "Aufgegeben" : allIn ? "All-in" : "Einsatz"}</span>
@@ -68,7 +69,9 @@ export function MoneyBoard({ players, pot, round, roundNumber, act, correctMoney
                             {round && !(out && !player.guess) && (
                                 <input className={closest.includes(player.id) ? "duel-guess duel-guess-closest" : "duel-guess"} key={`${roundNumber}:${player.guess ?? ""}`} aria-label={`Schätzung ${player.name}`} placeholder="Schätzung" maxLength={20} autoComplete="off" defaultValue={player.guess ?? ""} onBlur={(event) => saveGuess(player, event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} />
                             )}
-                            {out ? null : allIn && !player.folded ? (
+                            {out ? (
+                                <button className="broadcast-action duel-wide" type="button" onClick={() => correctMoney(player)}>Wieder einsteigen</button>
+                            ) : allIn && !player.folded ? (
                                 <p className="duel-tile-note">Alles gesetzt, wartet auf das Ergebnis.</p>
                             ) : player.folded ? (
                                 <button className="back-link duel-wide" type="button" onClick={() => act({ type: "fold", playerId: player.id, folded: false })}>Doch dabei</button>
