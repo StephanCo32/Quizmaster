@@ -28,7 +28,10 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
     }, [connection, gameId]);
 
     const { question, players } = screen;
-    const top = Math.max(...players.map((player) => player.money + player.stake));
+    const totals = players.map((player) => player.money + player.stake);
+    const top = Math.max(...totals);
+    // Nobody leads while everyone has the same.
+    const leading = (player: (typeof players)[number]) => player.money + player.stake === top && totals.some((total) => total !== top);
 
     return (
         <main className="duel-screen">
@@ -46,16 +49,18 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
                                 {question.hints.map((hint, index) => <li key={index}><span>Hinweis {index + 1}</span>{hint}</li>)}
                             </ol>
                         )}
-                        {question.answer !== null && <p className="duel-answer">{question.answer} <small>{question.unit}</small></p>}
                     </>
                 ) : (
                     <h1 className="duel-question duel-idle">{screen.roundNumber === 0 ? screen.title : "Gleich geht's weiter"}</h1>
                 )}
-                {screen.pot > 0 && <p className="duel-pot">Im Topf <strong>{formatMoney(screen.pot)}</strong></p>}
+                <div className="duel-bottom">
+                    {question && question.answer !== null && <p className="duel-answer">{question.answer} <small>{question.unit}</small></p>}
+                    {screen.pot > 0 && <p className="duel-pot">Im Topf <strong>{formatMoney(screen.pot)}</strong></p>}
+                </div>
             </section>
-            <ul className="duel-players" style={{ gridTemplateColumns: `repeat(${Math.min(players.length, 4)}, minmax(0, 1fr))` }}>
+            <ul className="duel-players">
                 {players.map((player) => (
-                    <li key={player.id} className={[isOut(player) ? "duel-out" : "", player.folded ? "duel-folded" : "", player.money + player.stake === top && top > 0 ? "duel-leader" : ""].join(" ")} style={{ borderTopColor: player.color }}>
+                    <li key={player.id} className={[isOut(player) ? "duel-out" : "", player.folded ? "duel-folded" : "", leading(player) ? "duel-leader" : ""].join(" ")} style={{ borderLeftColor: player.color }}>
                         <span className="duel-name">{player.name}</span>
                         <strong key={player.money} className="duel-money">{formatMoney(player.money)}</strong>
                         <span className="duel-stake">{isOut(player) ? "Ausgeschieden" : player.folded ? "Ausgestiegen" : player.stake > 0 ? (player.money === 0 ? `All-in ${formatMoney(player.stake)}` : `Einsatz ${formatMoney(player.stake)}`) : " "}</span>
