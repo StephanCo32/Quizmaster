@@ -1572,3 +1572,9 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 .vote-grid .vote-letter[aria-pressed="true"] { color: var(--on-accent); background: var(--gold); box-shadow: 0 0 34px -6px var(--gold); }
 /* The active turn glows instead of turning gold, so the gold letters and button stay readable. */
 .turn-banner-active { color: var(--paper); background: var(--panel); border-color: var(--gold); box-shadow: 0 0 40px -12px var(--gold); }
+
+/* A thirty-letter nickname without a space must wrap, not push buttons off the screen. */
+.roster-row > div, .roster-row > strong { min-width: 0; }
+.roster-list, .dashboard-rail, .dashboard-stage { min-width: 0; }
+.broadcast-shell :is(.roster-row strong, .player-identity strong, h1, h2, .missing-captions, .reveal-card-author) { overflow-wrap: anywhere; }
+.display-result > div { min-width: 0; overflow-wrap: anywhere; }

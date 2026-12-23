@@ -1,5 +1,5 @@
 import { createHmac, randomUUID } from "node:crypto";
-import { expect, type Browser, type Page, type WebSocketRoute } from "@playwright/test";
+import { expect, type Browser, type BrowserContext, type Page, type WebSocketRoute } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { appEnvironment, BASE_URL } from "./env";
 import type { createMeter } from "./usage";
@@ -27,6 +27,13 @@ export async function createHost({ contentAdmin = false } = {}) {
 export const SCREENS = { tv: { width: 1280, height: 720 }, desk: { width: 1280, height: 900 }, phone: { width: 390, height: 844 } };
 
 // Every browser of the evening, so that one crash anywhere fails the test.
+const contexts: BrowserContext[] = [];
+
+// The browser outlives a test, and so would the devices and their realtime connections.
+export async function closeRooms() {
+    await Promise.all(contexts.splice(0).map((context) => context.close()));
+}
+
 export function createRoom(browser: Browser, meter?: ReturnType<typeof createMeter>) {
     const errors: string[] = [];
     return {
@@ -35,6 +42,7 @@ export function createRoom(browser: Browser, meter?: ReturnType<typeof createMet
             const context = await browser.newContext({ viewport: SCREENS[screen], baseURL: BASE_URL });
             if (cookie) await context.addCookies([cookie]);
             meter?.watch(context);
+            contexts.push(context);
             const page = await context.newPage();
             page.on("pageerror", (error) => errors.push(`${who}: ${error.message}`));
             page.on("response", (response) => {
@@ -48,6 +56,11 @@ export function createRoom(browser: Browser, meter?: ReturnType<typeof createMet
 // The TV cannot scroll.
 export async function expectFitsScreen(page: Page) {
     await expect.poll(() => page.evaluate(() => [document.documentElement.scrollWidth - window.innerWidth, document.documentElement.scrollHeight - window.innerHeight])).toEqual([0, 0]);
+}
+
+// Phones and the Host's screen scroll down, never sideways.
+export async function expectNoSidewaysScroll(...pages: Page[]) {
+    for (const page of pages) await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
 }
 
 // Interactions are only wired up once the page has hydrated.

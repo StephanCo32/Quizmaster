@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
-import { createHost, createRoom, expectFitsScreen, visit } from "./support";
+import { closeRooms, createHost, createRoom, expectFitsScreen, visit } from "./support";
 import { createMeter, expectWithinBudget } from "./usage";
 
 const PLAYERS = ["Anna", "Ben", "Carla", "David", "Emre", "Frieda", "Gustav", "Hannelore"];
+
+test.afterEach(closeRooms);
 
 test("eight Players play a Duell um die Geld", async ({ browser }) => {
     const account = await createHost();

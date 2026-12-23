@@ -1,7 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
 import { addRounds, captionBy, join, openParty, PLAYERS, revealAll, voteOnce } from "./quizmaster-steps";
-import { createHost, createRoom, expectFitsScreen, visit } from "./support";
+import { closeRooms, createHost, createRoom, expectFitsScreen, visit } from "./support";
 import { createMeter, expectWithinBudget } from "./usage";
+
+test.afterEach(closeRooms);
 
 test("eight Players play a whole Quizmaster evening", async ({ browser }) => {
     const account = await createHost({ contentAdmin: true });

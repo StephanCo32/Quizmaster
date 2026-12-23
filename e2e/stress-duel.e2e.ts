@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test";
-import { createHost, createRoom, outage, visit } from "./support";
+import { closeRooms, createHost, createRoom, outage, visit } from "./support";
+
+test.afterEach(closeRooms);
 
 test("Duell survives a dead network, a second admin tab and double taps", async ({ browser }) => {
     const account = await createHost();

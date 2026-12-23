@@ -1,10 +1,12 @@
 import { expect, test, type Page } from "@playwright/test";
 import { addRounds, captionBy, join, openParty, revealAll, voteOnce } from "./quizmaster-steps";
-import { createHost, createRoom, outage, visit } from "./support";
+import { closeRooms, createHost, createRoom, outage, visit } from "./support";
 
 const NAMES = ["Anna", "Ben", "Carla", "David"];
 
 // What goes wrong on a real evening: dead Wi-Fi, reloads, closed tabs, double taps.
+test.afterEach(closeRooms);
+
 test("Quizmaster survives phones that drop out, reload and double-tap", async ({ browser }) => {
     const account = await createHost({ contentAdmin: true });
     const room = createRoom(browser);

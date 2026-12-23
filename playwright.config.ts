@@ -13,7 +13,7 @@ export default defineConfig({
     expect: { timeout: 15_000 },
     forbidOnly: Boolean(process.env.CI),
     reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
-    use: { baseURL: BASE_URL, trace: process.env.CI ? "retain-on-failure" : "off", actionTimeout: 15_000 },
+    use: { baseURL: BASE_URL, trace: process.env.CI ? "retain-on-failure" : "off", actionTimeout: 15_000, screenshot: "only-on-failure" },
     webServer: {
         // CI has already built with the same environment.
         command: process.env.CI ? "npm run start" : "npm run build && npm run start",
