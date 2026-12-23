@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "storybook-static/**",
     "supabase/.temp/**",
     "next-env.d.ts",
+    "playwright-report/**",
+    "test-results/**",
   ]),
 ]);
 

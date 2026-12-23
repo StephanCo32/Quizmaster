@@ -6,6 +6,8 @@ connectivity through a public health endpoint.
 
 How to run an evening with friends: [docs/spieleabend.md](docs/spieleabend.md) (German).
 
+The end-to-end tests that play both games are described in [docs/e2e.md](docs/e2e.md).
+
 ## Local development
 
 Requirements: Node.js 24 and npm. Docker is required only for the isolated
