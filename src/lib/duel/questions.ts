@@ -47,3 +47,67 @@ Wie schnell ist der Schall in Luft bei 20 Grad? | 343 | Meter pro Sekunde | Ein 
 In welchem Jahr sank die Titanic? | 1912 | | Der Erste Weltkrieg hatte noch nicht begonnen. | Es war eine Nacht im April.
 Wie viele Steine hat ein Domino-Spiel bis zur Doppel-Sechs? | 28 | Steine | Jede Kombination gibt es genau einmal. | Sieben davon sind Doppelsteine.
 `).questions;
+
+export const CSV_HEADER = ["Frage", "Antwort", "Einheit", "Kategorie", "Hinweis 1", "Hinweis 2", "Hinweis 3", "Hinweis 4", "Hinweis 5", "Hinweis 6"];
+
+// Excel writes semicolons on a German computer and commas elsewhere; quoted cells may span lines.
+function csvRows(text: string, delimiter: string) {
+    const rows: { line: number; cells: string[] }[] = [];
+    let cells: string[] = [];
+    let cell = "";
+    let quoted = false;
+    let line = 1;
+    let start = 1;
+    const endRow = () => {
+        cells.push(cell);
+        if (cells.some((value) => value.trim())) rows.push({ line: start, cells: cells.map((value) => value.trim()) });
+        cells = [];
+        cell = "";
+    };
+    for (let i = 0; i < text.length; i++) {
+        const char = text[i];
+        if (char === "\n") line++;
+        if (quoted) {
+            if (char !== '"') cell += char;
+            else if (text[i + 1] === '"') cell += text[++i];
+            else quoted = false;
+        } else if (char === '"' && !cell) quoted = true;
+        else if (char === delimiter) {
+            cells.push(cell);
+            cell = "";
+        } else if (char === "\n") {
+            endRow();
+            start = line;
+        } else if (char !== "\r") cell += char;
+    }
+    endRow();
+    return rows;
+}
+
+// Columns are found by their names, so their order does not matter and extra ones are ignored.
+export function parseQuestionCsv(input: string) {
+    const text = input.replace(/^\uFEFF/, "");
+    const firstLine = text.split("\n", 1)[0];
+    const delimiter = [";", "\t", ","].find((candidate) => firstLine.includes(candidate)) ?? ";";
+    const [header, ...rows] = csvRows(text, delimiter);
+    const names = header?.cells.map((name) => name.toLowerCase()) ?? [];
+    const column = (name: string) => names.indexOf(name);
+    const questions: QuestionInput[] = [];
+    const invalidLines: number[] = [];
+    if (column("frage") < 0 || column("antwort") < 0) return { questions, invalidLines, missingHeader: true };
+    const hintColumns = names.flatMap((name, index) => (/^hinweis ?\d*$/.test(name) ? [index] : []));
+    for (const { line, cells } of rows) {
+        const value = (name: string) => cells[column(name)] ?? "";
+        const parsed = questionSchema.safeParse({ prompt: value("frage"), answer: value("antwort"), unit: value("einheit"), category: value("kategorie"), hints: hintColumns.map((index) => cells[index] ?? "").filter(Boolean) });
+        if (parsed.success) questions.push(parsed.data);
+        else invalidLines.push(line);
+    }
+    return { questions, invalidLines, missingHeader: false };
+}
+
+// Semicolons and a byte order mark, so that Excel opens the file with the right columns and umlauts.
+export function toQuestionCsv(questions: QuestionInput[]) {
+    const cell = (value: string) => (/[";\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);
+    const rows = questions.map((question) => [question.prompt, question.answer, question.unit, question.category, ...Array.from({ length: 6 }, (_, index) => question.hints[index] ?? "")]);
+    return `\uFEFF${[CSV_HEADER, ...rows].map((row) => row.map(cell).join(";")).join("\r\n")}\r\n`;
+}

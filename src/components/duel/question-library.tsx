@@ -3,7 +3,7 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { parseQuestionLines, SAMPLE_QUESTIONS, type QuestionInput } from "@/lib/duel/questions";
+import { parseQuestionCsv, parseQuestionLines, SAMPLE_QUESTIONS, toQuestionCsv, type QuestionInput } from "@/lib/duel/questions";
 import type { DuelQuestionRow } from "@/lib/supabase/database.types";
 import { duelRequest } from "./request";
 
@@ -56,12 +56,37 @@ export function QuestionLibrary({ initialQuestions }: { initialQuestions: DuelQu
         if (await add(parsed, `${parsed.length} Fragen importiert.`)) setBulk("");
     }
 
-    // The same format as the import box, as a backup or to hand to someone else.
-    function exportLines() {
-        const lines = questions.map((question) => [question.prompt, question.answer, question.unit, ...question.hints].map((part) => part.replace(/[|\r\n]+/g, " ")).join(" | "));
+    async function importCsv(input: HTMLInputElement) {
+        const file = input.files?.[0];
+        // Cleared so that the corrected file can be chosen again.
+        const done = (text?: string) => { input.value = ""; if (text) setMessage(text); };
+        if (!file) return;
+        const bytes = await file.arrayBuffer();
+        let text: string;
+        try {
+            text = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+        } catch {
+            // Excel's plain "CSV" is not UTF-8.
+            text = new TextDecoder("windows-1252").decode(bytes);
+        }
+        const { questions: parsed, invalidLines, missingHeader } = parseQuestionCsv(text);
+        if (missingHeader) return done('Die erste Zeile muss die Spaltennamen enthalten, mindestens "Frage" und "Antwort".');
+        if (invalidLines.length > 0) return done(`Nichts importiert. Bitte Zeile ${invalidLines.slice(0, 10).join(", ")} prüfen: Frage und Antwort sind Pflicht, höchstens 6 Hinweise, keine überlangen Texte.`);
+        // Importing the same file twice must not double the library.
+        const seen = new Set(questions.map((question) => question.prompt));
+        const fresh = parsed.filter((question) => !seen.has(question.prompt) && seen.add(question.prompt));
+        if (parsed.length === 0) return done("Die Datei enthält keine Fragen.");
+        if (fresh.length === 0) return done("Alle Fragen aus der Datei sind schon vorhanden.");
+        if (fresh.length > 1000) return done("Höchstens 1000 neue Fragen pro Datei.");
+        const skipped = parsed.length - fresh.length;
+        await add(fresh, `${fresh.length} ${fresh.length === 1 ? "Frage" : "Fragen"} importiert${skipped ? `, ${skipped} schon vorhandene übersprungen` : ""}.`);
+        done();
+    }
+
+    function download(name: string, list: QuestionInput[]) {
         const link = document.createElement("a");
-        link.href = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
-        link.download = "schaetzfragen.txt";
+        link.href = URL.createObjectURL(new Blob([toQuestionCsv(list)], { type: "text/csv;charset=utf-8" }));
+        link.download = name;
         link.click();
         URL.revokeObjectURL(link.href);
     }
@@ -90,13 +115,21 @@ export function QuestionLibrary({ initialQuestions }: { initialQuestions: DuelQu
                     </div>
                 </form>
                 <div className="broadcast-panel duel-form">
+                    <h2>CSV-Datei</h2>
+                    <p className="duel-tile-note">Eine Zeile pro Frage. Spalten: Frage, Antwort, Einheit, Kategorie, Hinweis 1 bis 6. In Excel als „CSV“ speichern.</p>
+                    <label>CSV importieren<input type="file" accept=".csv,text/csv" disabled={busy} onChange={(event) => void importCsv(event.target)} /></label>
+                    <div className="duel-buttons">
+                        <button className="back-link" type="button" onClick={() => download("fragen-vorlage.csv", SAMPLE_QUESTIONS.slice(0, 2))}>Vorlage herunterladen</button>
+                        {questions.length > 0 && <button className="back-link" type="button" onClick={() => download("schaetzfragen.csv", questions)}>Alle als CSV sichern</button>}
+                    </div>
+                </div>
+                <div className="broadcast-panel duel-form">
                     <h2>Viele auf einmal</h2>
                     <label>Eine Frage pro Zeile: Frage | Antwort | Einheit | Hinweis 1 | Hinweis 2<textarea rows={5} value={bulk} onChange={(event) => setBulk(event.target.value)} /></label>
                     <div className="duel-buttons">
                         <button className="broadcast-action" type="button" disabled={busy || !bulk.trim()} onClick={() => void importLines()}>Importieren</button>
                         {newSamples.length > 0 && <button className="back-link" type="button" disabled={busy} onClick={() => void add(newSamples, "Beispielfragen geladen.")}>{newSamples.length} Beispielfragen laden</button>}
-                        {questions.length > 0 && <button className="back-link" type="button" onClick={exportLines}>Alle als Datei sichern</button>}
-                    </div>
+                                            </div>
                 </div>
             </section>
             <section className="broadcast-panel duel-form">

@@ -9,10 +9,15 @@ function fail(message: string, cause: unknown): never {
     throw new Error(message, { cause });
 }
 
-export async function listQuestions(hostId: string): Promise<DuelQuestionRow[]> {
-    const { data, error } = await createSupabaseAdminClient().from("duel_questions").select("*").eq("host_id", hostId).order("created_at");
-    if (error) fail("duel_unavailable", error);
-    return data;
+export async function listQuestions(hostId: string) {
+    const questions: DuelQuestionRow[] = [];
+    // One response holds at most 1000 rows, and a mass import can exceed that.
+    for (let from = 0; ; from += 1000) {
+        const { data, error } = await createSupabaseAdminClient().from("duel_questions").select("*").eq("host_id", hostId).order("created_at").order("id").range(from, from + 999);
+        if (error) fail("duel_unavailable", error);
+        questions.push(...data);
+        if (data.length < 1000) return questions;
+    }
 }
 
 export async function addQuestions(hostId: string, questions: QuestionInput[]) {

@@ -4,7 +4,7 @@ import { questionSchema } from "@/lib/duel/questions";
 import { addQuestions, listQuestions } from "@/lib/duel/store";
 import { getHost } from "@/lib/host/session";
 
-const schema = z.object({ questions: z.array(questionSchema).min(1).max(200) });
+const schema = z.object({ questions: z.array(questionSchema).min(1).max(1000) });
 
 export async function GET() {
     const host = await getHost();

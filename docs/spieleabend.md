@@ -6,7 +6,10 @@
 2. Für das Bildunterschriften-Spiel: unter `/host/templates` eigene Fotos hochladen (oder einen
    Bild-Link einfügen) und je eine offizielle Unterschrift dazu schreiben.
 3. Für das Duell um die Geld: unter `/host/duell/fragen` Fragen anlegen, importieren oder die
-   Beispielfragen laden. „Alle als Datei sichern“ speichert die Bibliothek.
+   Beispielfragen laden. „Alle als CSV sichern“ speichert die Bibliothek.
+   Für viele Fragen auf einmal: „Vorlage herunterladen“, in Excel ausfüllen (eine Frage pro Zeile,
+   Spalten Frage, Antwort, Einheit, Kategorie, Hinweis 1 bis 6), als CSV speichern und
+   „CSV importieren“. Bereits vorhandene Fragen werden übersprungen.
 4. Fernseher oder Beamer bereitstellen. Für Ton einmal auf der Anzeige „Ton an“ bzw. „Sound on“
    klicken (Browser erlauben Ton erst nach einem Klick).
 
