@@ -56,7 +56,7 @@ export function DisplayOverview({ initialParty, initialRoster, initialActiveRoun
     const connectionState = useLobbySynchronization({ gameSessionId: party.game_session_id, revision: party.session_revision, refetch: refresh });
     const deadline = activeRound?.captioning_deadline ?? activeRound?.turn_deadline ?? null;
     const secondsRemaining = useCountdown(deadline, activeRound?.paused_remaining_seconds ?? activeRound?.turn_paused_remaining_seconds ?? null, () => void refresh().catch(() => undefined));
-    const sound = useGameSounds(deadline ? secondsRemaining : null, party.game_session_state === "finished" || activeRound?.phase === "results");
+    const sound = useGameSounds(deadline ? secondsRemaining : null, party.game_session_state === "finished" || activeRound?.phase === "results", activeRound?.phase === "revealing" ? revealCandidates.filter((candidate) => candidate.is_official || (candidate.author_nicknames?.length ?? 0) > 0).length : 0);
     const readyCount = roster.filter((member) => member.ready).length;
     const visibleRoster = roster.slice(0, LOBBY_MEMBER_LIMIT);
     const hiddenRosterCount = roster.length - visibleRoster.length;

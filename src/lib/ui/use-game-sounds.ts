@@ -3,10 +3,12 @@
 import { useEffect, useRef, useState } from "react";
 
 // Short synthesised tones, so there are no audio files. Browsers only allow sound after a click.
-export function useGameSounds(secondsLeft: number | null, celebrate: boolean) {
+// `step` counts things that appear one at a time: hints, revealed captions.
+export function useGameSounds(secondsLeft: number | null, celebrate: boolean, step = 0) {
     const [enabled, setEnabled] = useState(false);
     const audio = useRef<AudioContext | null>(null);
     const wasShown = useRef(celebrate);
+    const lastStep = useRef(step);
 
     function tone(frequency: number, seconds: number, delay = 0) {
         const context = audio.current;
@@ -41,6 +43,11 @@ export function useGameSounds(secondsLeft: number | null, celebrate: boolean) {
         if (enabled && celebrate && !wasShown.current) [523, 659, 784].forEach((frequency, index) => tone(frequency, 0.5, index * 0.12));
         wasShown.current = celebrate;
     }, [celebrate]); // eslint-disable-line react-hooks/exhaustive-deps
+
+    useEffect(() => {
+        if (enabled && step > lastStep.current) tone(587, 0.18);
+        lastStep.current = step;
+    }, [step]); // eslint-disable-line react-hooks/exhaustive-deps
 
     return { enabled, toggle };
 }

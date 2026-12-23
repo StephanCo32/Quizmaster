@@ -84,6 +84,7 @@ export function HostDashboard({
                         </div>
                         <div className="dashboard-actions">
                             <Link className="broadcast-action" href="/host/duell">Duell um die Geld</Link>
+                            <Link className="broadcast-action" href="/host/abend">Abendwertung</Link>
                             {isContentAdmin && <Link className="broadcast-action" href="/host/templates"><LibraryBig aria-hidden="true" /> Manage templates</Link>}
                             <button className="broadcast-action" type="button" onClick={createParty} disabled={createStatus === "creating" || connectionState === "disconnected"}>
                                 <CirclePlus aria-hidden="true" />

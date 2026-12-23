@@ -46,3 +46,9 @@ Die Spieler brauchen nur Stift, Zettel oder Tafel und Spielgeld. Kein Handy.
 4. „Spiel beenden“ zeigt die Siegertafel.
 
 Vertippt? „Rückgängig“ nimmt Schritt für Schritt zurück. Ein Klick auf den Kontostand korrigiert ihn.
+
+## Abendwertung
+
+`/host/abend` (auch als Knopf auf der Party-Übersicht) zählt alle Spiele der letzten 18 Stunden
+zusammen: Quizmaster-Räume und Duelle. Für jeden Gegner, den man in einem Spiel hinter sich lässt,
+gibt es einen Punkt. Wer in beiden Spielen mitmacht, sollte überall denselben Namen verwenden.

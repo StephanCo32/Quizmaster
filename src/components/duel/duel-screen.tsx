@@ -56,7 +56,7 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
 
     const { question, players } = screen;
     const secondsLeft = useCountdown(screen.timerEndsAt, null, () => undefined);
-    const sound = useGameSounds(screen.timerEndsAt ? secondsLeft : null, screen.finished || Boolean(question && question.answer !== null));
+    const sound = useGameSounds(screen.timerEndsAt ? secondsLeft : null, screen.finished || Boolean(question && question.answer !== null), question?.hints.length ?? 0);
     const ranking = [...players].sort((a, b) => b.money - a.money);
     const fitRef = useFitToStage(screen);
     const totals = players.map((player) => player.money + player.stake);

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { addRounds, captionBy, join, openParty, PLAYERS, revealAll, voteOnce } from "./quizmaster-steps";
-import { closeRooms, createHost, createRoom, expectFitsScreen, visit } from "./support";
+import { closeRooms, createHost, createRoom, expectFitsScreen, expectNoSidewaysScroll, visit } from "./support";
 import { createMeter, expectWithinBudget } from "./usage";
 
 test.afterEach(closeRooms);
@@ -77,5 +77,9 @@ test("eight Players play a whole Quizmaster evening", async ({ browser }) => {
     await expect(phones[0]).toHaveURL(/\/play\//);
 
     expectWithinBudget("quizmaster", meter.read());
+
+    await visit(host, "/host/abend");
+    await expect(host.getByRole("heading", { name: "Anna führt den Abend an" })).toBeVisible();
+    await expectNoSidewaysScroll(host);
     expect(room.errors).toEqual([]);
 });

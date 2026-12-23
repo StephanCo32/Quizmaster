@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { closeRooms, createHost, createRoom, expectFitsScreen, visit } from "./support";
+import { closeRooms, createHost, createRoom, expectFitsScreen, expectNoSidewaysScroll, visit } from "./support";
 import { createMeter, expectWithinBudget } from "./usage";
 
 const PLAYERS = ["Anna", "Ben", "Carla", "David", "Emre", "Frieda", "Gustav", "Hannelore"];
@@ -79,5 +79,9 @@ test("eight Players play a Duell um die Geld", async ({ browser }) => {
     await expectFitsScreen(tv);
 
     expectWithinBudget("duel", meter.read());
+
+    await host.getByRole("link", { name: "Abendwertung" }).click();
+    await expect(host.getByRole("heading", { name: "Carla führt den Abend an" })).toBeVisible();
+    await expectNoSidewaysScroll(host);
     expect(room.errors).toEqual([]);
 });

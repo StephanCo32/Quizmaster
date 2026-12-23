@@ -11,6 +11,7 @@ export function DuelAdminShell({ children }: { children: React.ReactNode }) {
                 <nav className="duel-nav">
                     <Link className="back-link" href="/host/duell">Spiele</Link>
                     <Link className="back-link" href="/host/duell/fragen">Fragen</Link>
+                    <Link className="back-link" href="/host/abend">Abendwertung</Link>
                     <Link className="back-link" href="/host">Quizmaster</Link>
                 </nav>
             </header>
