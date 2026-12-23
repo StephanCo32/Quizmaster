@@ -91,7 +91,7 @@ The Active Picture-caption round phase in which eligible Players cast one final 
 _Avoid_: Rating
 
 **Reveal**:
-The Resolving Picture-caption round phase in which the Host reveals each Caption candidate's authorship, in any order and at their own pace, without changing the already committed result.
+The Resolving Picture-caption round phase, entered with the last Ballot, in which the Host reveals each Caption candidate's authorship, in any order and at their own pace, without changing the already committed result.
 _Avoid_: Resolution
 
 **Results**:

@@ -23,7 +23,7 @@ export async function POST(request: Request, context: { params: Promise<{ partyI
         const command = parsed.data;
         const result = await mutatePictureCaptionRound({
             hostId: host.id, partyId, commandId: command.commandId, expectedRevision: command.expectedRevision, action: command.action,
-            ...(command.action === "add" ? { roundId: null, templateId: command.templateId, captioningSeconds: command.captioningSeconds, votingSeconds: command.votingSeconds, captionGraphemeLimit: command.captionGraphemeLimit } : command.action === "reorder" ? { roundId: command.roundId, position: command.position } : command.action === "edit" ? { roundId: command.roundId, templateId: command.templateId, captioningSeconds: command.captioningSeconds, votingSeconds: command.votingSeconds, captionGraphemeLimit: command.captionGraphemeLimit } : { roundId: command.roundId }),
+            ...(command.action === "add" ? { roundId: null, templateId: command.templateId, captioningSeconds: command.captioningSeconds, votingSeconds: command.votingSeconds ?? 60, captionGraphemeLimit: command.captionGraphemeLimit } : command.action === "reorder" ? { roundId: command.roundId, position: command.position } : command.action === "edit" ? { roundId: command.roundId, templateId: command.templateId, captioningSeconds: command.captioningSeconds, votingSeconds: command.votingSeconds, captionGraphemeLimit: command.captionGraphemeLimit } : { roundId: command.roundId }),
         });
         await publishLobbyInvalidation({ gameSessionId: result.game_session_id, revision: result.session_revision });
         return NextResponse.json({ updated: true });

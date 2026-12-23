@@ -17,6 +17,6 @@ export async function POST(request: Request, context: { params: Promise<{ partyI
             : parsed.data.action === "reveal" ? await revealPictureCaptionCandidate({ ...base, candidateId: parsed.data.candidateId })
             : await continuePictureCaptionRound(base);
         await publishLobbyInvalidation({ gameSessionId: result.game_session_id, revision: result.session_revision, affectsPlayers: parsed.data.action !== "reveal" });
-        return NextResponse.json({ completed: true });
+        return NextResponse.json({ completed: true, sessionRevision: result.session_revision });
     } catch (error) { const message = error instanceof Error ? error.message : "unavailable"; return NextResponse.json({ error: message }, { status: message === "reveal_incomplete" ? 409 : message === "candidate_not_found" ? 404 : 409 }); }
 }

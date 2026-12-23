@@ -146,7 +146,9 @@ export function PlayerLobby({
   const inLobby = member.session_state === "lobby" && !activeRound;
   const paused = activeRound !== null && (activeRound.paused_remaining_seconds !== null || activeRound.turn_paused_remaining_seconds !== null);
   const hasVoted = candidates[0]?.has_voted ?? false;
-  const ranking = inLobby ? roster : [...roster].sort((a, b) => b.score - a.score);
+  // Points are booked with the last ballot; keep them secret until the Host has revealed everything.
+  const secret = activeRound?.phase === "revealing";
+  const ranking = inLobby || secret ? roster : [...roster].sort((a, b) => b.score - a.score);
   const heading = activeRound?.phase === "captioning" ? "Write a caption"
     : activeRound?.phase === "voting" ? (activeRound.is_my_turn && !hasVoted ? "Your turn!" : hasVoted ? "Vote is in" : "Waiting for your turn")
     : activeRound ? "Look at the screen"
@@ -170,7 +172,7 @@ export function PlayerLobby({
           <div className="player-identity">
             <span className="player-color" style={{ backgroundColor: member.color }} aria-label="Your assigned Player color" />
             <strong>{member.nickname}</strong>
-            <span>{member.score} {member.score === 1 ? "point" : "points"}</span>
+            {!secret && <span>{member.score} {member.score === 1 ? "point" : "points"}</span>}
           </div>
           <div className="player-headline">
             <h1>{heading}</h1>
@@ -250,7 +252,7 @@ export function PlayerLobby({
                 />
                 <div>
                   <strong>{item.nickname}</strong>
-                  <span>{inLobby ? (item.ready ? "Ready" : "Waiting") : `${item.score} ${item.score === 1 ? "point" : "points"}`}</span>
+                  <span>{inLobby ? (item.ready ? "Ready" : "Waiting") : secret ? "…" : `${item.score} ${item.score === 1 ? "point" : "points"}`}</span>
                 </div>
               </div>
             ))}
