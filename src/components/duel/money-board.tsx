@@ -45,8 +45,9 @@ export function MoneyBoard({ players, pot, round, roundNumber, act, correctMoney
                 <p className="duel-board-pot">Topf <strong>{formatMoney(pot)}</strong>{highest > 0 && <span>Höchster Einsatz {formatMoney(highest)}</span>}</p>
                 <div className="duel-ante">
                     <label>Grundeinsatz<input type="number" min={1} inputMode="numeric" value={ante} onChange={(event) => setAnte(event.target.value)} /></label>
-                    <button className="back-link" type="button" disabled={!(Number(ante) >= 1)} onClick={() => act({ type: "ante", amount: Math.floor(Number(ante)) })}>Von allen einziehen</button>
-                    {pot > 0 && <button className="back-link" type="button" onClick={() => { setWinners(null); act({ type: "refund" }); }}>Einsätze zurück</button>}
+                    <button className="back-link" type="button" disabled={!(Number(ante) >= 1)} onClick={(event) => { if (event.detail < 2) act({ type: "ante", amount: Math.floor(Number(ante)) }); }}>Von allen einziehen</button>
+                    {/* Always there: appearing after the first tap would move a second one onto it. */}
+                    <button className="back-link" type="button" disabled={pot === 0} onClick={() => { setWinners(null); act({ type: "refund" }); }}>Einsätze zurück</button>
                 </div>
             </div>
 

@@ -4,6 +4,7 @@ import { ArrowRight, Radio } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { NO_CONNECTION, send } from "@/lib/ui/send";
 
 export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
     const router = useRouter();
@@ -16,14 +17,14 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
         event.preventDefault(); setBusy(true); setError(null);
         const code = partyCode.trim().toUpperCase();
         // Already a member (closed tab, typed the code again): straight back in.
-        const mine = await fetch(`/api/play/${code}`, { cache: "no-store" });
+        const mine = await send(`/api/play/${code}`, { cache: "no-store" });
         if (mine.ok && ((await mine.json()) as { roster: unknown[] }).roster.length > 0) { router.push(`/play/${code}`); return; }
-        const statusResponse = await fetch(`/api/play/status/${code}`);
-        if (!statusResponse.ok) { setError("That Party could not be found."); setBusy(false); return; }
+        const statusResponse = await send(`/api/play/status/${code}`);
+        if (!statusResponse.ok) { setError(statusResponse.status === 0 ? NO_CONNECTION : "That Party could not be found."); setBusy(false); return; }
         const { status } = await statusResponse.json() as { status: { session_revision: number; joining_open: boolean; session_state: string } };
         if (status.session_state !== "lobby" || !status.joining_open) { setError("This Party is not accepting new Players."); setBusy(false); return; }
-        const response = await fetch("/api/play/join", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ partyCode: code, nickname, expectedRevision: status.session_revision, commandId: crypto.randomUUID() }) });
-        if (!response.ok) { setError(response.status === 409 ? "That nickname is already in use, or the Lobby changed. Try again." : "Could not join this Party."); setBusy(false); return; }
+        const response = await send("/api/play/join", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ partyCode: code, nickname, expectedRevision: status.session_revision, commandId: crypto.randomUUID() }) });
+        if (!response.ok) { setError(response.status === 0 ? NO_CONNECTION : response.status === 409 ? "That nickname is already in use, or the Lobby changed. Try again." : "Could not join this Party."); setBusy(false); return; }
         router.push(`/play/${code}`);
     }
 

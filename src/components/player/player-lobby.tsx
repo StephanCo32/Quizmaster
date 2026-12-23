@@ -8,6 +8,7 @@ import { useCountdown } from "@/lib/ui/use-countdown";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
 import type { ActivePictureCaptionRound, PartyMemberProjection, PictureCaptionCandidate, PlayerPartySnapshot } from "@/lib/supabase/database.types";
+import { NO_CONNECTION, send } from "@/lib/ui/send";
 
 export function PlayerLobby({
   partyCode,
@@ -51,7 +52,7 @@ export function PlayerLobby({
     if (!member || !canWrite) return;
     setBusy(true);
     setError(null);
-    const response = await fetch(`/api/play/${partyCode}`, {
+    const response = await send(`/api/play/${partyCode}`, {
       method: "PATCH",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({
@@ -63,7 +64,9 @@ export function PlayerLobby({
     });
     if (!response.ok) {
       setError(
-        response.status === 409
+        response.status === 0
+          ? NO_CONNECTION
+          : response.status === 409
           ? "The Lobby changed. Refresh and try again."
           : "Your change could not be saved.",
       );
@@ -106,11 +109,13 @@ export function PlayerLobby({
   async function castBallot() {
     if (!canWrite || !selectedCandidateId) return;
     setBusy(true); setError(null);
-    const response = await fetch(`/api/play/${partyCode}/ballot`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), expectedRevision: revision, candidateId: selectedCandidateId }) });
+    const response = await send(`/api/play/${partyCode}/ballot`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), expectedRevision: revision, candidateId: selectedCandidateId }) });
     if (!response.ok) {
       const payload = await response.json().catch(() => null) as { error?: string } | null;
       setError(
-        payload?.error === "not_your_turn"
+        response.status === 0
+          ? NO_CONNECTION
+          : payload?.error === "not_your_turn"
           ? "It is not your turn yet."
           : payload?.error === "turn_expired"
             ? "Your turn ran out. Waiting for the next turn."
@@ -120,17 +125,17 @@ export function PlayerLobby({
                 ? "Voting is paused."
                   : "Your ballot could not be saved.",
       );
-      await refresh();
-    } else { setSelectedCandidateId(null); await refresh(); }
+      await refresh().catch(() => undefined);
+    } else { setSelectedCandidateId(null); await refresh().catch(() => undefined); }
     setBusy(false);
   }
 
   async function submitCaption(event: React.FormEvent) {
     event.preventDefault(); if (!activeRound || !canWrite) return;
     setBusy(true); setError(null);
-    const response = await fetch(`/api/play/${partyCode}/caption`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), roundId: activeRound.round_id, caption }) });
-    if (!response.ok) setError(response.status === 400 ? "Use one to three non-empty lines within the caption limit." : "Captioning changed. Refresh and try again.");
-    else await refresh();
+    const response = await send(`/api/play/${partyCode}/caption`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), roundId: activeRound.round_id, caption }) });
+    if (!response.ok) setError(response.status === 0 ? NO_CONNECTION : response.status === 400 ? "Use one to three non-empty lines within the caption limit." : "Captioning changed. Refresh and try again.");
+    else await refresh().catch(() => undefined);
     setBusy(false);
   }
 

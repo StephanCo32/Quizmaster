@@ -4,6 +4,7 @@ import { Pencil, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 import type { PictureCaptionTemplate } from "@/lib/supabase/database.types";
+import { send } from "@/lib/ui/send";
 
 type TemplateForm = { name: string; pictureUrl: string; officialCaption: string };
 
@@ -34,7 +35,7 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
 
     async function submit(event: React.FormEvent) {
         event.preventDefault(); setBusy(true); setError(null);
-        const response = await fetch(editing ? `/api/admin/templates/${editing.template_id}` : "/api/admin/templates", {
+        const response = await send(editing ? `/api/admin/templates/${editing.template_id}` : "/api/admin/templates", {
             method: editing ? "PUT" : "POST", headers: { "content-type": "application/json" },
             body: JSON.stringify({ ...form, commandId: crypto.randomUUID(), ...(editing ? { expectedRevision: editing.revision } : {}) }),
         });
@@ -53,7 +54,7 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
         try {
             const body = new FormData();
             body.append("file", await shrinkPicture(file), "picture.jpg");
-            const response = await fetch("/api/admin/pictures", { method: "POST", body });
+            const response = await send("/api/admin/pictures", { method: "POST", body });
             if (!response.ok) throw new Error("upload_failed");
             const { pictureUrl } = (await response.json()) as { pictureUrl: string };
             setForm((current) => ({ ...current, pictureUrl, name: current.name || file.name.replace(/\.[^.]+$/, "").slice(0, 100) }));
@@ -67,7 +68,7 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
 
     async function removeTemplate(template: PictureCaptionTemplate) {
         setBusy(true); setError(null);
-        const response = await fetch(`/api/admin/templates/${template.template_id}`, { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), expectedRevision: template.revision }) });
+        const response = await send(`/api/admin/templates/${template.template_id}`, { method: "DELETE", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), expectedRevision: template.revision }) });
         if (!response.ok) { setError(response.status === 409 ? "This template changed elsewhere. Reload and try again." : "Template could not be deleted."); setBusy(false); return; }
         setTemplates((current) => current.filter((item) => item.template_id !== template.template_id)); setBusy(false);
     }

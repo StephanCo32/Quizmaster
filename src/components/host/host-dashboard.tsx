@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { PartyProjection } from "@/lib/supabase/database.types";
+import { send } from "@/lib/ui/send";
 
 type HostDashboardProps = {
     hostEmail: string;
@@ -29,7 +30,7 @@ export function HostDashboard({
 
     async function createParty() {
         setCreateStatus("creating");
-        const response = await fetch("/api/host/parties", {
+        const response = await send("/api/host/parties", {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({
@@ -49,7 +50,7 @@ export function HostDashboard({
 
     async function deleteParty(party: PartyProjection) {
         setDeletingPartyId(party.party_id);
-        const response = await fetch(`/api/host/parties/${party.party_id}/lifecycle`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "delete", commandId: crypto.randomUUID(), expectedRevision: party.revision }) });
+        const response = await send(`/api/host/parties/${party.party_id}/lifecycle`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "delete", commandId: crypto.randomUUID(), expectedRevision: party.revision }) });
         setDeletingPartyId(null);
         if (!response.ok) { setCreateStatus("error"); return; }
         router.refresh();

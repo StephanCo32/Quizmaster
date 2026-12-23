@@ -1,5 +1,5 @@
 import { createHmac, randomUUID } from "node:crypto";
-import { expect, type Browser, type Page } from "@playwright/test";
+import { expect, type Browser, type Page, type WebSocketRoute } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 import { appEnvironment, BASE_URL } from "./env";
 
@@ -51,4 +51,27 @@ export async function expectFitsScreen(page: Page) {
 // Interactions are only wired up once the page has hydrated.
 export async function visit(page: Page, path: string) {
     await page.goto(path, { waitUntil: "networkidle" });
+}
+
+// Cuts a device off like a phone that drops out of the Wi-Fi. Install before the page loads.
+export async function outage(page: Page) {
+    const open = new Set<WebSocketRoute>();
+    let down = false;
+    await page.routeWebSocket(/realtime/, (socket) => {
+        if (down) return void socket.close({ code: 1011 });
+        socket.connectToServer();
+        open.add(socket);
+    });
+    return {
+        async down() {
+            down = true;
+            await page.context().setOffline(true);
+            for (const socket of open) await socket.close({ code: 1011 });
+            open.clear();
+        },
+        async up() {
+            down = false;
+            await page.context().setOffline(false);
+        },
+    };
 }

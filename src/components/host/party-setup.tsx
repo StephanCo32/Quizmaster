@@ -12,6 +12,7 @@ import { JoinQr } from "@/components/ui/join-qr";
 import type { HostPartySnapshot, HostPictureCaptionBallot, HostPictureCaptionCompletion, HostPictureCaptionRevealCandidate, HostPictureCaptionTemplate, PartyMemberProjection, PartyProjection, PictureCaptionRound, PictureCaptionSubmission } from "@/lib/supabase/database.types";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
+import { send } from "@/lib/ui/send";
 
 function pickRandom(items: string[], count: number) {
   return [...items].sort(() => Math.random() - 0.5).slice(0, count);
@@ -83,7 +84,7 @@ export function PartySetup({
   async function command(body: Record<string, unknown>) {
     setBusy(true);
     setError(null);
-    const response = await fetch(`/api/host/parties/${party.party_id}/lobby`, {
+    const response = await send(`/api/host/parties/${party.party_id}/lobby`, {
       method: "PATCH",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ commandId: crypto.randomUUID(), expectedRevision: party.revision, ...body }),
@@ -94,7 +95,7 @@ export function PartySetup({
       return null;
     }
     const result = (await response.json()) as { partyCode?: string };
-    await refresh();
+    await refresh().catch(() => undefined);
     setBusy(false);
     return result;
   }
@@ -113,12 +114,12 @@ export function PartySetup({
 
   async function roundCommand(body: Record<string, unknown>, path = "rounds") {
     setBusy(true); setError(null);
-    const response = await fetch(`/api/host/parties/${party.party_id}/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), expectedRevision: party.revision, ...body }) });
+    const response = await send(`/api/host/parties/${party.party_id}/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), expectedRevision: party.revision, ...body }) });
     if (!response.ok) {
       const payload = await response.json().catch(() => null) as { error?: string } | null;
       setError(payload?.error === "official_caption_required" ? "That template is missing an official caption. Add one from the content desk first." : response.status === 409 ? "The session changed. Refresh and try again." : "The round command could not be saved.");
     }
-    else await refresh();
+    else await refresh().catch(() => undefined);
     setBusy(false);
   }
 
@@ -127,7 +128,7 @@ export function PartySetup({
     const startNext = rounds.some((round) => round.phase === "results") && rounds.some((round) => round.state === "pending");
     setBusy(true); setError(null);
     const post = async (path: string, body: Record<string, unknown>) => {
-      const response = await fetch(`/api/host/parties/${party.party_id}/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), ...body }) });
+      const response = await send(`/api/host/parties/${party.party_id}/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), ...body }) });
       if (!response.ok) throw new Error(response.status === 409 ? "The session changed. Refresh and try again." : "The round command could not be saved.");
       return (await response.json()) as { sessionRevision?: number };
     };
@@ -146,7 +147,7 @@ export function PartySetup({
     setBusy(true); setError(null);
     let expectedRevision: number | undefined = party.revision;
     for (const templateId of pickRandom(templateIds, 3)) {
-      const response: Response = await fetch(`/api/host/parties/${party.party_id}/rounds`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), action: "add", templateId, expectedRevision }) });
+      const response: Response = await send(`/api/host/parties/${party.party_id}/rounds`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), action: "add", templateId, expectedRevision }) });
       if (!response.ok) { setError(response.status === 409 ? "The session changed. Refresh and try again." : "The round command could not be saved."); break; }
       expectedRevision = ((await response.json()) as { sessionRevision?: number }).sessionRevision;
     }
@@ -167,10 +168,10 @@ export function PartySetup({
   async function captionCommand(body: Record<string, unknown>) { await roundCommand(body, "captions"); }
   async function lifecycleCommand(body: Record<string, unknown>) {
     setBusy(true); setError(null);
-    const response = await fetch(`/api/host/parties/${party.party_id}/lifecycle`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), expectedRevision: party.revision, ...body }) });
+    const response = await send(`/api/host/parties/${party.party_id}/lifecycle`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), expectedRevision: party.revision, ...body }) });
     if (!response.ok) setError(response.status === 409 ? "The session changed. Refresh and try again." : "The lifecycle command could not be saved.");
     else if (body.action === "close") router.push("/host");
-    else await refresh();
+    else await refresh().catch(() => undefined);
     setBusy(false);
   }
 

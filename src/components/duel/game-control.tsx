@@ -16,11 +16,31 @@ const TIMERS = [30, 60, 90];
 
 const pickRandom = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)];
 
+// Keeps trying while the network is gone. Sending again is safe: the server refuses an outdated revision.
+async function whenOnline<T>(request: () => Promise<T>, setOffline: (offline: boolean) => void) {
+    for (;;) {
+        try {
+            const result = await request();
+            setOffline(false);
+            return result;
+        } catch (failure) {
+            // fetch throws a TypeError only when no answer arrived at all.
+            if (!(failure instanceof TypeError)) {
+                setOffline(false);
+                throw failure;
+            }
+            setOffline(true);
+            await new Promise((resolve) => setTimeout(resolve, 2000));
+        }
+    }
+}
+
 // Taps show at once and are saved one after another, so fast betting never waits for the server.
 function useDuelGame(initialGame: Game, questions: DuelQuestionRow[]) {
     const [game, setGame] = useState(initialGame);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const [offline, setOffline] = useState(false);
     const confirmed = useRef(initialGame);
     const shown = useRef(initialGame);
     const queue = useRef<DuelAction[]>([]);
@@ -35,7 +55,7 @@ function useDuelGame(initialGame: Game, questions: DuelQuestionRow[]) {
         const url = `/api/duel/games/${initialGame.id}`;
         try {
             while (queue.current.length > 0) {
-                const result = await duelRequest<{ game: Game }>(url, "POST", { expectedRevision: confirmed.current.revision, action: queue.current[0] });
+                const result = await whenOnline(() => duelRequest<{ game: Game }>(url, "POST", { expectedRevision: confirmed.current.revision, action: queue.current[0] }), setOffline);
                 confirmed.current = result.game;
                 queue.current.shift();
             }
@@ -66,11 +86,11 @@ function useDuelGame(initialGame: Game, questions: DuelQuestionRow[]) {
         if (queue.current.length === 1) void save();
     }
 
-    return { game, saving, error, setError, act };
+    return { game, saving, offline, error, setError, act };
 }
 
 export function GameControl({ initialGame, questions }: { initialGame: Game; questions: DuelQuestionRow[] }) {
-    const { game, saving, error, setError, act } = useDuelGame(initialGame, questions);
+    const { game, saving, offline, error, setError, act } = useDuelGame(initialGame, questions);
     const [filter, setFilter] = useState("");
     useStayAwake(() => undefined);
     const { state } = game;
@@ -115,7 +135,7 @@ export function GameControl({ initialGame, questions }: { initialGame: Game; que
             <div className="duel-title-row">
                 <h1>{game.title}</h1>
                 <div className="duel-buttons">
-                    <span className="duel-save" role="status">{saving ? "Speichert …" : "Gespeichert"}</span>
+                    <span className="duel-save" role="status">{offline ? "Keine Verbindung, wird nachgeholt" : saving ? "Speichert …" : "Gespeichert"}</span>
                     <button className="back-link" type="button" disabled={state.history.length === 0} onClick={() => act({ type: "undo" })}><Undo2 aria-hidden="true" /> Rückgängig</button>
                     <button className="back-link" type="button" disabled={pot > 0} title={pot > 0 ? "Erst den Topf verteilen" : "Siegerbild auf der Anzeige"} onClick={() => act({ type: "finish", finished: !state.finished })}><Flag aria-hidden="true" /> {state.finished ? "Weiterspielen" : "Spiel beenden"}</button>
                     <a className="back-link" href={`/display/duell/${game.id}`} target="_blank" rel="noreferrer"><MonitorUp aria-hidden="true" /> Anzeige öffnen</a>

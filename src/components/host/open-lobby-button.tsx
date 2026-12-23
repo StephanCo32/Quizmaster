@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { send } from "@/lib/ui/send";
 
 export function OpenLobbyButton({
   partyId,
@@ -19,7 +20,7 @@ export function OpenLobbyButton({
   async function openLobby() {
     setBusy(true);
     setError(false);
-    const response = await fetch(`/api/host/parties/${partyId}/lobby`, {
+    const response = await send(`/api/host/parties/${partyId}/lobby`, {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({

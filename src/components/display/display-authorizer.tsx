@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { PartyProjection } from "@/lib/supabase/database.types";
+import { send } from "@/lib/ui/send";
 
 export function DisplayAuthorizer({ parties }: { parties: PartyProjection[] }) {
     const router = useRouter();
@@ -14,7 +15,7 @@ export function DisplayAuthorizer({ parties }: { parties: PartyProjection[] }) {
     async function authorize(partyId: string) {
         setBusyPartyId(partyId);
         setError(null);
-        const response = await fetch("/api/display/session", {
+        const response = await send("/api/display/session", {
             method: "POST",
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ partyId, commandId: crypto.randomUUID() }),
@@ -31,7 +32,7 @@ export function DisplayAuthorizer({ parties }: { parties: PartyProjection[] }) {
     async function revoke(partyId: string) {
         setBusyPartyId(partyId);
         setError(null);
-        const response = await fetch(`/api/display/session/${partyId}`, { method: "DELETE" });
+        const response = await send(`/api/display/session/${partyId}`, { method: "DELETE" });
         if (!response.ok) setError("The display session could not be revoked.");
         setBusyPartyId(null);
     }
