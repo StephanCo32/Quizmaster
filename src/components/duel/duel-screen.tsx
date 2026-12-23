@@ -1,8 +1,31 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { formatMoney, isOut, type DuelScreen } from "@/lib/duel/game";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
+
+// Long questions and many hints must never push the answer off the screen.
+function useFitToStage(content: unknown) {
+    const ref = useRef<HTMLDivElement>(null);
+    useLayoutEffect(() => {
+        const inner = ref.current;
+        const stage = inner?.parentElement;
+        if (!inner || !stage) return;
+        const fit = () => {
+            let scale = 1;
+            inner.style.zoom = "1";
+            while (scale > 0.4 && inner.getBoundingClientRect().height > stage.clientHeight) {
+                scale -= 0.04;
+                inner.style.zoom = String(scale);
+            }
+        };
+        fit();
+        void document.fonts.ready.then(fit);
+        window.addEventListener("resize", fit);
+        return () => window.removeEventListener("resize", fit);
+    }, [content]);
+    return ref;
+}
 
 export function DuelScreenView({ gameId, initialScreen }: { gameId: string; initialScreen: DuelScreen }) {
     const [screen, setScreen] = useState(initialScreen);
@@ -28,6 +51,7 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
     }, [connection, gameId]);
 
     const { question, players } = screen;
+    const fitRef = useFitToStage(screen);
     const totals = players.map((player) => player.money + player.stake);
     const top = Math.max(...totals);
     // Nobody leads while everyone has the same.
@@ -41,21 +65,23 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
                 <span className={`duel-live${connection === "connected" ? "" : " duel-live-off"}`}>{connection === "connected" ? "Live" : "Verbinde..."}</span>
             </header>
             <section className="duel-stage">
-                {question ? (
-                    <>
-                        <h1 className={question.prompt.length > 90 ? "duel-question duel-question-long" : "duel-question"}>{question.prompt}</h1>
-                        {question.hints.length > 0 && (
-                            <ol className="duel-hints">
-                                {question.hints.map((hint, index) => <li key={index}><span>Hinweis {index + 1}</span>{hint}</li>)}
-                            </ol>
-                        )}
-                    </>
-                ) : (
-                    <h1 className="duel-question duel-idle">{screen.roundNumber === 0 ? screen.title : "Gleich geht's weiter"}</h1>
-                )}
-                <div className="duel-bottom">
-                    {question && question.answer !== null && <p className="duel-answer">{question.answer} <small>{question.unit}</small></p>}
-                    {screen.pot > 0 && <p className="duel-pot">Im Topf <strong>{formatMoney(screen.pot)}</strong></p>}
+                <div className="duel-fit" ref={fitRef}>
+                    {question ? (
+                        <>
+                            <h1 className={question.prompt.length > 90 ? "duel-question duel-question-long" : "duel-question"}>{question.prompt}</h1>
+                            {question.hints.length > 0 && (
+                                <ol className="duel-hints">
+                                    {question.hints.map((hint, index) => <li key={index}><span>Hinweis {index + 1}</span>{hint}</li>)}
+                                </ol>
+                            )}
+                        </>
+                    ) : (
+                        <h1 className="duel-question duel-idle">{screen.roundNumber === 0 ? screen.title : "Gleich geht's weiter"}</h1>
+                    )}
+                    <div className="duel-bottom">
+                        {question && question.answer !== null && <p className="duel-answer">{question.answer} <small>{question.unit}</small></p>}
+                        {screen.pot > 0 && <p className="duel-pot">Im Topf <strong>{formatMoney(screen.pot)}</strong></p>}
+                    </div>
                 </div>
             </section>
             <ul className="duel-players">
