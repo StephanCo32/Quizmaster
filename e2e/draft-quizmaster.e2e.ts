@@ -29,5 +29,16 @@ test("a typed caption counts when the time runs out", async ({ browser }) => {
     await expect(host.getByRole("button", { name: "Force-skip turn" })).toBeVisible({ timeout: 30_000 });
     await expect(anna.getByRole("heading", { name: /your turn!|waiting for your turn/i })).toBeVisible();
     await expect(ben.getByRole("heading", { name: /your turn!|waiting for your turn/i })).toBeVisible();
+    // Whoever waits can pick a letter already and only has to send it when the turn comes.
+    await expect(host.getByRole("button", { name: "Force-skip turn" })).toBeVisible();
+    await expect.poll(async () => (await anna.getByRole("heading", { name: "Your turn!" }).isVisible()) || (await ben.getByRole("heading", { name: "Your turn!" }).isVisible())).toBe(true);
+    const annaFirst = await anna.getByRole("heading", { name: "Your turn!" }).isVisible();
+    const [first, second] = annaFirst ? [anna, ben] : [ben, anna];
+    await second.locator(".vote-letter").first().click();
+    await expect(second.getByText("Picked. Send it when your turn comes.")).toBeVisible();
+    await first.locator(".vote-letter").first().click();
+    await first.getByRole("button", { name: /submit answer/i }).click();
+    await second.getByRole("button", { name: /submit answer [A-Z]/i }).click();
+    await expect(host.getByRole("button", { name: "Show results" })).toBeVisible();
     expect(room.errors).toEqual([]);
 });
