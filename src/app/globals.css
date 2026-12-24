@@ -1590,7 +1590,9 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 .duel-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
 .duel-custom { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
 .duel-admin .duel-custom input { min-width: 0; padding: 8px 10px; }
-.duel-admin .duel-tile button.duel-fold { margin-top: auto; color: var(--danger); border-color: var(--danger); }
+.duel-admin .duel-tile button.duel-fold { color: var(--danger); border-color: var(--danger); }
+.duel-tile-line { display: grid; gap: 8px; }
+.duel-call { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .duel-payout { display: grid; justify-items: start; gap: 12px; padding: 16px; border: 1px solid var(--gold); border-radius: var(--radius); }
 .duel-admin button.duel-winner { min-width: 110px; justify-content: center; border-width: 2px; font-weight: 800; }
 .duel-admin .duel-payout button.duel-winner[aria-pressed="true"] { color: var(--on-accent); background: var(--gold); }
@@ -1640,3 +1642,17 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 .evening li strong { color: var(--gold); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .evening li > span:not(:first-child) { opacity: 0.75; font-size: 0.9rem; }
 .evening-overall li:first-child { box-shadow: inset 0 0 0 2px var(--gold); }
+
+/* Eight Players on a phone: tighter cards, and the payout stays in reach once the answer is out. */
+@media (max-width: 600px) {
+    .duel-admin .duel-tiles { gap: 8px; }
+    .duel-admin .duel-tile { gap: 6px; padding: 8px 10px; }
+    .duel-admin .duel-tile-line:has(.duel-guess) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .duel-admin .duel-tile-stake { padding: 4px 10px; flex-wrap: wrap; row-gap: 0; }
+    .duel-admin .duel-tile-stake b { margin-left: auto; font-size: 24px; }
+    .duel-admin .duel-call button { padding-inline: 8px; font-size: 14px; white-space: nowrap; }
+    .duel-admin .duel-tile .duel-chips { flex-wrap: nowrap; justify-content: space-between; }
+    .duel-admin .duel-payout-now { position: sticky; bottom: 0; z-index: 2; max-height: 55vh; overflow-y: auto; padding: 10px; background: var(--panel); box-shadow: 0 -8px 24px rgb(0 0 0 / 0.55); }
+    .duel-admin .duel-payout-now h2 { margin: 0; font-size: 18px; }
+    .duel-admin .duel-payout-now button.duel-winner { min-width: 0; }
+}

@@ -63,13 +63,15 @@ export function MoneyBoard({ chips, players, pot, round, roundNumber, act, corre
                                 <strong>{player.name}</strong>
                                 <button className="duel-money-button" type="button" title="Geld ändern" aria-label={`Geld ändern: ${player.name}, ${formatMoney(player.money)}`} onClick={() => correctMoney(player)}>{formatMoney(player.money)}<Pencil aria-hidden="true" /></button>
                             </div>
-                            <p className="duel-tile-stake">
-                                <span>{out ? "Ausgeschieden" : player.folded ? "Aufgegeben" : allIn ? "All-in" : "Einsatz"}</span>
-                                <b>{formatMoney(player.stake)}</b>
-                            </p>
-                            {round && !(out && !player.guess) && (
-                                <input className={closest.includes(player.id) ? "duel-guess duel-guess-closest" : "duel-guess"} key={`${roundNumber}:${player.guess ?? ""}`} aria-label={`Schätzung ${player.name}`} placeholder="Schätzung" maxLength={20} autoComplete="off" defaultValue={player.guess ?? ""} onBlur={(event) => saveGuess(player, event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} />
-                            )}
+                            <div className="duel-tile-line">
+                                <p className="duel-tile-stake">
+                                    <span>{out ? "Ausgeschieden" : player.folded ? "Aufgegeben" : allIn ? "All-in" : "Einsatz"}</span>
+                                    <b>{formatMoney(player.stake)}</b>
+                                </p>
+                                {round && !(out && !player.guess) && (
+                                    <input className={closest.includes(player.id) ? "duel-guess duel-guess-closest" : "duel-guess"} key={`${roundNumber}:${player.guess ?? ""}`} aria-label={`Schätzung ${player.name}`} placeholder="Schätzung" maxLength={20} autoComplete="off" defaultValue={player.guess ?? ""} onBlur={(event) => saveGuess(player, event.target.value)} onKeyDown={(event) => { if (event.key === "Enter") event.currentTarget.blur(); }} />
+                                )}
+                            </div>
                             {out ? (
                                 <button className="broadcast-action duel-wide" type="button" onClick={() => correctMoney(player)}>Wieder einsteigen</button>
                             ) : allIn && !player.folded ? (
@@ -78,9 +80,12 @@ export function MoneyBoard({ chips, players, pot, round, roundNumber, act, corre
                                 <button className="back-link duel-wide" type="button" onClick={() => act({ type: "fold", playerId: player.id, folded: false })}>Doch dabei</button>
                             ) : (
                                 <>
-                                    <button className="broadcast-action duel-wide" type="button" disabled={toCall === 0} onClick={() => bet(toCall)}>
-                                        {toCall === 0 ? (highest > 0 ? "Ist mitgegangen ✓" : "Mitgehen") : toCall === player.money ? `All-in mit ${formatMoney(toCall)}` : `Mitgehen ${formatMoney(toCall)}`}
-                                    </button>
+                                    <div className="duel-call">
+                                        <button className="broadcast-action" type="button" disabled={toCall === 0} onClick={() => bet(toCall)}>
+                                            {toCall === 0 ? (highest > 0 ? "Ist mitgegangen ✓" : "Mitgehen") : toCall === player.money ? `All-in mit ${formatMoney(toCall)}` : `Mitgehen ${formatMoney(toCall)}`}
+                                        </button>
+                                        <button className="back-link duel-fold" type="button" onClick={() => act({ type: "fold", playerId: player.id, folded: true })}>Aufgeben</button>
+                                    </div>
                                     <div className="duel-chips">
                                         {inPlay.map((chip) => <button className="duel-chip-button" type="button" key={chip.name} aria-label={`+${chip.value}`} title={`${chip.name}: ${formatMoney(chip.value)}`} disabled={chip.value > player.money} onClick={() => bet(chip.value)}><ChipIcon fill={chip.fill} ink={chip.ink} edge={chip.edge} label={chip.value >= 1000 ? `${chip.value / 1000}k` : chip.value} /></button>)}
                                     </div>
@@ -89,7 +94,6 @@ export function MoneyBoard({ chips, players, pot, round, roundNumber, act, corre
                                         <button className="back-link" type="submit" disabled={player.money === 0 || !amounts[player.id]}>Setzen</button>
                                         <button className="back-link" type="button" disabled={player.money === 0} onClick={() => bet(player.money)}>All-in</button>
                                     </form>
-                                    <button className="back-link duel-wide duel-fold" type="button" onClick={() => act({ type: "fold", playerId: player.id, folded: true })}>Aufgeben</button>
                                 </>
                             )}
                         </li>
@@ -98,7 +102,7 @@ export function MoneyBoard({ chips, players, pot, round, roundNumber, act, corre
             </ul>
 
             {pot > 0 && (
-                <div className="duel-payout">
+                <div className={round?.answerShown ? "duel-payout duel-payout-now" : "duel-payout"}>
                     <h2>{contenders.length === 1 ? "Alle anderen sind raus" : "Wer gewinnt den Topf?"}</h2>
                     {contenders.length > 1 && (
                         <div className="duel-buttons">
