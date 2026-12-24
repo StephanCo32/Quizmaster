@@ -10,7 +10,7 @@
    Für viele Fragen auf einmal: „Vorlage herunterladen“, in Excel ausfüllen (eine Frage pro Zeile,
    Spalten Frage, Antwort, Einheit, Kategorie, Hinweis 1 bis 6), als CSV speichern und
    „CSV importieren“. Bereits vorhandene Fragen werden übersprungen.
-   Fertige Schätzfragen liegen in [fragen/schaetzfragen.csv](fragen/schaetzfragen.csv): 91 Stück mit
+   Fertige Schätzfragen liegen in [fragen/schaetzfragen.csv](fragen/schaetzfragen.csv): 200 Stück mit
    zwei Hinweisen und Quelle. Die Antworten habe ich aus den Suchergebnissen zu diesen Seiten übernommen,
    ohne jede Seite selbst zu öffnen, und die Hinweise stammen teils aus Allgemeinwissen. Wirf deshalb
    vor dem Abend trotzdem einen Blick auf die, die du spielst.
