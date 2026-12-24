@@ -6,6 +6,9 @@ export const questionSchema = z.object({
     unit: z.string().trim().max(40).default(""),
     hints: z.array(z.string().trim().min(1).max(300)).max(6).default([]),
     category: z.string().trim().max(60).default(""),
+    // For the Host only: what to tell the Players after the answer, and where it comes from.
+    explanation: z.string().trim().max(1000).default(""),
+    source: z.string().trim().max(500).default(""),
 });
 
 export type QuestionInput = z.infer<typeof questionSchema>;
@@ -48,7 +51,7 @@ In welchem Jahr sank die Titanic? | 1912 | | Der Erste Weltkrieg hatte noch nich
 Wie viele Steine hat ein Domino-Spiel bis zur Doppel-Sechs? | 28 | Steine | Jede Kombination gibt es genau einmal. | Sieben davon sind Doppelsteine.
 `).questions;
 
-export const CSV_HEADER = ["Frage", "Antwort", "Einheit", "Kategorie", "Hinweis 1", "Hinweis 2", "Hinweis 3", "Hinweis 4", "Hinweis 5", "Hinweis 6"];
+export const CSV_HEADER = ["Frage", "Antwort", "Einheit", "Kategorie", "Hinweis 1", "Hinweis 2", "Hinweis 3", "Hinweis 4", "Hinweis 5", "Hinweis 6", "Erklärung", "Quelle"];
 
 // Excel writes semicolons on a German computer and commas elsewhere; quoted cells may span lines.
 function csvRows(text: string, delimiter: string) {
@@ -98,7 +101,7 @@ export function parseQuestionCsv(input: string) {
     const hintColumns = names.flatMap((name, index) => (/^hinweis ?\d*$/.test(name) ? [index] : []));
     for (const { line, cells } of rows) {
         const value = (name: string) => cells[column(name)] ?? "";
-        const parsed = questionSchema.safeParse({ prompt: value("frage"), answer: value("antwort"), unit: value("einheit"), category: value("kategorie"), hints: hintColumns.map((index) => cells[index] ?? "").filter(Boolean) });
+        const parsed = questionSchema.safeParse({ prompt: value("frage"), answer: value("antwort"), unit: value("einheit"), category: value("kategorie"), explanation: value("erklärung"), source: value("quelle"), hints: hintColumns.map((index) => cells[index] ?? "").filter(Boolean) });
         if (parsed.success) questions.push(parsed.data);
         else invalidLines.push(line);
     }
@@ -108,7 +111,7 @@ export function parseQuestionCsv(input: string) {
 // Semicolons and a byte order mark, so that Excel opens the file with the right columns and umlauts.
 export function toQuestionCsv(questions: QuestionInput[]) {
     const cell = (value: string) => (/[";\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value);
-    const rows = questions.map((question) => [question.prompt, question.answer, question.unit, question.category, ...Array.from({ length: 6 }, (_, index) => question.hints[index] ?? "")]);
+    const rows = questions.map((question) => [question.prompt, question.answer, question.unit, question.category, ...Array.from({ length: 6 }, (_, index) => question.hints[index] ?? ""), question.explanation, question.source]);
     return `\uFEFF${[CSV_HEADER, ...rows].map((row) => row.map(cell).join(";")).join("\r\n")}\r\n`;
 }
 

@@ -95,7 +95,7 @@ test("own categories, the wheel and own chip values", async ({ browser }) => {
     await host.getByLabel("Neue Kategorie").fill("Leerfach");
     await host.getByRole("button", { name: "Anlegen" }).click();
     await expect(host.getByRole("button", { name: "Kategorie löschen: Leerfach" })).toBeVisible();
-    const csv = "Frage;Antwort;Kategorie\r\nWie viele Beine hat eine Spinne?;8;Natur\r\nWie viele Spieler hat ein Fußballteam?;11;Sport\r\nWie viele Ringe hat die Olympiaflagge?;5;Sport\r\n";
+    const csv = "Frage;Antwort;Kategorie;Erklärung\r\nWie viele Beine hat eine Spinne?;8;Natur;Spinnen sind keine Insekten.\r\nWie viele Spieler hat ein Fußballteam?;11;Sport;Elf inklusive Torwart.\r\nWie viele Ringe hat die Olympiaflagge?;5;Sport;Elf steht hier nicht, es sind fünf Ringe.\r\n";
     await host.getByLabel("CSV importieren").setInputFiles({ name: "fragen.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
     await expect(host.getByRole("status")).toContainText("3 Fragen importiert");
 
@@ -120,7 +120,10 @@ test("own categories, the wheel and own chip values", async ({ browser }) => {
     await expect(tv.locator(".duel-question")).toHaveCount(0);
     const chosen = await tv.locator(".duel-wheel-result").innerText();
     await expectFitsScreen(tv);
+    // The explanation is for the Host alone.
+    await expect(host.locator(".duel-explanation")).toContainText(chosen === "Natur" ? "Insekten" : "Elf");
     await host.getByRole("button", { name: "Frage zeigen" }).click();
+    await expect(tv.getByText(chosen === "Natur" ? "Insekten" : "Elf")).toHaveCount(0);
     await expect(tv.locator(".duel-category")).toHaveText(new RegExp(chosen, "i"));
     await expect(tv.getByRole("heading", { name: chosen === "Natur" ? /Spinne/ : /Fußballteam|Olympiaflagge/ })).toBeVisible();
 

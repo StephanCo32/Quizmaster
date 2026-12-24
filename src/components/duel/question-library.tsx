@@ -7,7 +7,7 @@ import { categoryNames, parseQuestionCsv, parseQuestionLines, SAMPLE_QUESTIONS, 
 import type { DuelQuestionRow } from "@/lib/supabase/database.types";
 import { duelRequest } from "./request";
 
-const EMPTY = { prompt: "", answer: "", unit: "", category: "", hints: "" };
+const EMPTY = { prompt: "", answer: "", unit: "", category: "", hints: "", explanation: "", source: "" };
 
 function Categories({ names, counts, busy, change }: { names: string[]; counts: Map<string, number>; busy: boolean; change: (from?: string, to?: string) => Promise<boolean> }) {
     const [name, setName] = useState("");
@@ -158,6 +158,8 @@ export function QuestionLibrary({ initialQuestions, initialCategories }: { initi
                         <datalist id="duel-categories">{names.map((name) => <option key={name} value={name} />)}</datalist>
                     </div>
                     <label>Hinweise (einer pro Zeile, höchstens 6, in der Reihenfolge des Aufdeckens)<textarea rows={3} {...field("hints")} /></label>
+                    <label>Erklärung für dich als Host (optional)<textarea rows={3} maxLength={1000} {...field("explanation")} /></label>
+                    <label>Quelle (Link oder Text, optional)<input maxLength={500} {...field("source")} /></label>
                     <div className="duel-buttons">
                         <button className="broadcast-action" type="submit" disabled={busy}>{editingId ? "Speichern" : "Hinzufügen"}</button>
                         {editingId && <button className="back-link" type="button" onClick={() => { setEditingId(null); setForm(EMPTY); }}>Abbrechen</button>}
@@ -166,7 +168,7 @@ export function QuestionLibrary({ initialQuestions, initialCategories }: { initi
                 <Categories names={names} counts={counts} busy={busy} change={changeCategory} />
                 <div className="broadcast-panel duel-form">
                     <h2>CSV-Datei</h2>
-                    <p className="duel-tile-note">Eine Zeile pro Frage. Spalten: Frage, Antwort, Einheit, Kategorie, Hinweis 1 bis 6. In Excel als „CSV“ speichern.</p>
+                    <p className="duel-tile-note">Eine Zeile pro Frage. Spalten: Frage, Antwort, Einheit, Kategorie, Hinweis 1 bis 6, Erklärung, Quelle. In Excel als „CSV“ speichern.</p>
                     <label>CSV importieren<input type="file" accept=".csv,text/csv" disabled={busy} onChange={(event) => void importCsv(event.target)} /></label>
                     <div className="duel-buttons">
                         <button className="back-link" type="button" onClick={() => download("fragen-vorlage.csv", SAMPLE_QUESTIONS.slice(0, 2))}>Vorlage herunterladen</button>
@@ -191,9 +193,9 @@ export function QuestionLibrary({ initialQuestions, initialCategories }: { initi
                         <li key={question.id}>
                             <div>
                                 <strong>{question.prompt}</strong>
-                                <span>{question.answer} {question.unit} · {question.hints.length} {question.hints.length === 1 ? "Hinweis" : "Hinweise"}{question.category && ` · ${question.category}`}</span>
+                                <span>{question.answer} {question.unit} · {question.hints.length} {question.hints.length === 1 ? "Hinweis" : "Hinweise"}{question.category && ` · ${question.category}`}{question.explanation && " · mit Erklärung"}</span>
                             </div>
-                            <button className="icon-button" type="button" aria-label={`Bearbeiten: ${question.prompt}`} onClick={() => { setEditingId(question.id); setForm({ prompt: question.prompt, answer: question.answer, unit: question.unit, category: question.category, hints: question.hints.join("\n") }); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Pencil aria-hidden="true" /></button>
+                            <button className="icon-button" type="button" aria-label={`Bearbeiten: ${question.prompt}`} onClick={() => { setEditingId(question.id); setForm({ prompt: question.prompt, answer: question.answer, unit: question.unit, category: question.category, hints: question.hints.join("\n"), explanation: question.explanation, source: question.source }); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Pencil aria-hidden="true" /></button>
                             <button className="icon-button" type="button" aria-label={`Löschen: ${question.prompt}`} onClick={() => setDeleting(question)}><Trash2 aria-hidden="true" /></button>
                         </li>
                     ))}

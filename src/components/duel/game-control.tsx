@@ -9,6 +9,7 @@ import { useCountdown } from "@/lib/ui/use-countdown";
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
 import { MoneyBoard } from "./money-board";
 import { duelRequest } from "./request";
+import { Explanation } from "./explanation";
 import { GameSettings } from "./settings";
 
 type Game = { id: string; title: string; state: DuelState; revision: number };
@@ -121,6 +122,8 @@ export function GameControl({ initialGame, questions, categoryNames }: { initial
         act({ type: "select-question", questionId: pickRandom(pool).id, wheel });
     }
 
+    const explained = questions.find((question) => question.id === round?.questionId);
+
     const picker = (
         <div className="broadcast-panel duel-form">
             <div className="duel-title-row">
@@ -168,6 +171,7 @@ export function GameControl({ initialGame, questions, categoryNames }: { initial
                         <span className="rail-label">Frage {state.roundNumber}{round.category && ` · ${round.category}`} · {round.questionShown ? "auf der Anzeige" : round.wheel ? "Glücksrad dreht auf der Anzeige" : "noch verdeckt"}</span>
                         <h2>{round.prompt}</h2>
                         <p className="duel-secret">Antwort: <strong>{round.answer} {round.unit}</strong>{round.answerShown ? " (aufgedeckt)" : " (nur du siehst das)"}</p>
+                        <Explanation explanation={explained?.explanation ?? ""} source={explained?.source ?? ""} />
                         <ol className="duel-hint-list">
                             {round.hints.map((hint, index) => <li key={index} className={index < round.hintsShown ? "duel-hint-shown" : undefined}>{hint}</li>)}
                         </ol>

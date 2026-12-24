@@ -7,7 +7,8 @@
    Bild-Link einfügen) und je eine offizielle Unterschrift dazu schreiben.
 3. Für das Duell um die Geld: unter `/host/duell/fragen` Fragen anlegen, importieren oder die
    Beispielfragen laden. „Alle als CSV sichern“ speichert die Bibliothek. Unter „Kategorien“
-   legst du eigene an, benennst sie um oder löschst sie.
+   legst du eigene an, benennst sie um oder löschst sie. Zu jeder Frage kannst du eine
+   Erklärung und eine Quelle eintragen. Beides siehst nur du während der Runde.
    Für viele Fragen auf einmal: „Vorlage herunterladen“, in Excel ausfüllen (eine Frage pro Zeile,
    Spalten Frage, Antwort, Einheit, Kategorie, Hinweis 1 bis 6), als CSV speichern und
    „CSV importieren“. Bereits vorhandene Fragen werden übersprungen.

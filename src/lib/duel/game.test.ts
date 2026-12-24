@@ -94,7 +94,7 @@ describe("written answers", () => {
 describe("question import", () => {
     it("reads one question per line and reports incomplete lines", () => {
         const { questions, invalidLines } = parseQuestionLines("Wie hoch? | 8849 | Meter | hoch | sehr hoch\n\nOhne Antwort\n");
-        expect(questions).toEqual([{ prompt: "Wie hoch?", answer: "8849", unit: "Meter", hints: ["hoch", "sehr hoch"], category: "" }]);
+        expect(questions).toEqual([{ prompt: "Wie hoch?", answer: "8849", unit: "Meter", hints: ["hoch", "sehr hoch"], category: "", explanation: "", source: "" }]);
         expect(invalidLines).toEqual([3]);
     });
 
