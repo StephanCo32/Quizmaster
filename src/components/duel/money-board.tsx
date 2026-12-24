@@ -35,6 +35,8 @@ export function MoneyBoard({ chips, players, pot, round, roundNumber, act, corre
         event.preventDefault();
         const amount = Math.floor(Number(amounts[player.id]));
         if (!(amount > 0)) return;
+        // One digit too many must not push everything in.
+        if (amount > player.money && !window.confirm(`${player.name} hat nur ${formatMoney(player.money)}. Alles setzen (All-in)?`)) return;
         act({ type: "bet", playerId: player.id, amount });
         setAmounts((current) => ({ ...current, [player.id]: "" }));
     }

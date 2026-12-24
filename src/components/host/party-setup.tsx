@@ -203,6 +203,48 @@ export function PartySetup({
     setBusy(false);
   }
 
+  const sessionPanel = (
+    <div className="broadcast-panel setup-panel session-panel">
+      <div className="panel-heading">
+        <SlidersHorizontal aria-hidden="true" />
+        <div>
+          <span>Current Game session</span>
+          <h2>{party.game_session_state === "live" ? "Live" : party.game_session_state === "lobby" ? "Lobby" : party.game_session_state === "finished" ? "Finished" : "Setup"}</h2>
+        </div>
+      </div>
+      <p>
+        {party.game_session_state === "setup"
+          ? "This Party is ready for players to enter."
+          : party.game_session_state === "lobby"
+            ? "Players can now join this Lobby from their phones. For the shared screen, press Open display, or open /display on the TV."
+            : party.game_session_state === "live" ? "The game is running." : "The game is over."}
+      </p>
+      {party.game_session_state === "lobby" && joiningOpen && <JoinQr partyCode={party.party_code} />}
+      <div className="session-actions">
+        {party.game_session_state === "setup" && (
+          <OpenLobbyButton
+            partyId={party.party_id}
+            expectedRevision={party.revision}
+            disabled={!canWrite}
+            onOpened={refresh}
+          />
+        )}
+        {party.game_session_state === "lobby" && (
+          <button className="broadcast-action" type="button" disabled={busy || !canWrite} onClick={() => void command({ action: "set-joining", joiningOpen: !joiningOpen })}>
+            {joiningOpen ? "Close joining" : "Open joining"}
+          </button>
+        )}
+        <button className="back-link" type="button" disabled={!canWrite} onClick={() => void openDisplay()} title="Opens the shared screen in a new tab. A display on another device is disconnected.">
+          <MonitorUp aria-hidden="true" /> Open display
+        </button>
+        <button className="back-link" type="button" disabled={busy || !canWrite} onClick={() => void rotateCode()}>
+          <KeyRound aria-hidden="true" /> Rotate Party code
+        </button>
+      </div>
+      {error && <div className="status-notice status-error" role="alert">{error}</div>}
+    </div>
+  );
+
   return (
     <main className="broadcast-shell">
       {confirmation && <ConfirmDialog title={confirmation.title} message={confirmation.message} confirmLabel={confirmation.confirmLabel} onClose={() => setConfirmation(null)} onConfirm={() => { const confirm = confirmation.onConfirm; setConfirmation(null); confirm(); }} />}
@@ -213,7 +255,7 @@ export function PartySetup({
           <span>Quizmaster</span>
         </Link>
         <span className="signal-chip">
-          <Radio size={16} /> Setup channel
+          <Radio size={16} /> Host control
         </span>
       </header>
       <div className="dashboard-grid">
@@ -236,45 +278,8 @@ export function PartySetup({
                   : "Disconnected. Showing the last committed Lobby; Host writes are paused."}
             </div>
           )}
-          <div className="broadcast-panel setup-panel session-panel">
-            <div className="panel-heading">
-              <SlidersHorizontal aria-hidden="true" />
-              <div>
-                <span>Current Game session</span>
-                <h2>{party.game_session_state === "live" ? "Live" : party.game_session_state === "lobby" ? "Lobby" : party.game_session_state === "finished" ? "Finished" : "Setup"}</h2>
-              </div>
-            </div>
-            <p>
-              {party.game_session_state === "setup"
-                ? "This Party is ready for players to enter."
-                : party.game_session_state === "lobby"
-                  ? "Players can now join this Lobby from their phones. For the shared screen, press Open display, or open /display on the TV."
-                  : party.game_session_state === "live" ? "The game is running." : "The game is over."}
-            </p>
-            {party.game_session_state === "lobby" && joiningOpen && <JoinQr partyCode={party.party_code} />}
-            <div className="session-actions">
-              {party.game_session_state === "setup" && (
-                <OpenLobbyButton
-                  partyId={party.party_id}
-                  expectedRevision={party.revision}
-                  disabled={!canWrite}
-                  onOpened={refresh}
-                />
-              )}
-              {party.game_session_state === "lobby" && (
-                <button className="broadcast-action" type="button" disabled={busy || !canWrite} onClick={() => void command({ action: "set-joining", joiningOpen: !joiningOpen })}>
-                  {joiningOpen ? "Close joining" : "Open joining"}
-                </button>
-              )}
-              <button className="back-link" type="button" disabled={!canWrite} onClick={() => void openDisplay()} title="Opens the shared screen in a new tab. A display on another device is disconnected.">
-                <MonitorUp aria-hidden="true" /> Open display
-              </button>
-              <button className="back-link" type="button" disabled={busy || !canWrite} onClick={() => void rotateCode()}>
-                <KeyRound aria-hidden="true" /> Rotate Party code
-              </button>
-            </div>
-            {error && <div className="status-notice status-error" role="alert">{error}</div>}
-          </div>
+          {/* While the game runs, the next step is what the Host needs: it goes first. */}
+          {party.game_session_state !== "live" && sessionPanel}
           {(party.game_session_state !== "setup") && <div className="broadcast-panel setup-panel live-panel">
             <span className="rail-label">Next step</span>
             {party.game_session_state === "lobby" && roster.some((member) => member.access_status === "joined" && !member.ready) && <p className="missing-captions">Not ready yet: {roster.filter((member) => member.access_status === "joined" && !member.ready).map((member) => member.nickname).join(", ")}</p>}
@@ -287,6 +292,7 @@ export function PartySetup({
             {party.game_session_state === "live" && !rounds.some((round) => round.state === "active") && <div className="round-lifecycle-actions">{rounds.some((round) => round.awaiting_reveal) && <button className="broadcast-action" type="button" disabled={busy || !canWrite} onClick={() => void roundCommand({ action: "start-reveal" }, "results")}>Start Reveal</button>}{!rounds.some((round) => round.awaiting_reveal) && rounds.some((round) => round.state === "pending") && <button className="broadcast-action" type="button" disabled={busy || !canWrite} onClick={() => void roundCommand({}, "session/start-next")}>Start next round</button>}<button className="broadcast-action" type="button" disabled={busy || !canWrite} onClick={() => void lifecycleCommand({ action: "finish" })}>Finish Game session</button></div>}
             {party.game_session_state === "finished" && <><p>Finished. Scores can be corrected before the next Game session.</p><div className="roster-list">{roster.filter((member) => member.access_status === "joined").map((member) => <div className="roster-row" key={`score-${member.member_id}`}><strong>{member.nickname}</strong><span>{member.score} points</span><button className="icon-button" type="button" title={`Subtract one point from ${member.nickname}`} disabled={busy || !canWrite} onClick={() => void lifecycleCommand({ action: "adjust", memberId: member.member_id, delta: -1 })}>-</button><button className="icon-button" type="button" title={`Add one point to ${member.nickname}`} disabled={busy || !canWrite} onClick={() => void lifecycleCommand({ action: "adjust", memberId: member.member_id, delta: 1 })}>+</button></div>)}</div><button className="broadcast-action" type="button" disabled={busy || !canWrite} onClick={() => void lifecycleCommand({ action: "successor" })}>Start next Game session</button></>}
           </div>}
+          {party.game_session_state === "live" && sessionPanel}
           <div className="broadcast-panel setup-panel">
             <div className="panel-heading"><SlidersHorizontal aria-hidden="true" /><div><span>Picture-caption rounds</span><h2>{rounds.filter((round) => round.state === "pending").length} Pending</h2></div></div>
             <div className="round-template-workspace"><section><div className="round-pane-heading"><span>Selected rounds</span><strong>{rounds.length}</strong></div><div className="round-selection-list">{rounds.length === 0 ? <p className="round-pane-empty">Choose templates from the catalog.</p> : rounds.map((round, index) => <article className="round-selection-item" key={round.round_id}>{round.template_id && <Image className="template-thumbnail" src={`/api/pictures/${round.template_id}`} alt="" width={88} height={64} unoptimized />}<div><div className="round-name"><strong>{round.name ?? "Started round"}</strong>{index === currentRoundIndex && <span className="round-state-badge round-state-current">Current</span>}{index === nextRoundIndex && <span className="round-state-badge">Next</span>}</div><span>{round.official_caption ?? "No official caption"} · {round.captioning_seconds}s caption / {round.voting_seconds}s vote</span></div>{round.state === "pending" && <div className="round-item-actions"><button className="icon-button" type="button" disabled={busy || !canWrite} title="Edit round settings" onClick={() => void editRound(round)}><Pencil aria-hidden="true" /></button><button className="icon-button" type="button" disabled={busy || !canWrite || index === 0} title="Move round up" onClick={() => void roundCommand({ action: "reorder", roundId: round.round_id, position: index - 1 })}><ArrowUp aria-hidden="true" /></button><button className="icon-button" type="button" disabled={busy || !canWrite || index === rounds.length - 1} title="Move round down" onClick={() => void roundCommand({ action: "reorder", roundId: round.round_id, position: index + 1 })}><ArrowDown aria-hidden="true" /></button><button className="icon-button" type="button" disabled={busy || !canWrite} title="Duplicate round" onClick={() => void roundCommand({ action: "duplicate", roundId: round.round_id })}><Copy aria-hidden="true" /></button><button className="icon-button" type="button" disabled={busy || !canWrite} title="Delete round" onClick={() => void roundCommand({ action: "delete", roundId: round.round_id })}><Trash2 aria-hidden="true" /></button></div>}</article>)}</div></section>{(party.game_session_state === "setup" || party.game_session_state === "lobby" || (party.game_session_state === "live" && !rounds.some((round) => round.state === "active"))) && <section><div className="round-pane-heading"><span>Template catalog</span><strong>{availableTemplates.length}</strong></div>{availableTemplates.filter((template) => template.official_caption).length > 1 && <button className="back-link" type="button" disabled={busy || !canWrite} onClick={() => void addRandomRounds(availableTemplates.filter((template) => template.official_caption).map((template) => template.template_id))}>Add {Math.min(3, availableTemplates.filter((template) => template.official_caption).length)} random rounds</button>}<div className="round-catalog-list">{availableTemplates.map((template) => <article className="round-catalog-item" key={template.template_id}><Image className="template-thumbnail" src={`/api/pictures/${template.template_id}`} alt={`Preview of ${template.name}`} width={88} height={64} unoptimized /><div><strong>{template.name}</strong><span>{template.official_caption ? template.official_caption : <span className="status-notice status-error">Missing official caption</span>}</span></div><button className="icon-button" disabled={busy || !canWrite || !template.official_caption} type="button" title={template.official_caption ? `Add ${template.name}` : `${template.name} needs an official caption before it can be added`} aria-label={`Add ${template.name}`} onClick={() => void roundCommand({ action: "add", templateId: template.template_id })}><Plus aria-hidden="true" /></button></article>)}</div></section>}</div>

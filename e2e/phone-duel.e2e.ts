@@ -39,6 +39,17 @@ test("a whole Duell run from a phone: wheel, reload, all-in, split pot, tie and 
     await tile("Benedikt-Maximilian").getByRole("button", { name: "Aufgeben" }).click();
     await expect(host.getByText("Gespeichert")).toBeVisible();
 
+    // Typing more than someone has asks before it becomes an all-in.
+    await host.getByRole("button", { name: "Rückgängig" }).click();
+    await host.getByRole("button", { name: "Rückgängig" }).click();
+    await tile("Ben").getByLabel("Betrag Ben").fill("5000");
+    host.once("dialog", (dialog) => void dialog.dismiss());
+    await tile("Ben").getByRole("button", { name: "Setzen" }).click();
+    await expect(tile("Ben").locator(".duel-tile-stake b")).toHaveText("10 €");
+    await tile("Ben").getByRole("button", { name: /All-in mit/ }).click();
+    await tile("Benedikt-Maximilian").getByRole("button", { name: "Aufgeben" }).click();
+    await expect(host.getByText("Gespeichert")).toBeVisible();
+
     // The phone went to sleep and reloads: nothing is lost.
     await host.reload({ waitUntil: "networkidle" });
     await expect(tile("Anna")).toContainText("All-in");

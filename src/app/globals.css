@@ -1161,7 +1161,7 @@ h1 {
 }
 
 .reveal-grid {
-	grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+	grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
 }
 
 .reveal-card {
@@ -1558,6 +1558,7 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 .duel-list li > div { flex: 1 1 200px; min-width: 0; overflow-wrap: anywhere; }
 .duel-list li > div > span { display: block; margin-top: 2px; color: var(--muted); font-size: 13px; }
 .duel-list li.duel-used { opacity: 0.55; }
+.duel-admin .duel-list li > .back-link { margin: 0; }
 .duel-picker { max-height: 60vh; overflow: auto; }
 .duel-secret { margin: 0; color: var(--muted); }
 .duel-secret strong { color: var(--gold); font-family: var(--font-display); font-size: 28px; }
