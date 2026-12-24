@@ -188,6 +188,8 @@ export type DuelQuestionRow = {
     unit: string;
     hints: string[];
     category: string;
+    explanation: string;
+    source: string;
     created_at: string;
 };
 
