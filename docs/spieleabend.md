@@ -72,3 +72,5 @@ Vertippt? „Rückgängig“ nimmt Schritt für Schritt zurück. Ein Klick auf d
 `/host/abend` (auch als Knopf auf der Party-Übersicht) zählt alle Spiele der letzten 18 Stunden
 zusammen: Quizmaster-Räume und Duelle. Für jeden Gegner, den man in einem Spiel hinter sich lässt,
 gibt es einen Punkt. Wer in beiden Spielen mitmacht, sollte überall denselben Namen verwenden.
+Leg dafür an jedem Abend eine neue Party an: Gezählt werden nur Räume, die in diesem Zeitraum
+erstellt wurden, und innerhalb einer Party laufen die Punkte von Runde zu Runde weiter.
