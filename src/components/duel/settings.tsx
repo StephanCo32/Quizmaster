@@ -15,7 +15,9 @@ export function ChipValues({ values, onChange }: { values: number[]; onChange: (
         // One colour stays, or there would be nothing to tap.
         if (next.every((draft) => draft === "0")) return;
         setDrafts(next);
-        const numbers = next.map((draft) => Number(draft || 0));
+        // An emptied field is being retyped: the chip must not drop out of the game meanwhile.
+        if (next.includes("")) return;
+        const numbers = next.map(Number);
         if (numbers.every((value) => Number.isInteger(value) && value >= 0 && value <= 1_000_000)) onChange(numbers);
     }
     return (
@@ -30,7 +32,7 @@ export function ChipValues({ values, onChange }: { values: number[]; onChange: (
                                 <ChipIcon fill={chip.fill} ink={chip.ink} edge={chip.edge} label="" />
                                 <span><input type="checkbox" aria-label={`${chip.name} benutzen`} checked={used} onChange={(event) => set(index, event.target.checked ? String(chip.value) : "0")} /> {chip.name}</span>
                             </label>
-                            <input type="number" min={1} max={1000000} inputMode="numeric" aria-label={`Wert ${chip.name}`} disabled={!used} value={used ? drafts[index] : ""} onChange={(event) => set(index, event.target.value)} />
+                            <input type="number" min={1} max={1000000} inputMode="numeric" aria-label={`Wert ${chip.name}`} disabled={!used} value={used ? drafts[index] : ""} onChange={(event) => set(index, event.target.value)} onBlur={() => { if (drafts[index] === "") setDrafts(drafts.map((draft, at) => (at === index ? String(values[index]) : draft))); }} />
                         </div>
                     );
                 })}

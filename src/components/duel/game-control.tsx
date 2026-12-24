@@ -190,8 +190,10 @@ export function GameControl({ initialGame, questions, categoryNames }: { initial
                             {round.questionShown && round.hintsShown < round.hints.length && !round.answerShown && <button className="broadcast-action" type="button" onClick={() => act({ type: "show-hint" })}>Hinweis {round.hintsShown + 1} zeigen</button>}
                             {round.questionShown && !round.answerShown && <button className={round.hintsShown >= round.hints.length ? "broadcast-action" : "back-link"} type="button" onClick={() => act({ type: "show-answer" })}>Antwort aufdecken</button>}
                             {round.hintsShown > 0 && !round.answerShown && <button className="back-link" type="button" onClick={() => act({ type: "hide-hint" })}>Hinweis verbergen</button>}
-                            <button className="back-link" type="button" disabled={pot > 0} title={pot > 0 ? "Erst den Topf verteilen" : undefined} onClick={() => act({ type: "end-round" })}>Runde beenden</button>
+                            <button className="back-link" type="button" disabled={pot > 0} onClick={() => act({ type: "end-round" })}>Runde beenden</button>
                         </div>
+                        {/* A phone has no tooltips: say why the buttons are greyed out. */}
+                        {pot > 0 && round.answerShown && <p className="duel-closest-note">Verteile unten den Topf, dann geht es weiter.</p>}
                     </div>
                 )}
                 {(!round || (round.answerShown && pot === 0)) && picker}
