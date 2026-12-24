@@ -89,7 +89,8 @@ function csvRows(text: string, delimiter: string) {
 
 // Columns are found by their names, so their order does not matter and extra ones are ignored.
 export function parseQuestionCsv(input: string) {
-    const text = input.replace(/^\uFEFF/, "");
+    // Macs may store an umlaut as two characters; the column names are compared as one.
+    const text = input.replace(/^\uFEFF/, "").normalize("NFC");
     const firstLine = text.split("\n", 1)[0];
     const delimiter = [";", "\t", ","].find((candidate) => firstLine.includes(candidate)) ?? ";";
     const [header, ...rows] = csvRows(text, delimiter);

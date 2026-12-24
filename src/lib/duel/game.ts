@@ -114,10 +114,12 @@ export function amountToCall(players: DuelPlayer[], player: DuelPlayer) {
 
 // Reads what a Host types for a written answer: "8.849", "1,5", "ca. 300 Meter".
 export function parseNumber(text: string) {
-    const match = text.replace(/(\d)[ '](?=\d{3}\b)/g, "$1").match(/-?\d+(?:[.,]\d+)*/);
+    // Phone keyboards type a longer dash for minus, and other spaces or apostrophes between thousands.
+    const plain = text.replace(/[−–](?=\d)/g, "-").replace(/(\d)[\s'’](?=\d{3}\b)/g, "$1");
+    const match = plain.match(/-?\d+(?:[.,]\d+)*/);
     if (!match) return null;
     let digits = match[0];
-    if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(digits)) digits = digits.replaceAll(".", "");
+    if (/^-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(digits)) digits = digits.replaceAll(".", "");
     const value = Number(digits.replace(",", "."));
     return Number.isFinite(value) ? value : null;
 }
@@ -191,16 +193,17 @@ function step(state: DuelSnapshot, action: Move, question?: RoundQuestion): Duel
                 if (moved === 0) throw new DuelRuleError(`${player.name} hat kein Geld mehr.`);
                 return { ...player, money: player.money - moved, stake: player.stake + moved, folded: false };
             });
-            return { ...state, players, pot: state.pot + moved };
+            return { ...state, players, pot: state.pot + moved, finished: false };
         }
         case "ante": {
             let moved = 0;
             const players = state.players.map((player) => {
-                const paid = Math.min(action.amount, player.money);
+                const paid = player.folded ? 0 : Math.min(action.amount, player.money);
                 moved += paid;
                 return { ...player, money: player.money - paid, stake: player.stake + paid };
             });
-            return { ...state, players, pot: state.pot + moved };
+            if (moved === 0) throw new DuelRuleError("Niemand kann mehr etwas setzen.");
+            return { ...state, players, pot: state.pot + moved, finished: false };
         }
         case "fold":
             return { ...state, players: withPlayer(state.players, action.playerId, (player) => ({ ...player, folded: action.folded })) };
