@@ -2,18 +2,18 @@
 
 import { Pencil } from "lucide-react";
 import { useState } from "react";
-import { amountToCall, closestIds, formatMoney, highestStake, isOut, type DuelAction, type DuelPlayer, type DuelRound } from "@/lib/duel/game";
+import { ChipIcon } from "./settings";
+import { amountToCall, chipsInPlay, closestIds, formatMoney, highestStake, isOut, type DuelAction, type DuelPlayer, type DuelRound } from "@/lib/duel/game";
 
-const CHIPS = [10, 50, 100, 500];
+type Props = { chips: number[]; players: DuelPlayer[]; pot: number; round: DuelRound | null; roundNumber: number; act: (action: DuelAction) => void; correctMoney: (player: DuelPlayer) => void };
 
-type Props = { players: DuelPlayer[]; pot: number; round: DuelRound | null; roundNumber: number; act: (action: DuelAction) => void; correctMoney: (player: DuelPlayer) => void };
-
-export function MoneyBoard({ players, pot, round, roundNumber, act, correctMoney }: Props) {
+export function MoneyBoard({ chips, players, pot, round, roundNumber, act, correctMoney }: Props) {
     const [ante, setAnte] = useState("10");
     const [amounts, setAmounts] = useState<Record<string, string>>({});
     // null: follow the written answers until the Host picks someone.
     const [picked, setWinners] = useState<string[] | null>(null);
     const highest = highestStake(players);
+    const inPlay = chipsInPlay(chips);
     const contenders = players.filter((player) => !player.folded && !isOut(player));
     const closest = round ? closestIds(players, round.answer) : [];
     const winners = picked ?? closest;
@@ -82,7 +82,7 @@ export function MoneyBoard({ players, pot, round, roundNumber, act, correctMoney
                                         {toCall === 0 ? (highest > 0 ? "Ist mitgegangen ✓" : "Mitgehen") : toCall === player.money ? `All-in mit ${formatMoney(toCall)}` : `Mitgehen ${formatMoney(toCall)}`}
                                     </button>
                                     <div className="duel-chips">
-                                        {CHIPS.map((chip) => <button className="back-link" type="button" key={chip} disabled={chip > player.money} onClick={() => bet(chip)}>+{chip}</button>)}
+                                        {inPlay.map((chip) => <button className="duel-chip-button" type="button" key={chip.name} aria-label={`+${chip.value}`} title={`${chip.name}: ${formatMoney(chip.value)}`} disabled={chip.value > player.money} onClick={() => bet(chip.value)}><ChipIcon fill={chip.fill} ink={chip.ink} label={chip.value >= 1000 ? `${chip.value / 1000}k` : chip.value} /></button>)}
                                     </div>
                                     <form className="duel-custom" onSubmit={(event) => betCustom(event, player)}>
                                         <input aria-label={`Betrag ${player.name}`} type="number" min={1} inputMode="numeric" placeholder="Betrag" value={amounts[player.id] ?? ""} onChange={(event) => setAmounts({ ...amounts, [player.id]: event.target.value })} />

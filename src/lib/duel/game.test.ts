@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amountToCall, applyDuelAction, closestIds, createDuelState, parseNumber, toDuelScreen, type DuelAction, type DuelState, type RoundQuestion } from "./game";
+import { amountToCall, applyDuelAction, chipsInPlay, closestIds, createDuelState, parseNumber, toDuelScreen, type DuelAction, type DuelState, type RoundQuestion } from "./game";
 import { parseQuestionLines, SAMPLE_QUESTIONS } from "./questions";
 
 const question: RoundQuestion = { questionId: "q1", prompt: "Wie viele?", answer: "42", unit: "Stück", hints: ["gerade", "unter 50"] };
@@ -101,5 +101,35 @@ describe("question import", () => {
     it("ships usable sample questions", () => {
         expect(SAMPLE_QUESTIONS).toHaveLength(21);
         expect(SAMPLE_QUESTIONS.every((sample) => sample.hints.length === 2 && parseNumber(sample.answer) !== null)).toBe(true);
+    });
+});
+
+describe("wheel, categories and chips", () => {
+    const sport: RoundQuestion = { ...question, category: "Sport" };
+    const spin = (wheel: string[]) => applyDuelAction(game(), { type: "select-question", questionId: "q1", wheel }, sport);
+
+    it("keeps the category off the screen until the wheel has shown it", () => {
+        const state = spin(["Natur", "Sport"]);
+        const screen = toDuelScreen("Abend", 1, state);
+        expect(screen.wheel).toEqual({ key: "q1", segments: ["Natur", "Sport"], index: 1 });
+        expect(screen.category).toBeNull();
+        expect(screen.question).toBeNull();
+
+        const shown = toDuelScreen("Abend", 2, play(state, { type: "show-question" }));
+        expect(shown.wheel).toBeNull();
+        expect(shown.category).toBe("Sport");
+    });
+
+    it("refuses a question that is not from a category on the wheel", () => {
+        expect(() => spin(["Natur"])).toThrow();
+    });
+
+    it("keeps the chosen categories and chip values through an undo", () => {
+        const state = play(game(), { type: "select-question", questionId: "q1" }, { type: "set-categories", categories: ["Sport"] }, { type: "set-chips", chips: [0, 2, 0, 0, 50, 0, 0] }, { type: "undo" });
+        expect(state.categories).toEqual(["Sport"]);
+        expect(state.chips).toEqual([0, 2, 0, 0, 50, 0, 0]);
+        expect(state.round).toBeNull();
+        expect(chipsInPlay(state.chips).map((chip) => [chip.name, chip.value])).toEqual([["Rot", 2], ["Schwarz", 50]]);
+        expect(play(state, { type: "set-categories", categories: null }).categories).toBeUndefined();
     });
 });

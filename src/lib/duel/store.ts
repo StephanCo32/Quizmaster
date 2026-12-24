@@ -2,7 +2,7 @@ import "server-only";
 import { publishLobbyInvalidation } from "@/lib/realtime/lobby-invalidation";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { DuelGameRow, DuelQuestionRow } from "@/lib/supabase/database.types";
-import { applyDuelAction, createDuelState, DuelRuleError, type DuelAction, type RoundQuestion } from "./game";
+import { applyDuelAction, createDuelState, DuelRuleError, type DuelAction, type DuelSettings, type RoundQuestion } from "./game";
 import type { QuestionInput } from "./questions";
 
 function fail(message: string, cause: unknown): never {
@@ -35,14 +35,35 @@ export async function deleteQuestion(hostId: string, questionId: string) {
     if (error) fail("duel_unavailable", error);
 }
 
+export async function listCategories(hostId: string) {
+    const { data, error } = await createSupabaseAdminClient().from("duel_categories").select("name").eq("host_id", hostId);
+    if (error) fail("duel_unavailable", error);
+    return data.map((row) => row.name);
+}
+
+export async function addCategory(hostId: string, name: string) {
+    const { error } = await createSupabaseAdminClient().from("duel_categories").upsert({ host_id: hostId, name });
+    if (error) fail("duel_unavailable", error);
+}
+
+// Questions stay; they move to the new name, or become uncategorised.
+export async function replaceCategory(hostId: string, from: string, to: string) {
+    if (to) await addCategory(hostId, to);
+    const questions = await createSupabaseAdminClient().from("duel_questions").update({ category: to }).eq("host_id", hostId).eq("category", from);
+    if (questions.error) fail("duel_unavailable", questions.error);
+    if (from === to) return;
+    const { error } = await createSupabaseAdminClient().from("duel_categories").delete().eq("host_id", hostId).eq("name", from);
+    if (error) fail("duel_unavailable", error);
+}
+
 export async function listGames(hostId: string): Promise<DuelGameRow[]> {
     const { data, error } = await createSupabaseAdminClient().from("duel_games").select("*").eq("host_id", hostId).order("created_at", { ascending: false });
     if (error) fail("duel_unavailable", error);
     return data;
 }
 
-export async function createGame(hostId: string, title: string, names: string[], startMoney: number) {
-    const state = createDuelState(names, startMoney, () => crypto.randomUUID());
+export async function createGame(hostId: string, title: string, names: string[], startMoney: number, settings: DuelSettings) {
+    const state = createDuelState(names, startMoney, () => crypto.randomUUID(), settings);
     const { data, error } = await createSupabaseAdminClient().from("duel_games").insert({ host_id: hostId, title, state }).select("id").single();
     if (error) fail("duel_unavailable", error);
     return data.id;
@@ -65,7 +86,7 @@ async function roundQuestion(hostId: string, questionId: string): Promise<RoundQ
     const { data, error } = await createSupabaseAdminClient().from("duel_questions").select("*").eq("id", questionId).eq("host_id", hostId).maybeSingle();
     if (error) fail("duel_unavailable", error);
     // Copied into the game so editing the library never changes a running round.
-    return data ? { questionId: data.id, prompt: data.prompt, answer: data.answer, unit: data.unit, hints: data.hints } : undefined;
+    return data ? { questionId: data.id, prompt: data.prompt, answer: data.answer, unit: data.unit, hints: data.hints, category: data.category } : undefined;
 }
 
 export async function runGameAction(hostId: string, gameId: string, expectedRevision: number, action: DuelAction): Promise<DuelGameRow | null> {

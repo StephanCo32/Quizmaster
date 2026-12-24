@@ -41,7 +41,7 @@ test("eight Players play a Duell um die Geld", async ({ browser }) => {
     await expectFitsScreen(tv);
 
     const tile = (name: string) => host.getByRole("listitem", { name, exact: true });
-    await tile("Carla").getByRole("button", { name: "+100" }).click();
+    await tile("Carla").getByRole("button", { name: "+100", exact: true }).click();
     await expect(seat("Carla")).toContainText("Einsatz 110 €");
     await tile("Ben").getByRole("button", { name: "Aufgeben" }).click();
     await expect(seat("Ben")).toContainText("Ausgestiegen");
@@ -84,4 +84,46 @@ test("eight Players play a Duell um die Geld", async ({ browser }) => {
     await expect(host.getByRole("heading", { name: "Carla führt den Abend an" })).toBeVisible();
     await expectNoSidewaysScroll(host);
     expect(room.errors).toEqual([]);
+});
+
+test("own categories, the wheel and own chip values", async ({ browser }) => {
+    const account = await createHost();
+    const room = createRoom(browser);
+    const host = await room.open("host", "desk", account.cookie);
+
+    await visit(host, "/host/duell/fragen");
+    await host.getByLabel("Neue Kategorie").fill("Leerfach");
+    await host.getByRole("button", { name: "Anlegen" }).click();
+    await expect(host.getByRole("button", { name: "Kategorie löschen: Leerfach" })).toBeVisible();
+    const csv = "Frage;Antwort;Kategorie\r\nWie viele Beine hat eine Spinne?;8;Natur\r\nWie viele Spieler hat ein Fußballteam?;11;Sport\r\nWie viele Ringe hat die Olympiaflagge?;5;Sport\r\n";
+    await host.getByLabel("CSV importieren").setInputFiles({ name: "fragen.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+    await expect(host.getByRole("status")).toContainText("3 Fragen importiert");
+
+    await visit(host, "/host/duell");
+    await host.getByLabel("Spieler (ein Name pro Zeile)").fill("Anna\nBen");
+    await host.getByLabel("Wert Schwarz").fill("200");
+    await host.getByRole("button", { name: /spiel starten/i }).click();
+    await host.waitForURL(/\/host\/duell\/[0-9a-f-]{36}/);
+    await host.waitForLoadState("networkidle");
+
+    const tv = await room.open("tv", "tv");
+    await visit(tv, `/display/duell/${host.url().split("/").pop()}`);
+    await expect(tv.getByText("Live", { exact: true })).toBeVisible();
+
+    await host.getByRole("button", { name: "Glücksrad drehen" }).click();
+    await expect(tv.getByRole("img", { name: "Glücksrad" })).toBeVisible();
+    // Only categories that still have a question are on the wheel.
+    await expect(tv.locator(".duel-wheel text")).toHaveText(["Natur", "Sport"]);
+    await expect(tv.locator(".duel-question")).toHaveCount(0);
+    const chosen = await tv.locator(".duel-wheel-result").innerText();
+    await expectFitsScreen(tv);
+    await host.getByRole("button", { name: "Frage zeigen" }).click();
+    await expect(tv.locator(".duel-category")).toHaveText(new RegExp(chosen, "i"));
+    await expect(tv.getByRole("heading", { name: chosen === "Natur" ? /Spinne/ : /Fußballteam|Olympiaflagge/ })).toBeVisible();
+
+    const anna = host.getByRole("listitem", { name: "Anna", exact: true });
+    await anna.getByRole("button", { name: "+200", exact: true }).click();
+    await anna.getByRole("button", { name: "+25", exact: true }).click();
+    await expect(tv.locator(".duel-players li", { hasText: "Anna" })).toContainText("Einsatz 225 €");
+    await expectNoSidewaysScroll(host);
 });
