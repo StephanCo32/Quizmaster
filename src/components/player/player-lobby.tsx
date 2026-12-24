@@ -29,6 +29,7 @@ export function PlayerLobby({
   const [activeRound, setActiveRound] = useState(initialActiveRound);
   const [caption, setCaption] = useState(initialSubmission?.caption ?? "");
   const [candidates, setCandidates] = useState(initialCandidates);
+  const [removed, setRemoved] = useState(false);
   const [selectedCandidateId, setSelectedCandidateId] = useState<string | null>(null);
   const [nickname, setNickname] = useState(initialRoster[0]?.nickname ?? "");
   const [error, setError] = useState<string | null>(null);
@@ -106,7 +107,9 @@ export function PlayerLobby({
     const response = await fetch(`/api/play/${partyCode}`, {
       cache: "no-store",
     });
+    if (response.status === 404) setRemoved(true);
     if (!response.ok) throw new Error("player_projection_unavailable");
+    setRemoved(false);
     const projection = (await response.json()) as PlayerPartySnapshot;
     if (projection.canonicalCode !== partyCode) {
       router.replace(`/play/${projection.canonicalCode}`);
@@ -170,6 +173,16 @@ export function PlayerLobby({
         <section className="state-block">
           <h1>Player not found</h1>
           <p>Join this Party again to establish your Browser identity.</p>
+        </section>
+      </main>
+    );
+  if (removed)
+    return (
+      <main className="broadcast-shell state-screen">
+        <section className="state-block" role="status">
+          <h1>You are out of this Party</h1>
+          <p>Ask the Host to let you back in. This screen comes back by itself.</p>
+          <button className="broadcast-action" type="button" onClick={() => void refresh().catch(() => undefined)}>Try again</button>
         </section>
       </main>
     );

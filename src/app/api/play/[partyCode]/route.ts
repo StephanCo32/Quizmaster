@@ -16,7 +16,8 @@ export async function GET(_request: Request, context: { params: Promise<{ partyC
         const snapshot = await getPlayerPartySnapshot(playerId, partyCode);
         return snapshot ? NextResponse.json(snapshot) : NextResponse.json({ error: "not_found" }, { status: 404 });
     }
-    catch { return NextResponse.json({ error: "not_found" }, { status: 404 }); }
+    // Not to be taken for "you are not in this Party": the phone keeps trying.
+    catch { return NextResponse.json({ error: "unavailable" }, { status: 503 }); }
 }
 
 export async function PATCH(request: Request, _context: { params: Promise<{ partyCode: string }> }) {

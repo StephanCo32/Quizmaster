@@ -1,7 +1,7 @@
 "use client";
 
 import { OpenLobbyButton } from "@/components/host/open-lobby-button";
-import { ArrowDown, ArrowLeft, ArrowUp, Copy, KeyRound, MonitorUp, Pause, Pencil, Play, Plus, Radio, SlidersHorizontal, Trash2, UserRoundX, WifiOff } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Copy, KeyRound, MonitorUp, Pause, Pencil, Play, Plus, Radio, SlidersHorizontal, Trash2, UserRoundPlus, UserRoundX, WifiOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -342,6 +342,19 @@ export function PartySetup({
                 </div>
               ))}
           </div>
+          {roster.some((member) => member.access_status === "removed") && <>
+            <span className="rail-label">Removed</span>
+            <div className="roster-list">
+              {roster.filter((member) => member.access_status === "removed").map((member) => (
+                <div className="roster-row roster-row-removed" key={member.member_id}>
+                  <div><strong>{member.nickname}</strong><span>Score {member.score}</span></div>
+                  <button className="icon-button" type="button" disabled={busy || busyMemberId === member.member_id || !canWrite} onClick={() => void setMemberAccess(member)} title={`Let ${member.nickname} back in`} aria-label={`Let ${member.nickname} back in`}>
+                    <UserRoundPlus aria-hidden="true" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </>}
         </aside>
       </div>
     </main>
