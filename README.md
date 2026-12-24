@@ -99,6 +99,12 @@ git tag -s v0.1.0 -m "Release v0.1.0"
 git push origin v0.1.0
 ```
 
+Without a computer, release the current `main` by hand: on GitHub open
+**Actions → Production release → Run workflow**. This skips the signed tag, so
+anyone with write access to the repository can release this way. If the
+`production` Environment only allows tags, add `main` under its deployment
+branches first.
+
 The protected `production` GitHub Environment must define:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
