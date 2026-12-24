@@ -134,3 +134,40 @@ test("own categories, the wheel and own chip values", async ({ browser }) => {
     await expect(tv.locator(".duel-players li", { hasText: "Anna" })).toContainText("Einsatz 225 €");
     await expectNoSidewaysScroll(host);
 });
+
+test("a played question stays away from the next game unless the Admin allows it", async ({ browser }) => {
+    const account = await createHost();
+    const room = createRoom(browser);
+    const host = await room.open("host", "desk", account.cookie);
+
+    await visit(host, "/host/duell/fragen");
+    const csv = "Frage;Antwort\r\nWie viele Beine hat eine Spinne?;8\r\n";
+    await host.getByLabel("CSV importieren").setInputFiles({ name: "fragen.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+    await expect(host.getByRole("status")).toContainText("1 Frage importiert");
+
+    const start = async () => {
+        await visit(host, "/host/duell");
+        await host.getByLabel("Spieler (ein Name pro Zeile)").fill("Anna\nBen");
+        await host.getByRole("button", { name: /spiel starten/i }).click();
+        await host.waitForURL(/\/host\/duell\/[0-9a-f-]{36}/);
+        await host.waitForLoadState("networkidle");
+    };
+    const draw = host.getByRole("button", { name: "Zufällige Frage" });
+    await start();
+    await draw.click();
+    await host.getByRole("button", { name: "Frage zeigen" }).click();
+    await expect(host.getByText("Gespeichert")).toBeVisible();
+
+    await start();
+    await expect(draw).toBeDisabled();
+    await expect(host.getByText(/waren schon dran/)).toBeVisible();
+    await host.locator("summary").click();
+    await host.getByLabel("Fragen aus früheren Spielen dürfen wieder drankommen").check();
+    await expect(draw).toBeEnabled();
+
+    await visit(host, "/host/duell/fragen");
+    await host.getByRole("button", { name: "Gespielt zurücksetzen" }).click();
+    await expect(host.getByRole("status")).toContainText("wieder frisch");
+    await start();
+    await expect(draw).toBeEnabled();
+});

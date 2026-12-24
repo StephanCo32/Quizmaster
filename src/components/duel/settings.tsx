@@ -15,7 +15,9 @@ export function ChipValues({ values, onChange }: { values: number[]; onChange: (
         // One colour stays, or there would be nothing to tap.
         if (next.every((draft) => draft === "0")) return;
         setDrafts(next);
-        const numbers = next.map((draft) => Number(draft || 0));
+        // An emptied field is being retyped: the chip must not drop out of the game meanwhile.
+        if (next.includes("")) return;
+        const numbers = next.map(Number);
         if (numbers.every((value) => Number.isInteger(value) && value >= 0 && value <= 1_000_000)) onChange(numbers);
     }
     return (
@@ -30,7 +32,7 @@ export function ChipValues({ values, onChange }: { values: number[]; onChange: (
                                 <ChipIcon fill={chip.fill} ink={chip.ink} edge={chip.edge} label="" />
                                 <span><input type="checkbox" aria-label={`${chip.name} benutzen`} checked={used} onChange={(event) => set(index, event.target.checked ? String(chip.value) : "0")} /> {chip.name}</span>
                             </label>
-                            <input type="number" min={1} max={1000000} inputMode="numeric" aria-label={`Wert ${chip.name}`} disabled={!used} value={used ? drafts[index] : ""} onChange={(event) => set(index, event.target.value)} />
+                            <input type="number" min={1} max={1000000} inputMode="numeric" aria-label={`Wert ${chip.name}`} disabled={!used} value={used ? drafts[index] : ""} onChange={(event) => set(index, event.target.value)} onBlur={() => { if (drafts[index] === "") setDrafts(drafts.map((draft, at) => (at === index ? String(values[index]) : draft))); }} />
                         </div>
                     );
                 })}
@@ -58,10 +60,20 @@ export function CategoryChoice({ names, selected, onChange }: { names: string[];
     );
 }
 
-export function GameSettings({ names, categories, chips, act }: { names: string[]; categories: string[] | undefined; chips: number[]; act: (action: DuelAction) => void }) {
+export function RepeatChoice({ repeat, onChange }: { repeat: boolean; onChange: (repeat: boolean) => void }) {
+    return (
+        <label className="duel-check">
+            <input type="checkbox" checked={repeat} onChange={(event) => onChange(event.target.checked)} />
+            Fragen aus früheren Spielen dürfen wieder drankommen
+        </label>
+    );
+}
+
+export function GameSettings({ names, categories, chips, repeat, act }: { names: string[]; categories: string[] | undefined; chips: number[]; repeat: boolean; act: (action: DuelAction) => void }) {
     return (
         <details className="broadcast-panel duel-form">
-            <summary>Kategorien und Chips</summary>
+            <summary>Kategorien, Chips und alte Fragen</summary>
+            <RepeatChoice repeat={repeat} onChange={(next) => act({ type: "set-repeat", repeat: next })} />
             <CategoryChoice names={names} selected={categories} onChange={(next) => act({ type: "set-categories", categories: next ?? null })} />
             <ChipValues values={chips} onChange={(next) => act({ type: "set-chips", chips: next })} />
         </details>

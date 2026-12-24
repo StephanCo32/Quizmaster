@@ -122,7 +122,7 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
                             <Confetti />
                             <p>Sieg für</p>
                             <h1>{ranking.filter((player) => player.money === ranking[0].money).map((player) => player.name).join(" & ")}</h1>
-                            <ol>{ranking.map((player) => <li key={player.id} style={{ borderLeftColor: player.color }}><span>{player.name}</span><strong>{formatMoney(player.money)}</strong></li>)}</ol>
+                            <ol>{ranking.map((player) => <li key={player.id} style={{ borderLeftColor: player.color }}><span data-place={ranking.findIndex((other) => other.money === player.money) + 1}>{player.name}</span><strong>{formatMoney(player.money)}</strong></li>)}</ol>
                         </div>
                     ) : screen.wheel ? (
                         <Wheel key={screen.wheel.key} segments={screen.wheel.segments} index={screen.wheel.index} />

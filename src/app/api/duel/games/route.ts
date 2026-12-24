@@ -10,6 +10,7 @@ const schema = z.object({
     startMoney: z.number().int().min(1).max(1_000_000),
     categories: categorySelection.optional(),
     chips: chipValues.optional(),
+    repeat: z.boolean().optional(),
 });
 
 export async function POST(request: Request) {
@@ -17,6 +18,6 @@ export async function POST(request: Request) {
     if (!host) return NextResponse.json({ error: "not_found" }, { status: 404 });
     const parsed = schema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
-    const { title, names, startMoney, categories, chips } = parsed.data;
-    return NextResponse.json({ gameId: await createGame(host.id, title, names, startMoney, { categories, chips }) });
+    const { title, names, startMoney, categories, chips, repeat } = parsed.data;
+    return NextResponse.json({ gameId: await createGame(host.id, title, names, startMoney, { categories, chips, repeat }) });
 }

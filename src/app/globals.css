@@ -1481,9 +1481,9 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 .duel-finale { width: min(100%, 900px); text-align: center; }
 .duel-finale p { margin: 0; color: var(--muted); font-size: clamp(16px, 1.6vw, 28px); font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; }
 .duel-screen .duel-finale h1 { margin: 0 0 2vh; color: var(--gold); font-family: var(--font-display); font-weight: 800; font-size: clamp(36px, 5.4vw, 120px); line-height: 1.1; animation: duel-pop 0.8s cubic-bezier(0.2, 1.6, 0.4, 1); }
-.duel-finale ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1vh 1vw; margin: 0; padding: 0; list-style: none; counter-reset: place; }
-.duel-finale li { display: flex; justify-content: space-between; gap: 16px; padding: 0.9vh 1.4vw; font-size: clamp(16px, 1.5vw, 32px); font-weight: 800; text-align: left; background: rgb(0 0 0 / 0.3); border-left: 8px solid; border-radius: var(--radius-s); counter-increment: place; }
-.duel-finale li span::before { content: counter(place) ". "; color: var(--muted); }
+.duel-finale ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1vh 1vw; margin: 0; padding: 0; list-style: none; }
+.duel-finale li { display: flex; justify-content: space-between; gap: 16px; padding: 0.9vh 1.4vw; font-size: clamp(16px, 1.5vw, 32px); font-weight: 800; text-align: left; background: rgb(0 0 0 / 0.3); border-left: 8px solid; border-radius: var(--radius-s); }
+.duel-finale li span::before { content: attr(data-place) ". "; color: var(--muted); }
 .duel-admin input.duel-guess { width: 100%; }
 .duel-admin input.duel-guess-closest { border-color: var(--accent-2); box-shadow: 0 0 0 2px var(--accent-2); }
 .duel-closest-note { margin: 0; color: var(--accent-2); font-weight: 800; }
@@ -1515,6 +1515,8 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 .duel-categories { display: grid; gap: 10px; }
 .duel-categories p { margin: 0; color: var(--muted); }
 .duel-categories small { opacity: 0.6; }
+.duel-admin .duel-form label.duel-check { display: flex; align-items: center; gap: 10px; }
+.duel-admin .duel-check input { width: auto; margin: 0; }
 .duel-fieldset { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .duel-fieldset legend { margin-bottom: 8px; font-weight: 700; }
 .duel-admin .duel-toggle[aria-pressed="false"] { opacity: 0.45; text-decoration: line-through; }
@@ -1529,6 +1531,12 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 .duel-chip-button { display: inline-grid; place-items: center; padding: 2px; background: none; border: 0; border-radius: 50%; cursor: pointer; }
 .duel-chip-button:active { transform: scale(0.9); }
 .duel-nav { display: flex; flex-wrap: wrap; gap: 8px; }
+/* On a phone the title and the links each get their own line, to leave room for the game. */
+@media (max-width: 600px) {
+    .duel-admin .broadcast-header { flex-direction: column; align-items: flex-start; gap: 6px; height: auto; padding-block: 8px; }
+    .duel-admin .duel-nav { gap: 2px; }
+    .duel-admin .duel-nav a.back-link { padding: 6px 6px; font-size: 13px; }
+}
 .duel-nav a.back-link { margin: 0; padding: 8px 12px; }
 .duel-admin a.broadcast-brand { text-decoration: none; color: inherit; }
 .duel-admin-body { max-width: 1500px; margin: 0 auto; padding: clamp(14px, 3vw, 36px); }
