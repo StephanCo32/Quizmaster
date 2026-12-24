@@ -190,6 +190,7 @@ export type DuelQuestionRow = {
     category: string;
     explanation: string;
     source: string;
+    played_at: string | null;
     created_at: string;
 };
 
@@ -207,7 +208,7 @@ export type Database = {
         Tables: {
             duel_questions: {
                 Row: DuelQuestionRow;
-                Insert: Omit<DuelQuestionRow, "id" | "created_at">;
+                Insert: Omit<DuelQuestionRow, "id" | "created_at" | "played_at">;
                 Update: Partial<Omit<DuelQuestionRow, "id" | "created_at">>;
                 Relationships: [];
             };

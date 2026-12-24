@@ -58,10 +58,20 @@ export function CategoryChoice({ names, selected, onChange }: { names: string[];
     );
 }
 
-export function GameSettings({ names, categories, chips, act }: { names: string[]; categories: string[] | undefined; chips: number[]; act: (action: DuelAction) => void }) {
+export function RepeatChoice({ repeat, onChange }: { repeat: boolean; onChange: (repeat: boolean) => void }) {
+    return (
+        <label className="duel-check">
+            <input type="checkbox" checked={repeat} onChange={(event) => onChange(event.target.checked)} />
+            Fragen aus früheren Spielen dürfen wieder drankommen
+        </label>
+    );
+}
+
+export function GameSettings({ names, categories, chips, repeat, act }: { names: string[]; categories: string[] | undefined; chips: number[]; repeat: boolean; act: (action: DuelAction) => void }) {
     return (
         <details className="broadcast-panel duel-form">
-            <summary>Kategorien und Chips</summary>
+            <summary>Kategorien, Chips und alte Fragen</summary>
+            <RepeatChoice repeat={repeat} onChange={(next) => act({ type: "set-repeat", repeat: next })} />
             <CategoryChoice names={names} selected={categories} onChange={(next) => act({ type: "set-categories", categories: next ?? null })} />
             <ChipValues values={chips} onChange={(next) => act({ type: "set-chips", chips: next })} />
         </details>

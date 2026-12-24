@@ -109,11 +109,13 @@ export function GameControl({ initialGame, questions, categoryNames }: { initial
 
     const needle = filter.trim().toLowerCase();
     const matching = questions.filter((question) => !needle || `${question.prompt} ${question.category}`.toLowerCase().includes(needle));
-    const unused = matching.filter((question) => !state.usedQuestionIds.includes(question.id));
-    const used = matching.filter((question) => state.usedQuestionIds.includes(question.id));
+    const isUsed = (question: DuelQuestionRow) => state.usedQuestionIds.includes(question.id) || Boolean(question.played_at);
+    const isOpen = (question: DuelQuestionRow) => !state.usedQuestionIds.includes(question.id) && (state.repeat || !question.played_at);
+    const unused = matching.filter(isOpen);
+    const used = matching.filter((question) => !isOpen(question));
 
     const inGame = (category: string) => !state.categories || state.categories.includes(category);
-    const open = questions.filter((question) => !state.usedQuestionIds.includes(question.id) && (!state.categories || inGame(question.category)));
+    const open = questions.filter((question) => isOpen(question) && (!state.categories || inGame(question.category)));
     const drawable = categoryNames.filter(inGame).map((name) => ({ name, questions: open.filter((question) => question.category === name) }));
     const segments = drawable.filter((entry) => entry.questions.length > 0).map((entry) => entry.name);
 
@@ -131,6 +133,7 @@ export function GameControl({ initialGame, questions, categoryNames }: { initial
                 <button className="back-link" type="button" disabled={pot > 0 || open.length === 0} onClick={() => act({ type: "select-question", questionId: pickRandom(open).id })}>Zufällige Frage</button>
             </div>
             {pot > 0 && <p>Erst den Topf verteilen oder zurückgeben.</p>}
+            {open.length === 0 && questions.some((question) => question.played_at) && <p>Alle passenden Fragen waren schon dran. Unter „Kategorien, Chips und alte Fragen“ kannst du Wiederholungen erlauben.</p>}
             {drawable.length > 0 && (
                 <div className="duel-categories">
                     <p>Frag den Spieler: Kategorie selbst wählen oder das Glücksrad?</p>
@@ -143,8 +146,8 @@ export function GameControl({ initialGame, questions, categoryNames }: { initial
             <input aria-label="Fragen suchen" placeholder="Suchen (Frage oder Kategorie) ..." value={filter} onChange={(event) => setFilter(event.target.value)} />
             <ul className="duel-list duel-picker">
                 {[...unused, ...used].map((question) => (
-                    <li key={question.id} className={state.usedQuestionIds.includes(question.id) ? "duel-used" : undefined}>
-                        <div><strong>{question.prompt}</strong><span>{question.answer} {question.unit} · {question.hints.length} Hinw.{question.category && ` · ${question.category}`}{state.usedQuestionIds.includes(question.id) && " · schon gespielt"}</span></div>
+                    <li key={question.id} className={isUsed(question) ? "duel-used" : undefined}>
+                        <div><strong>{question.prompt}</strong><span>{question.answer} {question.unit} · {question.hints.length} Hinw.{question.category && ` · ${question.category}`}{isUsed(question) && " · schon gespielt"}</span></div>
                         <button className="back-link" type="button" disabled={pot > 0} onClick={() => act({ type: "select-question", questionId: question.id })}>Nehmen</button>
                     </li>
                 ))}
@@ -193,7 +196,7 @@ export function GameControl({ initialGame, questions, categoryNames }: { initial
                 )}
                 {(!round || (round.answerShown && pot === 0)) && picker}
                 <MoneyBoard chips={state.chips ?? DEFAULT_CHIPS} players={state.players} pot={pot} round={round} roundNumber={state.roundNumber} act={act} correctMoney={correctMoney} />
-                <GameSettings names={categoryNames} categories={state.categories} chips={state.chips ?? DEFAULT_CHIPS} act={act} />
+                <GameSettings names={categoryNames} categories={state.categories} chips={state.chips ?? DEFAULT_CHIPS} repeat={state.repeat ?? false} act={act} />
             </div>
         </>
     );

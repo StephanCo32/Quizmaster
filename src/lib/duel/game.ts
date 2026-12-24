@@ -49,7 +49,8 @@ export type DuelSnapshot = {
 };
 
 // Settings stay outside the history, so that "undo" never changes them. No categories means all.
-export type DuelSettings = { categories?: string[]; chips?: number[] };
+// "repeat": questions from earlier games may be drawn again.
+export type DuelSettings = { categories?: string[]; chips?: number[]; repeat?: boolean };
 export type DuelState = DuelSnapshot & DuelSettings & { history: DuelSnapshot[] };
 
 const id = z.string().uuid();
@@ -62,6 +63,7 @@ export const duelActionSchema = z.discriminatedUnion("type", [
     z.object({ type: z.literal("select-question"), questionId: id, wheel: z.array(categoryName).min(1).max(100).optional() }),
     z.object({ type: z.literal("set-categories"), categories: categorySelection.nullable() }),
     z.object({ type: z.literal("set-chips"), chips: chipValues }),
+    z.object({ type: z.literal("set-repeat"), repeat: z.boolean() }),
     z.object({ type: z.literal("show-question") }),
     z.object({ type: z.literal("show-hint") }),
     z.object({ type: z.literal("hide-hint") }),
@@ -151,7 +153,7 @@ function clearedRound(players: DuelPlayer[]) {
     return clearedBets(players).map((player) => ({ ...player, guess: "" }));
 }
 
-type Move = Exclude<DuelAction, { type: "undo" | "set-categories" | "set-chips" }>;
+type Move = Exclude<DuelAction, { type: "undo" | "set-categories" | "set-chips" | "set-repeat" }>;
 
 function step(state: DuelSnapshot, action: Move, question?: RoundQuestion): DuelSnapshot {
     switch (action.type) {
@@ -238,10 +240,11 @@ function step(state: DuelSnapshot, action: Move, question?: RoundQuestion): Duel
 }
 
 export function applyDuelAction(state: DuelState, action: DuelAction, question?: RoundQuestion): DuelState {
-    const { history, categories, chips, ...current } = state;
-    const settings = { categories, chips };
+    const { history, categories, chips, repeat, ...current } = state;
+    const settings = { categories, chips, repeat };
     if (action.type === "set-categories") return { ...state, categories: action.categories ?? undefined };
     if (action.type === "set-chips") return { ...state, chips: action.chips };
+    if (action.type === "set-repeat") return { ...state, repeat: action.repeat };
     if (action.type === "undo") {
         const previous = history.at(-1);
         if (!previous) throw new DuelRuleError("Nichts zum Rückgängigmachen.");

@@ -1515,6 +1515,8 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 .duel-categories { display: grid; gap: 10px; }
 .duel-categories p { margin: 0; color: var(--muted); }
 .duel-categories small { opacity: 0.6; }
+.duel-admin .duel-form label.duel-check { display: flex; align-items: center; gap: 10px; }
+.duel-admin .duel-check input { width: auto; margin: 0; }
 .duel-fieldset { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .duel-fieldset legend { margin-bottom: 8px; font-weight: 700; }
 .duel-admin .duel-toggle[aria-pressed="false"] { opacity: 0.45; text-decoration: line-through; }

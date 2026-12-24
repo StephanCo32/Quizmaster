@@ -133,3 +133,11 @@ describe("wheel, categories and chips", () => {
         expect(play(state, { type: "set-categories", categories: null }).categories).toBeUndefined();
     });
 });
+
+describe("repeating old questions", () => {
+    it("keeps the setting through an undo", () => {
+        const state = play(game(), { type: "select-question", questionId: "q1" }, { type: "set-repeat", repeat: true }, { type: "undo" });
+        expect(state.repeat).toBe(true);
+        expect(state.round).toBeNull();
+    });
+});

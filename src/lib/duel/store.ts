@@ -30,6 +30,13 @@ export async function updateQuestion(hostId: string, questionId: string, questio
     if (error) fail("duel_unavailable", error);
 }
 
+// Without a question id: every question of the Host.
+export async function setPlayed(hostId: string, playedAt: string | null, questionId?: string) {
+    const query = createSupabaseAdminClient().from("duel_questions").update({ played_at: playedAt }).eq("host_id", hostId);
+    const { error } = await (questionId ? query.eq("id", questionId) : query);
+    if (error) fail("duel_unavailable", error);
+}
+
 export async function deleteQuestion(hostId: string, questionId: string) {
     const { error } = await createSupabaseAdminClient().from("duel_questions").delete().eq("id", questionId).eq("host_id", hostId);
     if (error) fail("duel_unavailable", error);
@@ -102,6 +109,9 @@ export async function runGameAction(hostId: string, gameId: string, expectedRevi
         .select("*").maybeSingle();
     if (error) fail("duel_unavailable", error);
     if (!data) throw new DuelRuleError("Der Spielstand hat sich geändert. Bitte noch einmal.");
+    // Only what the Players have seen counts as played; a skipped draw stays fresh.
+    const round = data.state.round;
+    if (round?.questionShown && !game.state.round?.questionShown) await setPlayed(hostId, new Date().toISOString(), round.questionId);
     await publishLobbyInvalidation({ gameSessionId: gameId, revision: data.revision });
     return data;
 }

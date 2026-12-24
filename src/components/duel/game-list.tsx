@@ -7,13 +7,14 @@ import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DEFAULT_CHIPS } from "@/lib/duel/game";
 import { duelRequest } from "./request";
-import { CategoryChoice, ChipValues } from "./settings";
+import { CategoryChoice, ChipValues, RepeatChoice } from "./settings";
 
 type Game = { id: string; title: string; summary: string };
 
 export function GameList({ initialGames, questionCount, lastNames, categoryNames, lastChips }: { initialGames: Game[]; questionCount: number; lastNames: string; categoryNames: string[]; lastChips?: number[] }) {
     const [categories, setCategories] = useState<string[] | undefined>(undefined);
     const [chips, setChips] = useState(lastChips ?? DEFAULT_CHIPS);
+    const [repeat, setRepeat] = useState(false);
     const router = useRouter();
     const [games, setGames] = useState(initialGames);
     const [title, setTitle] = useState("Spieleabend");
@@ -31,7 +32,7 @@ export function GameList({ initialGames, questionCount, lastNames, categoryNames
         setBusy(true);
         setMessage(null);
         try {
-            const { gameId } = await duelRequest<{ gameId: string }>("/api/duel/games", "POST", { title, names: players, startMoney: Number(startMoney), categories, chips });
+            const { gameId } = await duelRequest<{ gameId: string }>("/api/duel/games", "POST", { title, names: players, startMoney: Number(startMoney), categories, chips, repeat });
             router.push(`/host/duell/${gameId}`);
         } catch (error) {
             setMessage((error as Error).message);
@@ -58,6 +59,7 @@ export function GameList({ initialGames, questionCount, lastNames, categoryNames
                 <label>Startgeld in €<input required type="number" min={1} max={1000000} value={startMoney} onChange={(event) => setStartMoney(event.target.value)} /></label>
                 <CategoryChoice names={categoryNames} selected={categories} onChange={setCategories} />
                 <ChipValues values={chips} onChange={setChips} />
+                <RepeatChoice repeat={repeat} onChange={setRepeat} />
                 {message && <p className="status-notice status-error" role="alert">{message}</p>}
                 <button className="broadcast-action" type="submit" disabled={busy}>Spiel starten ({players.length} Spieler)</button>
             </form>

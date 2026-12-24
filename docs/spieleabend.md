@@ -46,7 +46,10 @@ Die Spieler brauchen nur Stift, Zettel oder Tafel und Spielgeld. Kein Handy.
    Gelb (1000) kannst du dazunehmen. Beides lässt sich im
    Spiel unter „Kategorien und Chips“ ändern.
    Vor jeder Frage sucht der Spieler eine Kategorie aus, oder du drückst **Glücksrad drehen**.
-   Die Frage kommt zufällig aus den noch offenen dieser Kategorie. Gesetzte Chips tippst du am
+   Die Frage kommt zufällig aus den noch offenen dieser Kategorie.
+   Was schon einmal auf der Anzeige war, kommt auch in späteren Spielen nicht wieder, außer du
+   erlaubst es unter „Kategorien, Chips und alte Fragen“. „Gespielt zurücksetzen“ in der
+   Fragen-Bibliothek macht alles wieder frisch. Gesetzte Chips tippst du am
    Spielerfeld an.
 2. „Anzeige öffnen“ und das Fenster auf den Fernseher ziehen.
 3. Pro Frage:

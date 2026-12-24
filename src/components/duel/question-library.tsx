@@ -187,13 +187,19 @@ export function QuestionLibrary({ initialQuestions, initialCategories }: { initi
             <section className="broadcast-panel duel-form">
                 <h2>Bibliothek ({questions.length})</h2>
                 {message && <p className="status-notice" role="status">{message}</p>}
+                {questions.some((question) => question.played_at) && (
+                    <div className="duel-buttons">
+                        <span>{questions.filter((question) => question.played_at).length} schon gespielt</span>
+                        <button className="back-link" type="button" disabled={busy} onClick={() => void save("/api/duel/questions/played", "DELETE", undefined, "Alle Fragen sind wieder frisch.")}>Gespielt zurücksetzen</button>
+                    </div>
+                )}
                 <input aria-label="Fragen suchen" placeholder="Suchen ..." value={filter} onChange={(event) => setFilter(event.target.value)} />
                 <ul className="duel-list">
                     {visible.map((question) => (
                         <li key={question.id}>
                             <div>
                                 <strong>{question.prompt}</strong>
-                                <span>{question.answer} {question.unit} · {question.hints.length} {question.hints.length === 1 ? "Hinweis" : "Hinweise"}{question.category && ` · ${question.category}`}{question.explanation && " · mit Erklärung"}</span>
+                                <span>{question.answer} {question.unit} · {question.hints.length} {question.hints.length === 1 ? "Hinweis" : "Hinweise"}{question.category && ` · ${question.category}`}{question.explanation && " · mit Erklärung"}{question.played_at && " · schon gespielt"}</span>
                             </div>
                             <button className="icon-button" type="button" aria-label={`Bearbeiten: ${question.prompt}`} onClick={() => { setEditingId(question.id); setForm({ prompt: question.prompt, answer: question.answer, unit: question.unit, category: question.category, hints: question.hints.join("\n"), explanation: question.explanation, source: question.source }); window.scrollTo({ top: 0, behavior: "smooth" }); }}><Pencil aria-hidden="true" /></button>
                             <button className="icon-button" type="button" aria-label={`Löschen: ${question.prompt}`} onClick={() => setDeleting(question)}><Trash2 aria-hidden="true" /></button>
