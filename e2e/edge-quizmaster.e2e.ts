@@ -110,3 +110,17 @@ test("Quizmaster with long texts, pauses, a removed Player and a reloading Host"
     await expectNoSidewaysScroll(host, ...phones);
     expect(room.errors).toEqual([]);
 });
+
+test("the Host opens the display from the control view and stays signed in", async ({ browser }) => {
+    const room = createRoom(browser);
+    const { host, party } = await openParty(room, await createHost({ contentAdmin: true }));
+
+    const opened = host.waitForEvent("popup");
+    await host.getByRole("button", { name: "Open display" }).click();
+    const display = await opened;
+    await display.waitForURL(`**/display/${party.party_code}`);
+    await expect(display.getByRole("heading", { name: "Join the party" })).toBeVisible();
+
+    await host.reload();
+    await expect(host.getByRole("button", { name: "Open display" })).toBeVisible();
+});

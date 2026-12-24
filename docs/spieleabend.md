@@ -23,6 +23,8 @@
 2. Im Browser des Fernsehers (oder des angeschlossenen Rechners) `/display` öffnen, als Host
    anmelden und die Party wählen. Dieser Browser ist danach nur noch Anzeige und als Host
    abgemeldet; steuern geht also von einem anderen Gerät oder Browser.
+   Hängt der Fernseher an deinem eigenen Rechner: in der Host-Ansicht **Open display** drücken
+   und den neuen Tab auf den Fernseher ziehen. Dabei bleibst du als Host angemeldet.
 3. Freunde scannen den QR-Code, geben einen Namen ein und drücken „I am ready“.
 4. Runden aus dem Katalog wählen (oder „Add random rounds“), dann „Start captioning“.
 5. Alle schreiben, dann wird reihum abgestimmt. Nach der letzten Stimme beginnt die Auflösung:
