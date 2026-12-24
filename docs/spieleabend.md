@@ -31,12 +31,14 @@
 4. Runden aus dem Katalog wählen (oder „Add random rounds“), dann „Start captioning“.
 5. Alle schreiben, dann wird reihum abgestimmt. Wer getippt, aber nicht abgeschickt hat: kurz
    vor Ablauf wird der Text von selbst gesendet. Das Handy vibriert, wenn man dran ist (nicht auf
-   iPhones). Nach der letzten Stimme beginnt die Auflösung:
+   iPhones). Wer noch wartet, kann seinen Buchstaben schon antippen und schickt ihn ab, wenn er
+   dran ist. Nach der letzten Stimme beginnt die Auflösung:
    Karten einzeln antippen, „Show results“, „Next round“.
 6. „Finish Game session“ zeigt den Sieger. Punkte lassen sich danach noch korrigieren.
 
 Wer den Tab geschlossen hat, scannt den QR-Code noch einmal und ist wieder drin.
 Geht jemand früher, entfernt der Host die Person; die Runde läuft ohne sie weiter.
+War es ein Versehen: in der Host-Ansicht unter „Removed“ wieder reinlassen.
 
 ## Duell um die Geld
 
@@ -60,6 +62,7 @@ Die Spieler brauchen nur Stift, Zettel oder Tafel und Spielgeld. Kein Handy.
    - Hinweise einzeln zeigen und dazwischen setzen lassen: Mitgehen, Chips, All-in, Aufgeben.
    - „Antwort aufdecken“, dann die Schätzungen in die Felder der Spieler tippen. Wer am nächsten
      liegt, ist für den Topf schon ausgewählt.
+   - Tippst du mehr ein, als jemand hat, wird vor dem All-in nachgefragt.
 4. „Spiel beenden“ zeigt die Siegertafel.
 
 Vertippt? „Rückgängig“ nimmt Schritt für Schritt zurück. Ein Klick auf den Kontostand korrigiert ihn.
