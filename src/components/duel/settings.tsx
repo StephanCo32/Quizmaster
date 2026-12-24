@@ -11,20 +11,28 @@ export function ChipValues({ values, onChange }: { values: number[]; onChange: (
     const [drafts, setDrafts] = useState(() => values.map(String));
     function set(index: number, text: string) {
         const next = drafts.map((draft, at) => (at === index ? text : draft));
+        // One colour stays, or there would be nothing to tap.
+        if (next.every((draft) => draft === "0")) return;
         setDrafts(next);
         const numbers = next.map((draft) => Number(draft || 0));
         if (numbers.every((value) => Number.isInteger(value) && value >= 0 && value <= 1_000_000)) onChange(numbers);
     }
     return (
         <fieldset className="duel-fieldset">
-            <legend>Chip-Werte (0 = Farbe nicht im Spiel)</legend>
+            <legend>Chips: welche sind im Spiel, und was sind sie wert?</legend>
             <div className="duel-chip-values">
-                {CHIP_COLORS.map((chip, index) => (
-                    <label key={chip.name}>
-                        <ChipIcon fill={chip.fill} ink={chip.ink} label="" />{chip.name}
-                        <input type="number" min={0} max={1000000} inputMode="numeric" aria-label={`Wert ${chip.name}`} value={drafts[index]} onChange={(event) => set(index, event.target.value)} />
-                    </label>
-                ))}
+                {CHIP_COLORS.map((chip, index) => {
+                    const used = drafts[index] !== "0";
+                    return (
+                        <div key={chip.name} className={used ? undefined : "duel-chip-off"}>
+                            <label>
+                                <ChipIcon fill={chip.fill} ink={chip.ink} label="" />
+                                <span><input type="checkbox" aria-label={`${chip.name} benutzen`} checked={used} onChange={(event) => set(index, event.target.checked ? String(chip.value) : "0")} /> {chip.name}</span>
+                            </label>
+                            <input type="number" min={1} max={1000000} inputMode="numeric" aria-label={`Wert ${chip.name}`} disabled={!used} value={used ? drafts[index] : ""} onChange={(event) => set(index, event.target.value)} />
+                        </div>
+                    );
+                })}
             </div>
         </fieldset>
     );

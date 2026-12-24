@@ -101,6 +101,9 @@ test("own categories, the wheel and own chip values", async ({ browser }) => {
 
     await visit(host, "/host/duell");
     await host.getByLabel("Spieler (ein Name pro Zeile)").fill("Anna\nBen");
+    // Purple and yellow are off until somebody wants them.
+    await expect(host.getByLabel("Lila benutzen")).not.toBeChecked();
+    await host.getByLabel("Weiß benutzen").uncheck();
     await host.getByLabel("Wert Schwarz").fill("200");
     await host.getByRole("button", { name: /spiel starten/i }).click();
     await host.waitForURL(/\/host\/duell\/[0-9a-f-]{36}/);
@@ -124,6 +127,7 @@ test("own categories, the wheel and own chip values", async ({ browser }) => {
     const anna = host.getByRole("listitem", { name: "Anna", exact: true });
     await anna.getByRole("button", { name: "+200", exact: true }).click();
     await anna.getByRole("button", { name: "+25", exact: true }).click();
+    await expect(anna.locator(".duel-chip-button")).toHaveCount(4);
     await expect(tv.locator(".duel-players li", { hasText: "Anna" })).toContainText("Einsatz 225 €");
     await expectNoSidewaysScroll(host);
 });

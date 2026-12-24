@@ -1519,8 +1519,11 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 .duel-fieldset legend { margin-bottom: 8px; font-weight: 700; }
 .duel-admin .duel-toggle[aria-pressed="false"] { opacity: 0.45; text-decoration: line-through; }
 .duel-chip-values { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.duel-chip-values > div { display: grid; gap: 6px; }
 .duel-chip-values label { justify-items: center; }
-.duel-chip-values input { width: 100%; text-align: center; }
+.duel-chip-values input[type="number"] { width: 100%; text-align: center; }
+.duel-chip-values input[type="checkbox"] { width: auto; margin: 0; }
+.duel-chip-off .duel-token { opacity: 0.3; }
 .duel-token { display: inline-grid; place-items: center; width: 44px; height: 44px; font-size: 13px; font-weight: 800; border: 4px dashed rgb(255 255 255 / 0.85); border-radius: 50%; outline: 1px solid rgb(255 255 255 / 0.35); }
 .duel-chip-values .duel-token { width: 30px; height: 30px; }
 .duel-chip-button { display: inline-grid; place-items: center; padding: 2px; background: none; border: 0; border-radius: 50%; cursor: pointer; }

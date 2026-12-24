@@ -40,8 +40,9 @@ Geht jemand früher, entfernt der Host die Person; die Runde läuft ohne sie wei
 Die Spieler brauchen nur Stift, Zettel oder Tafel und Spielgeld. Kein Handy.
 
 1. Unter `/host/duell` Namen und Startgeld eintragen. Die Namen vom letzten Mal stehen schon da.
-   Dort wählst du auch, welche Kategorien dabei sind und was die Chips wert sind (klassisch:
-   Weiß 1, Rot 5, Blau 10, Grün 25, Schwarz 100, Lila 500, Gelb 1000). Beides lässt sich im
+   Dort wählst du auch, welche Kategorien dabei sind, welche Chips benutzt werden und was sie
+   wert sind. Voreingestellt: Weiß 1, Rot 5, Blau 10, Grün 25, Schwarz 100. Lila (500) und
+   Gelb (1000) kannst du dazunehmen. Beides lässt sich im
    Spiel unter „Kategorien und Chips“ ändern.
    Vor jeder Frage sucht der Spieler eine Kategorie aus, oder du drückst **Glücksrad drehen**.
    Die Frage kommt zufällig aus den noch offenen dieser Kategorie. Gesetzte Chips tippst du am

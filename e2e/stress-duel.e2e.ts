@@ -46,9 +46,9 @@ test("Duell survives a dead network, a second admin tab and double taps", async 
     await test.step("a TV that was offline catches up", async () => {
         await tvWifi.down();
         await expect(tv.getByText("Verbinde...")).toBeVisible();
-        await tile("Carla").getByRole("button", { name: "+500", exact: true }).click();
+        await tile("Carla").getByRole("button", { name: "+100", exact: true }).click();
         await tvWifi.up();
-        await expect(money("Carla")).toHaveText("490 €", { timeout: 30_000 });
+        await expect(money("Carla")).toHaveText("890 €", { timeout: 30_000 });
     });
 
     await test.step("a second, outdated admin tab cannot book money twice", async () => {

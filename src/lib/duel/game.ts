@@ -4,7 +4,7 @@ import { z } from "zod";
 export const DUEL_COLORS = ["#f895c4", "#75e6b5", "#f6dc6f", "#7cc4ff", "#ff9f68", "#c3a6ff", "#ff6b6b", "#a8e05f"];
 const HISTORY_LIMIT = 60;
 
-// The usual poker chips. A value of 0 means this colour is not in play.
+// The usual poker chips with their classic values. A stored value of 0 means the colour is not in play.
 export const CHIP_COLORS = [
     { name: "Weiß", fill: "#f4f1ea", ink: "#1b1330", value: 1 },
     { name: "Rot", fill: "#c22f45", ink: "#ffffff", value: 5 },
@@ -14,7 +14,8 @@ export const CHIP_COLORS = [
     { name: "Lila", fill: "#6c35b5", ink: "#ffffff", value: 500 },
     { name: "Gelb", fill: "#f2c230", ink: "#1b1330", value: 1000 },
 ];
-export const DEFAULT_CHIPS = CHIP_COLORS.map((chip) => chip.value);
+// Purple and yellow are there for whoever wants them.
+export const DEFAULT_CHIPS = CHIP_COLORS.map((chip) => (chip.value <= 100 ? chip.value : 0));
 
 // Smallest value first, as the chips lie on the table.
 export function chipsInPlay(values: number[] = DEFAULT_CHIPS) {
