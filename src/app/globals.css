@@ -1656,3 +1656,23 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
     .duel-admin .duel-payout-now h2 { margin: 0; font-size: 18px; }
     .duel-admin .duel-payout-now button.duel-winner { min-width: 0; }
 }
+
+/* Duell table: money leaving the pot, new questions and seats changing state. */
+.duel-players li { position: relative; }
+/* On the edge that faces the table, so that the new balance stays readable. */
+.duel-players-bottom .duel-gain { top: -1.5vh; }
+.duel-gain { position: absolute; top: calc(100% + 1.5vh); left: 50%; z-index: 3; padding: 0.3vh 1vw; color: var(--on-accent); background: var(--gold); border-radius: 999px; font-family: var(--font-display); font-size: clamp(20px, 2.2vw, 46px); font-style: normal; font-weight: 800; white-space: nowrap; transform: translate(-50%, -50%); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+    .duel-gain { animation: duel-gain 3.2s ease-out forwards; }
+    .duel-players li.duel-won { animation: duel-won 1.2s ease-out 2; }
+    .duel-players li > * { transition: opacity 0.4s ease; }
+    .duel-screen h1.duel-question { animation: duel-in 0.5s ease-out; }
+    .duel-pot strong { display: inline-block; animation: duel-pop 0.45s cubic-bezier(0.2, 1.8, 0.4, 1); }
+    .duel-countdown-low { animation: duel-pop 0.45s ease-out; }
+    .duel-finale li { animation: duel-in 0.45s ease-out backwards; }
+    .display-member { animation: duel-pop 0.5s cubic-bezier(0.2, 1.8, 0.4, 1); }
+    .display-response-count strong { animation: duel-pop 0.45s cubic-bezier(0.2, 1.8, 0.4, 1); }
+    .display-lobby-hero h1 { animation: duel-in 0.45s ease-out; }
+}
+@keyframes duel-gain { 0% { opacity: 0; transform: translate(-50%, 40%) scale(0.6); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -130%); } }
+@keyframes duel-won { 40% { box-shadow: 0 0 0 4px var(--gold), 0 0 50px 4px var(--gold); } }

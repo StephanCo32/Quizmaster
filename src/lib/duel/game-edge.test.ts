@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amountToCall, applyDuelAction, closestIds, createDuelState, isOut, parseNumber, toDuelScreen, type DuelAction, type DuelState, type RoundQuestion } from "./game";
+import { amountToCall, applyDuelAction, closestIds, createDuelState, isOut, parseNumber, potGains, toDuelScreen, type DuelAction, type DuelState, type RoundQuestion } from "./game";
 
 const question: RoundQuestion = { questionId: "q1", prompt: "Wie kalt?", answer: "42", unit: "", hints: ["a", "b"], category: "Natur" };
 
@@ -161,5 +161,25 @@ describe("public screen", () => {
     it("never carries the history, the used questions or the settings", () => {
         const screen = JSON.stringify(toDuelScreen("x", 1, play(game(), select, { type: "set-repeat", repeat: true })));
         for (const word of ["history", "usedQuestionIds", "repeat", "Wie kalt"]) expect(screen).not.toContain(word);
+    });
+});
+
+describe("pot winnings on the screen", () => {
+    const screens = (...actions: DuelAction[]) => {
+        const state = play(game(), select, { type: "ante", amount: 10 });
+        return [toDuelScreen("x", 1, state), toDuelScreen("x", 2, play(state, ...actions))] as const;
+    };
+
+    it("names each winner's share", () => {
+        expect(potGains(...screens({ type: "award-pot", winnerIds: ["p2"] }))).toEqual({ p2: 30 });
+        expect(potGains(...screens({ type: "award-pot", winnerIds: ["p1", "p3"] }))).toEqual({ p1: 15, p3: 15 });
+    });
+
+    it("celebrates neither a refund, another bet, a correction nor an old state", () => {
+        expect(potGains(...screens({ type: "refund" }))).toEqual({});
+        expect(potGains(...screens(bet("p1", 5)))).toEqual({});
+        expect(potGains(...screens({ type: "set-money", playerId: "p1", money: 500 }))).toEqual({});
+        const [before, after] = screens({ type: "award-pot", winnerIds: ["p2"] });
+        expect(potGains(before, { ...after, revision: 1 })).toEqual({});
     });
 });

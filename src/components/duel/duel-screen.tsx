@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { DUEL_COLORS, formatMoney, isOut, type DuelScreen } from "@/lib/duel/game";
+import { DUEL_COLORS, formatMoney, isOut, potGains, type DuelScreen } from "@/lib/duel/game";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
 import { useCountdown } from "@/lib/ui/use-countdown";
 import { useGameSounds } from "@/lib/ui/use-game-sounds";
@@ -81,6 +81,13 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
     }, [connection, gameId]);
 
     const { question, players } = screen;
+    // Kept until the next change on the table, so that a reload of the same state does not cut it off.
+    const [seen, setSeen] = useState(screen);
+    const [gains, setGains] = useState<{ revision: number; by: Record<string, number> }>({ revision: 0, by: {} });
+    if (screen.revision !== seen.revision) {
+        setSeen(screen);
+        setGains({ revision: screen.revision, by: potGains(seen, screen) });
+    }
     const secondsLeft = useCountdown(screen.timerEndsAt, null, () => undefined);
     const sound = useGameSounds(screen.timerEndsAt ? secondsLeft : null, screen.finished || Boolean(question && question.answer !== null), question?.hints.length ?? 0);
     const ranking = [...players].sort((a, b) => b.money - a.money);
@@ -95,11 +102,12 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
     const seats = (side: typeof players, position: "top" | "bottom") => (
         <ul className={`duel-players duel-players-${position}`}>
             {side.map((player) => (
-                <li key={player.id} className={[isOut(player) ? "duel-out" : "", player.folded ? "duel-folded" : "", leading(player) ? "duel-leader" : "", screen.closestIds.includes(player.id) ? "duel-closest" : ""].join(" ")} style={{ borderTopColor: player.color }}>
+                <li key={player.id} className={[isOut(player) ? "duel-out" : "", player.folded ? "duel-folded" : "", leading(player) ? "duel-leader" : "", screen.closestIds.includes(player.id) ? "duel-closest" : "", gains.by[player.id] ? "duel-won" : ""].join(" ")} style={{ borderTopColor: player.color }}>
                     <span className="duel-name">{player.name}</span>
                     <strong key={player.money} className="duel-money">{formatMoney(player.money)}</strong>
                     <span className="duel-stake">{isOut(player) ? "Ausgeschieden" : player.folded ? "Ausgestiegen" : player.stake > 0 ? <><i className="duel-chip" aria-hidden="true" /> {player.money === 0 ? "All-in" : "Einsatz"} {formatMoney(player.stake)}</> : " "}</span>
                     {player.guess && <span className="duel-player-guess">{screen.closestIds.includes(player.id) ? "★ " : ""}{player.guess}</span>}
+                    {gains.by[player.id] && <em key={gains.revision} className="duel-gain">+{formatMoney(gains.by[player.id])}</em>}
                 </li>
             ))}
         </ul>
@@ -122,14 +130,14 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
                             <Confetti />
                             <p>Sieg für</p>
                             <h1>{ranking.filter((player) => player.money === ranking[0].money).map((player) => player.name).join(" & ")}</h1>
-                            <ol>{ranking.map((player) => <li key={player.id} style={{ borderLeftColor: player.color }}><span data-place={ranking.findIndex((other) => other.money === player.money) + 1}>{player.name}</span><strong>{formatMoney(player.money)}</strong></li>)}</ol>
+                            <ol>{ranking.map((player) => <li key={player.id} style={{ borderLeftColor: player.color, animationDelay: `${0.5 + ranking.indexOf(player) * 0.12}s` }}><span data-place={ranking.findIndex((other) => other.money === player.money) + 1}>{player.name}</span><strong>{formatMoney(player.money)}</strong></li>)}</ol>
                         </div>
                     ) : screen.wheel ? (
                         <Wheel key={screen.wheel.key} segments={screen.wheel.segments} index={screen.wheel.index} />
                     ) : question ? (
                         <>
                             {screen.category && <p className="duel-category">{screen.category}</p>}
-                            <h1 className={question.prompt.length > 90 ? "duel-question duel-question-long" : "duel-question"}>{question.prompt}</h1>
+                            <h1 key={question.prompt} className={question.prompt.length > 90 ? "duel-question duel-question-long" : "duel-question"}>{question.prompt}</h1>
                             {question.hints.length > 0 && (
                                 <ol className="duel-hints">
                                     {question.hints.map((hint, index) => <li key={index}><span>Hinweis {index + 1}</span>{hint}</li>)}
@@ -140,9 +148,9 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
                         <h1 className="duel-question duel-idle">{screen.category ?? (screen.roundNumber === 0 ? screen.title : "Gleich geht's weiter")}</h1>
                     )}
                     <div className="duel-bottom">
-                        {screen.timerEndsAt && secondsLeft !== null && <p className={secondsLeft <= 5 ? "duel-countdown duel-countdown-low" : "duel-countdown"} role="timer">{secondsLeft > 0 ? secondsLeft : "Stifte weg!"}</p>}
+                        {screen.timerEndsAt && secondsLeft !== null && <p key={secondsLeft <= 5 ? secondsLeft : "calm"} className={secondsLeft <= 5 ? "duel-countdown duel-countdown-low" : "duel-countdown"} role="timer">{secondsLeft > 0 ? secondsLeft : "Stifte weg!"}</p>}
                         {question && question.answer !== null && <p className="duel-answer">{question.answer} <small>{question.unit}</small></p>}
-                        {screen.pot > 0 && <p className="duel-pot"><i className="duel-chip" aria-hidden="true" />Im Topf <strong>{formatMoney(screen.pot)}</strong><i className="duel-chip" aria-hidden="true" /></p>}
+                        {screen.pot > 0 && <p className="duel-pot"><i className="duel-chip" aria-hidden="true" />Im Topf <strong key={screen.pot}>{formatMoney(screen.pot)}</strong><i className="duel-chip" aria-hidden="true" /></p>}
                     </div>
                 </div>
             </section></div></div>

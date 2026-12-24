@@ -293,6 +293,19 @@ export function toDuelScreen(title: string, revision: number, state: DuelState):
     };
 }
 
+// What each Player just took out of the pot, for the screen to celebrate. A refund or a
+// correction by hand is not a win.
+export function potGains(before: DuelScreen, after: DuelScreen) {
+    const gains: Record<string, number> = {};
+    if (before.pot === 0 || after.pot > 0 || after.revision <= before.revision) return gains;
+    for (const player of after.players) {
+        const old = before.players.find((entry) => entry.id === player.id);
+        // Winning leaves a Player with more than they had before the stake; shown is what they collect.
+        if (old && player.money + player.stake > old.money + old.stake) gains[player.id] = player.money - old.money;
+    }
+    return gains;
+}
+
 export function formatMoney(value: number) {
     return `${value.toLocaleString("de-DE")} €`;
 }
