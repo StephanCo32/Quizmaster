@@ -13,6 +13,9 @@ import type { HostPartySnapshot, HostPictureCaptionBallot, HostPictureCaptionCom
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
 import { send } from "@/lib/ui/send";
+import { hostSituation, sendHostCommand, type HostView } from "@/lib/host/retry";
+
+const CHANGED = "Something changed just now. Check the screen and press again.";
 
 function pickRandom(items: string[], count: number) {
   return [...items].sort(() => Math.random() - 0.5).slice(0, count);
@@ -52,12 +55,16 @@ export function PartySetup({
   const [editingRound, setEditingRound] = useState<PictureCaptionRound | null>(null);
   const [revealCandidates, setRevealCandidates] = useState(initialRevealCandidates);
 
-  async function refresh() {
+  async function fetchSnapshot() {
     const response = await fetch(`/api/host/parties/${party.party_id}/snapshot`, {
       cache: "no-store",
     });
     if (!response.ok) throw new Error("host_projection_unavailable");
-    const snapshot = (await response.json()) as HostPartySnapshot;
+    return (await response.json()) as HostPartySnapshot;
+  }
+
+  async function refresh() {
+    const snapshot = await fetchSnapshot();
     setParty(snapshot.party);
     setRoster(snapshot.roster);
     setRounds(snapshot.rounds);
@@ -81,16 +88,24 @@ export function PartySetup({
   const selectedTemplateIds = new Set(rounds.flatMap((round) => round.template_id ? [round.template_id] : []));
   const availableTemplates = templates.filter((template) => !selectedTemplateIds.has(template.template_id));
 
+  // Sends again if only the Players changed something since this screen was drawn.
+  function post(path: string, body: Record<string, unknown>, options: { method?: string; revision?: number; stillApplies?: (view: HostView) => boolean } = {}) {
+    const seen = hostSituation({ party, rounds });
+    return sendHostCommand(
+      (expectedRevision) => send(`/api/host/parties/${party.party_id}/${path}`, { method: options.method ?? "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), ...body, expectedRevision }) }),
+      options.revision ?? party.revision,
+      fetchSnapshot,
+      options.stillApplies ?? ((view) => hostSituation(view) === seen),
+    );
+  }
+
   async function command(body: Record<string, unknown>) {
     setBusy(true);
     setError(null);
-    const response = await send(`/api/host/parties/${party.party_id}/lobby`, {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ commandId: crypto.randomUUID(), expectedRevision: party.revision, ...body }),
-    });
+    const response = await post("lobby", body, { method: "PATCH" });
     if (!response.ok) {
-      setError(response.status === 409 ? "The Lobby changed. Refresh and try again." : "The Host command could not be saved.");
+      setError(response.status === 409 ? CHANGED : "The Host command could not be saved.");
+      await refresh().catch(() => undefined);
       setBusy(false);
       return null;
     }
@@ -114,12 +129,12 @@ export function PartySetup({
 
   async function roundCommand(body: Record<string, unknown>, path = "rounds") {
     setBusy(true); setError(null);
-    const response = await send(`/api/host/parties/${party.party_id}/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), expectedRevision: party.revision, ...body }) });
+    const response = await post(path, body);
     if (!response.ok) {
       const payload = await response.json().catch(() => null) as { error?: string } | null;
-      setError(payload?.error === "official_caption_required" ? "That template is missing an official caption. Add one from the content desk first." : response.status === 409 ? "The session changed. Refresh and try again." : "The round command could not be saved.");
+      setError(payload?.error === "official_caption_required" ? "That template is missing an official caption. Add one from the content desk first." : response.status === 409 ? CHANGED : "The round command could not be saved.");
     }
-    else await refresh().catch(() => undefined);
+    await refresh().catch(() => undefined);
     setBusy(false);
   }
 
@@ -127,14 +142,15 @@ export function PartySetup({
   async function finishPhase() {
     const startNext = rounds.some((round) => round.phase === "results") && rounds.some((round) => round.state === "pending");
     setBusy(true); setError(null);
-    const post = async (path: string, body: Record<string, unknown>) => {
-      const response = await send(`/api/host/parties/${party.party_id}/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), ...body }) });
-      if (!response.ok) throw new Error(response.status === 409 ? "The session changed. Refresh and try again." : "The round command could not be saved.");
+    const step = async (path: string, body: Record<string, unknown>, options?: Parameters<typeof post>[2]) => {
+      const response = await post(path, body, options);
+      if (!response.ok) throw new Error(response.status === 409 ? CHANGED : "The round command could not be saved.");
       return (await response.json()) as { sessionRevision?: number };
     };
     try {
-      const continued = await post("results", { action: "continue", expectedRevision: party.revision });
-      if (startNext) await post("session/start-next", { expectedRevision: continued.sessionRevision });
+      const continued = await step("results", { action: "continue" });
+      // The screen still shows the Results here, so only an open slot for a round counts.
+      if (startNext) await step("session/start-next", {}, { revision: continued.sessionRevision, stillApplies: (view) => !view.rounds.some((round) => round.state === "active") });
     } catch (failure) {
       setError((failure as Error).message);
     }
@@ -147,8 +163,9 @@ export function PartySetup({
     setBusy(true); setError(null);
     let expectedRevision: number | undefined = party.revision;
     for (const templateId of pickRandom(templateIds, 3)) {
-      const response: Response = await send(`/api/host/parties/${party.party_id}/rounds`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), action: "add", templateId, expectedRevision }) });
-      if (!response.ok) { setError(response.status === 409 ? "The session changed. Refresh and try again." : "The round command could not be saved."); break; }
+      // Players keep joining while rounds are added.
+      const response: Response = await post("rounds", { action: "add", templateId }, { revision: expectedRevision, stillApplies: (view) => view.party.game_session_state === party.game_session_state });
+      if (!response.ok) { setError(response.status === 409 ? CHANGED : "The round command could not be saved."); break; }
       expectedRevision = ((await response.json()) as { sessionRevision?: number }).sessionRevision;
     }
     await refresh().catch(() => undefined);
@@ -168,10 +185,10 @@ export function PartySetup({
   async function captionCommand(body: Record<string, unknown>) { await roundCommand(body, "captions"); }
   async function lifecycleCommand(body: Record<string, unknown>) {
     setBusy(true); setError(null);
-    const response = await send(`/api/host/parties/${party.party_id}/lifecycle`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), expectedRevision: party.revision, ...body }) });
-    if (!response.ok) setError(response.status === 409 ? "The session changed. Refresh and try again." : "The lifecycle command could not be saved.");
+    const response = await post("lifecycle", body);
+    if (!response.ok) setError(response.status === 409 ? CHANGED : "The lifecycle command could not be saved.");
     else if (body.action === "close") router.push("/host");
-    else await refresh().catch(() => undefined);
+    if (!response.ok || body.action !== "close") await refresh().catch(() => undefined);
     setBusy(false);
   }
 

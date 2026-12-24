@@ -91,3 +91,30 @@ test("Quizmaster survives phones that drop out, reload and double-tap", async ({
 
     expect(room.errors).toEqual([]);
 });
+
+test("a Host button still works when a Player acts at the same moment", async ({ browser }) => {
+    const account = await createHost({ contentAdmin: true });
+    const room = createRoom(browser);
+    const { host, party } = await openParty(room, account);
+    const phone = await join(room, party.party_code, "Anna");
+    await expect(host.getByRole("button", { name: "Remove Anna" })).toBeEnabled();
+
+    // Holds the Host's command back until the phone has moved the session on.
+    const answers: number[] = [];
+    host.on("response", (response) => {
+        if (response.url().endsWith("/lobby") && response.request().method() === "PATCH") answers.push(response.status());
+    });
+    await host.route("**/lobby", async (route) => {
+        await phone.getByRole("button", { name: /i am ready/i }).click();
+        await phone.waitForLoadState("networkidle");
+        await expect(phone.getByRole("button", { name: /i am ready/i })).toBeHidden();
+        await route.continue();
+    }, { times: 1 });
+    await host.getByRole("button", { name: "Close joining" }).click();
+
+    await expect(host.getByRole("button", { name: "Open joining" })).toBeVisible();
+    await expect(host.getByText("Something changed just now")).toBeHidden();
+    // Refused once for the old revision, then accepted.
+    expect(answers).toEqual([409, 200]);
+    expect(room.errors).toEqual([]);
+});
