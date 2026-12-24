@@ -1,7 +1,7 @@
 "use client";
 
 import { OpenLobbyButton } from "@/components/host/open-lobby-button";
-import { ArrowDown, ArrowLeft, ArrowUp, Copy, KeyRound, Pause, Pencil, Play, Plus, Radio, SlidersHorizontal, Trash2, UserRoundX, WifiOff } from "lucide-react";
+import { ArrowDown, ArrowLeft, ArrowUp, Copy, KeyRound, MonitorUp, Pause, Pencil, Play, Plus, Radio, SlidersHorizontal, Trash2, UserRoundX, WifiOff } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -123,6 +123,17 @@ export function PartySetup({
     setBusyMemberId(null);
   }
 
+  // The tab opens within the click, so that no popup blocker stops it.
+  async function openDisplay() {
+    setError(null);
+    const tab = window.open("", "quizmaster-display");
+    if (!tab) { setError("The browser blocked the new tab. Allow pop-ups for this page."); return; }
+    const response = await send("/api/display/session", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ partyId: party.party_id, commandId: crypto.randomUUID(), keepHost: true }) });
+    if (!response.ok) { tab.close(); setError("The display could not be opened."); return; }
+    const { partyCode } = (await response.json()) as { partyCode: string };
+    tab.location.href = `/display/${partyCode}`;
+  }
+
   async function rotateCode() {
     setConfirmation({ title: "Rotate Party code", message: "Rotate this Party code? New callers will need the new code.", confirmLabel: "Rotate code", onConfirm: () => void command({ action: "rotate-code" }) });
   }
@@ -237,7 +248,7 @@ export function PartySetup({
               {party.game_session_state === "setup"
                 ? "This Party is ready for players to enter."
                 : party.game_session_state === "lobby"
-                  ? "Players can now join this Lobby from their phones. For the shared screen, open /display on the TV."
+                  ? "Players can now join this Lobby from their phones. For the shared screen, press Open display, or open /display on the TV."
                   : party.game_session_state === "live" ? "The game is running." : "The game is over."}
             </p>
             {party.game_session_state === "lobby" && joiningOpen && <JoinQr partyCode={party.party_code} />}
@@ -255,6 +266,9 @@ export function PartySetup({
                   {joiningOpen ? "Close joining" : "Open joining"}
                 </button>
               )}
+              <button className="back-link" type="button" disabled={!canWrite} onClick={() => void openDisplay()} title="Opens the shared screen in a new tab. A display on another device is disconnected.">
+                <MonitorUp aria-hidden="true" /> Open display
+              </button>
               <button className="back-link" type="button" disabled={busy || !canWrite} onClick={() => void rotateCode()}>
                 <KeyRound aria-hidden="true" /> Rotate Party code
               </button>
