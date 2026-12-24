@@ -82,7 +82,7 @@ export function MoneyBoard({ chips, players, pot, round, roundNumber, act, corre
                                         {toCall === 0 ? (highest > 0 ? "Ist mitgegangen ✓" : "Mitgehen") : toCall === player.money ? `All-in mit ${formatMoney(toCall)}` : `Mitgehen ${formatMoney(toCall)}`}
                                     </button>
                                     <div className="duel-chips">
-                                        {inPlay.map((chip) => <button className="duel-chip-button" type="button" key={chip.name} aria-label={`+${chip.value}`} title={`${chip.name}: ${formatMoney(chip.value)}`} disabled={chip.value > player.money} onClick={() => bet(chip.value)}><ChipIcon fill={chip.fill} ink={chip.ink} label={chip.value >= 1000 ? `${chip.value / 1000}k` : chip.value} /></button>)}
+                                        {inPlay.map((chip) => <button className="duel-chip-button" type="button" key={chip.name} aria-label={`+${chip.value}`} title={`${chip.name}: ${formatMoney(chip.value)}`} disabled={chip.value > player.money} onClick={() => bet(chip.value)}><ChipIcon fill={chip.fill} ink={chip.ink} edge={chip.edge} label={chip.value >= 1000 ? `${chip.value / 1000}k` : chip.value} /></button>)}
                                     </div>
                                     <form className="duel-custom" onSubmit={(event) => betCustom(event, player)}>
                                         <input aria-label={`Betrag ${player.name}`} type="number" min={1} inputMode="numeric" placeholder="Betrag" value={amounts[player.id] ?? ""} onChange={(event) => setAmounts({ ...amounts, [player.id]: event.target.value })} />

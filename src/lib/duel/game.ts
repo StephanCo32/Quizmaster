@@ -6,7 +6,7 @@ const HISTORY_LIMIT = 60;
 
 // The usual poker chips with their classic values. A stored value of 0 means the colour is not in play.
 export const CHIP_COLORS = [
-    { name: "Weiß", fill: "#f4f1ea", ink: "#1b1330", value: 1 },
+    { name: "Weiß", fill: "#f4f1ea", ink: "#1b1330", edge: "#2553c7", value: 1 },
     { name: "Rot", fill: "#c22f45", ink: "#ffffff", value: 5 },
     { name: "Blau", fill: "#2553c7", ink: "#ffffff", value: 10 },
     { name: "Grün", fill: "#1f8a55", ink: "#ffffff", value: 25 },
