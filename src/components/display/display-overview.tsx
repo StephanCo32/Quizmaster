@@ -9,6 +9,7 @@ import { Confetti } from "@/components/ui/confetti";
 import { ScreenControls } from "@/components/ui/screen-controls";
 import { useGameSounds } from "@/lib/ui/use-game-sounds";
 import { useCountdown } from "@/lib/ui/use-countdown";
+import { useStayAwake } from "@/lib/ui/use-stay-awake";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
 import type { ActivePictureCaptionRound, BestCaption, DisplayMemberProjection, DisplayPartyProjection, DisplayPartySnapshot, DisplayPictureCaptionCandidate, PictureCaptionCompletion, PictureCaptionResult, PictureCaptionRevealCandidate } from "@/lib/supabase/database.types";
@@ -52,6 +53,8 @@ export function DisplayOverview({ initialParty, initialRoster, initialActiveRoun
         setResults(projection.results);
         setBestCaptions(projection.bestCaptions ?? []);
     }
+
+    useStayAwake(() => void refresh().catch(() => undefined));
 
     const connectionState = useLobbySynchronization({ gameSessionId: party.game_session_id, revision: party.session_revision, refetch: refresh });
     const deadline = activeRound?.captioning_deadline ?? activeRound?.turn_deadline ?? null;

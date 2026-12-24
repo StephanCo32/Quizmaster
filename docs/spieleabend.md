@@ -29,7 +29,9 @@
    und den neuen Tab auf den Fernseher ziehen. Dabei bleibst du als Host angemeldet.
 3. Freunde scannen den QR-Code, geben einen Namen ein und drücken „I am ready“.
 4. Runden aus dem Katalog wählen (oder „Add random rounds“), dann „Start captioning“.
-5. Alle schreiben, dann wird reihum abgestimmt. Nach der letzten Stimme beginnt die Auflösung:
+5. Alle schreiben, dann wird reihum abgestimmt. Wer getippt, aber nicht abgeschickt hat: kurz
+   vor Ablauf wird der Text von selbst gesendet. Das Handy vibriert, wenn man dran ist (nicht auf
+   iPhones). Nach der letzten Stimme beginnt die Auflösung:
    Karten einzeln antippen, „Show results“, „Next round“.
 6. „Finish Game session“ zeigt den Sieger. Punkte lassen sich danach noch korrigieren.
 

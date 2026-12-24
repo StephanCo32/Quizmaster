@@ -1,10 +1,11 @@
 "use client";
 
 import { Check, Pencil, Radio, RefreshCw, WifiOff } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { isStaleRoster } from "@/lib/player/roster";
 import { useCountdown } from "@/lib/ui/use-countdown";
+import { useStayAwake } from "@/lib/ui/use-stay-awake";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
 import type { ActivePictureCaptionRound, PartyMemberProjection, PictureCaptionCandidate, PlayerPartySnapshot } from "@/lib/supabase/database.types";
@@ -47,6 +48,24 @@ export function PlayerLobby({
 
   const deadline = activeRound?.captioning_deadline ?? activeRound?.turn_deadline ?? null;
   const secondsRemaining = useCountdown(deadline, activeRound?.paused_remaining_seconds ?? activeRound?.turn_paused_remaining_seconds ?? null, () => void refresh().catch(() => undefined));
+
+  // A phone that dozes off misses its turn.
+  useStayAwake(() => void refresh().catch(() => undefined));
+  const myTurn = activeRound?.phase === "voting" && Boolean(activeRound.is_my_turn) && !(candidates[0]?.has_voted ?? false);
+  useEffect(() => {
+    // Not every phone can; iPhones stay silent.
+    if (myTurn) navigator.vibrate?.([200, 100, 200]);
+  }, [myTurn]);
+
+  // What was typed but never sent still counts when the time runs out. A caption that
+  // was already sent is left alone: the change to it may be only half done.
+  const lastChance = activeRound?.phase === "captioning" && activeRound.paused_remaining_seconds === null && secondsRemaining !== null && secondsRemaining > 0 && secondsRemaining <= 3;
+  const sendDraft = useEffectEvent(() => {
+    if (savedCaption === null && caption.trim()) void sendCaption();
+  });
+  useEffect(() => {
+    if (lastChance) sendDraft();
+  }, [lastChance]);
 
   async function command(body: Record<string, unknown>) {
     if (!member || !canWrite) return;
@@ -130,8 +149,13 @@ export function PlayerLobby({
     setBusy(false);
   }
 
-  async function submitCaption(event: React.FormEvent) {
-    event.preventDefault(); if (!activeRound || !canWrite) return;
+  function submitCaption(event: React.FormEvent) {
+    event.preventDefault();
+    void sendCaption();
+  }
+
+  async function sendCaption() {
+    if (!activeRound || !canWrite) return;
     setBusy(true); setError(null);
     const response = await send(`/api/play/${partyCode}/caption`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), roundId: activeRound.round_id, caption }) });
     if (!response.ok) setError(response.status === 0 ? NO_CONNECTION : response.status === 400 ? "Use one to three non-empty lines within the caption limit." : "Captioning changed. Refresh and try again.");
