@@ -306,6 +306,21 @@ export function potGains(before: DuelScreen, after: DuelScreen) {
     return gains;
 }
 
+// Two Players of the same name could not be told apart, on the table or in the evening ranking.
+export function repeatedName(names: string[]) {
+    const seen = new Set<string>();
+    return names.find((name) => {
+        const key = name.trim().toLocaleLowerCase("de");
+        return seen.has(key) || !seen.add(key);
+    });
+}
+
+// A game's choice of categories follows a rename, and loses a removed one. Undefined means all.
+export function renamedSelection(selected: string[], from: string, to: string) {
+    const next = [...new Set(selected.map((name) => (name === from ? to : name)).filter(Boolean))];
+    return next.length > 0 ? next : undefined;
+}
+
 export function formatMoney(value: number) {
     return `${value.toLocaleString("de-DE")} €`;
 }

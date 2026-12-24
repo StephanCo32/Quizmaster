@@ -2,7 +2,7 @@ import "server-only";
 import { publishLobbyInvalidation } from "@/lib/realtime/lobby-invalidation";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { DuelGameRow, DuelQuestionRow } from "@/lib/supabase/database.types";
-import { applyDuelAction, createDuelState, DuelRuleError, type DuelAction, type DuelSettings, type RoundQuestion } from "./game";
+import { applyDuelAction, createDuelState, DuelRuleError, renamedSelection, type DuelAction, type DuelSettings, type RoundQuestion } from "./game";
 import type { QuestionInput } from "./questions";
 
 function fail(message: string, cause: unknown): never {
@@ -59,6 +59,12 @@ export async function replaceCategory(hostId: string, from: string, to: string) 
     const questions = await createSupabaseAdminClient().from("duel_questions").update({ category: to }).eq("host_id", hostId).eq("category", from);
     if (questions.error) fail("duel_unavailable", questions.error);
     if (from === to) return;
+    for (const game of await listGames(hostId)) {
+        if (!game.state.categories?.includes(from)) continue;
+        const state = { ...game.state, categories: renamedSelection(game.state.categories, from, to) };
+        const saved = await createSupabaseAdminClient().from("duel_games").update({ state, revision: game.revision + 1 }).eq("id", game.id).eq("revision", game.revision);
+        if (saved.error) fail("duel_unavailable", saved.error);
+    }
     const { error } = await createSupabaseAdminClient().from("duel_categories").delete().eq("host_id", hostId).eq("name", from);
     if (error) fail("duel_unavailable", error);
 }

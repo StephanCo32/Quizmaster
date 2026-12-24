@@ -94,11 +94,20 @@ export function QuestionLibrary({ initialQuestions, initialCategories }: { initi
         }
     }
 
+    // Importing the same list or file twice must not double the library.
+    function unknown(list: QuestionInput[]) {
+        const seen = new Set(questions.map((question) => question.prompt));
+        return list.filter((question) => !seen.has(question.prompt) && seen.add(question.prompt));
+    }
+
     async function importLines() {
         const { questions: parsed, invalidLines } = parseQuestionLines(bulk);
         if (invalidLines.length > 0) return setMessage(`Zeile ${invalidLines.join(", ")} ist unvollständig: mindestens "Frage | Antwort".`);
         if (parsed.length === 0) return setMessage("Nichts zu importieren.");
-        if (await add(parsed, `${parsed.length} Fragen importiert.`)) setBulk("");
+        const fresh = unknown(parsed);
+        if (fresh.length === 0) return setMessage("Diese Fragen sind schon vorhanden.");
+        const skipped = parsed.length - fresh.length;
+        if (await add(fresh, `${fresh.length} ${fresh.length === 1 ? "Frage" : "Fragen"} importiert${skipped ? `, ${skipped} schon vorhandene übersprungen` : ""}.`)) setBulk("");
     }
 
     async function importCsv(input: HTMLInputElement) {
@@ -117,9 +126,7 @@ export function QuestionLibrary({ initialQuestions, initialCategories }: { initi
         const { questions: parsed, invalidLines, missingHeader } = parseQuestionCsv(text);
         if (missingHeader) return done('Die erste Zeile muss die Spaltennamen enthalten, mindestens "Frage" und "Antwort".');
         if (invalidLines.length > 0) return done(`Nichts importiert. Bitte Zeile ${invalidLines.slice(0, 10).join(", ")} prüfen: Frage und Antwort sind Pflicht, höchstens 6 Hinweise, keine überlangen Texte.`);
-        // Importing the same file twice must not double the library.
-        const seen = new Set(questions.map((question) => question.prompt));
-        const fresh = parsed.filter((question) => !seen.has(question.prompt) && seen.add(question.prompt));
+        const fresh = unknown(parsed);
         if (parsed.length === 0) return done("Die Datei enthält keine Fragen.");
         if (fresh.length === 0) return done("Alle Fragen aus der Datei sind schon vorhanden.");
         if (fresh.length > 1000) return done("Höchstens 1000 neue Fragen pro Datei.");

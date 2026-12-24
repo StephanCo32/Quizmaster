@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { amountToCall, applyDuelAction, closestIds, createDuelState, isOut, parseNumber, potGains, toDuelScreen, type DuelAction, type DuelState, type RoundQuestion } from "./game";
+import { amountToCall, applyDuelAction, closestIds, createDuelState, isOut, parseNumber, potGains, renamedSelection, repeatedName, toDuelScreen, type DuelAction, type DuelState, type RoundQuestion } from "./game";
 
 const question: RoundQuestion = { questionId: "q1", prompt: "Wie kalt?", answer: "42", unit: "", hints: ["a", "b"], category: "Natur" };
 
@@ -181,5 +181,20 @@ describe("pot winnings on the screen", () => {
         expect(potGains(...screens({ type: "set-money", playerId: "p1", money: 500 }))).toEqual({});
         const [before, after] = screens({ type: "award-pot", winnerIds: ["p2"] });
         expect(potGains(before, { ...after, revision: 1 })).toEqual({});
+    });
+});
+
+describe("names and categories", () => {
+    it("spots a name used twice, whatever its case", () => {
+        expect(repeatedName(["Anna", "Ben", " anna "])).toBe(" anna ");
+        expect(repeatedName(["Jürgen", "JÜRGEN"])).toBe("JÜRGEN");
+        expect(repeatedName(["Anna", "Ben"])).toBeUndefined();
+    });
+
+    it("carries a game's choice of categories through a rename or removal", () => {
+        expect(renamedSelection(["Natur", "Sport"], "Natur", "Tiere")).toEqual(["Tiere", "Sport"]);
+        expect(renamedSelection(["Natur", "Sport"], "Natur", "Sport")).toEqual(["Sport"]);
+        expect(renamedSelection(["Natur", "Sport"], "Natur", "")).toEqual(["Sport"]);
+        expect(renamedSelection(["Natur"], "Natur", "")).toBeUndefined();
     });
 });
