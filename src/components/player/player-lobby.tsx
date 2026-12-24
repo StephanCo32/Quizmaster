@@ -201,11 +201,11 @@ export function PlayerLobby({
           <div className="player-identity">
             <span className="player-color" style={{ backgroundColor: member.color }} aria-label="Your assigned Player color" />
             <strong>{member.nickname}</strong>
-            {!secret && <span>{member.score} {member.score === 1 ? "point" : "points"}</span>}
+            {!secret && <span key={member.score} className="player-score">{member.score} {member.score === 1 ? "point" : "points"}</span>}
           </div>
           <div className="player-headline">
-            <h1>{heading}</h1>
-            {secondsRemaining !== null && <p className="round-countdown">{paused ? "Paused · " : ""}{secondsRemaining}s</p>}
+            <h1 key={heading}>{heading}</h1>
+            {secondsRemaining !== null && <p key={secondsRemaining <= 5 && !paused ? secondsRemaining : "calm"} className={secondsRemaining <= 5 && !paused ? "round-countdown round-countdown-low" : "round-countdown"}>{paused ? "Paused · " : ""}{secondsRemaining}s</p>}
           </div>
           {connectionState !== "connected" && (
             <div className="status-notice status-error" role="status">
@@ -281,7 +281,7 @@ export function PlayerLobby({
                 />
                 <div>
                   <strong>{item.nickname}</strong>
-                  <span>{inLobby ? (item.ready ? "Ready" : "Waiting") : secret ? "…" : `${item.score} ${item.score === 1 ? "point" : "points"}`}</span>
+                  <span key={`${item.score}:${item.ready}`} className="player-score">{inLobby ? (item.ready ? "Ready" : "Waiting") : secret ? "…" : `${item.score} ${item.score === 1 ? "point" : "points"}`}</span>
                 </div>
               </div>
             ))}

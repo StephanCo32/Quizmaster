@@ -1694,3 +1694,17 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 }
 @keyframes duel-gain { 0% { opacity: 0; transform: translate(-50%, 40%) scale(0.6); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1.15); } 25% { transform: translate(-50%, -50%) scale(1); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -130%); } }
 @keyframes duel-won { 40% { box-shadow: 0 0 0 4px var(--gold), 0 0 50px 4px var(--gold); } }
+
+/* A little life on the Player's phone. */
+@media (prefers-reduced-motion: no-preference) {
+	.player-headline h1 { animation: duel-in 0.4s ease-out; }
+	.round-countdown-low { animation: duel-pop 0.45s ease-out; }
+	.turn-banner-active { animation: duel-in 0.4s ease-out, turn-glow 1.6s ease-in-out 0.4s 3; }
+	.vote-letter[aria-pressed="true"] { animation: duel-pop 0.35s cubic-bezier(0.2, 1.8, 0.4, 1); }
+	/* Only a box can be scaled, not an inline span. */
+	.player-identity .player-score { transform-origin: right center; }
+	.roster-row .player-score { display: block; width: fit-content; }
+	.player-score { animation: duel-pop 0.5s cubic-bezier(0.2, 1.8, 0.4, 1); }
+}
+
+@keyframes turn-glow { 50% { box-shadow: 0 0 0 3px var(--gold), 0 0 36px 2px var(--gold); } }
