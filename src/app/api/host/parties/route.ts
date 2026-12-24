@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getHost } from "@/lib/host/session";
 import { createParty } from "@/lib/host/parties";
+import { openPartyLobby } from "@/lib/player/parties";
 
 const commandSchema = z.object({
     commandId: z.uuid(),
@@ -24,6 +25,9 @@ export async function POST(request: Request) {
             commandId: parsed.data.commandId,
             expectedRevision: parsed.data.expectedRevision,
         });
+
+        // Nobody wants a Party without a Lobby. If this fails, the Party page still offers the button.
+        await openPartyLobby({ hostId: host.id, partyId: party.party_id, commandId: crypto.randomUUID(), expectedRevision: party.revision }).catch(() => undefined);
 
         return Response.json(party, { status: 201 });
     } catch (error) {

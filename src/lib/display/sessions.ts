@@ -1,7 +1,8 @@
 import "server-only";
 import { cookies } from "next/headers";
+import { announceAdvancedRound } from "@/lib/realtime/lobby-invalidation";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
-import type { ActivePictureCaptionRound, DisplayMemberProjection, DisplayPartyProjection, DisplayPictureCaptionCandidate, PictureCaptionCompletion, PictureCaptionResult, PictureCaptionRevealCandidate } from "@/lib/supabase/database.types";
+import type { DisplayPartySnapshot } from "@/lib/supabase/database.types";
 
 export const displaySessionCookieName = "quizmaster_display_session";
 
@@ -27,41 +28,13 @@ export async function revokeDisplaySession(hostId: string, partyId: string) {
     if (error) throw new Error("display_revocation_failed", { cause: error });
 }
 
-export async function getDisplayParty(displaySessionId: string, partyCode: string): Promise<DisplayPartyProjection | null> {
-    const { data, error } = await createSupabaseAdminClient().rpc("display_party_projection", { p_display_session_id: displaySessionId, p_party_code: partyCode });
+export async function getDisplayPartySnapshot(displaySessionId: string, partyCode: string): Promise<DisplayPartySnapshot | null> {
+    const { data, error } = await createSupabaseAdminClient().rpc("display_party_snapshot", { p_display_session_id: displaySessionId, p_party_code: partyCode });
     if (error) throw new Error("display_projection_unavailable", { cause: error });
-    return data.at(0) ?? null;
+    if (!data) return null;
+    const snapshot = await announceAdvancedRound(data);
+    if (snapshot.party?.game_session_state !== "finished") return snapshot;
+    // Decoration only: the closing screen works without it.
+    const best = await createSupabaseAdminClient().rpc("session_best_captions", { p_game_session_id: snapshot.party.game_session_id });
+    return { ...snapshot, bestCaptions: best.data ?? [] };
 }
-
-export async function getDisplayPartyLobby(displaySessionId: string, partyCode: string): Promise<DisplayMemberProjection[]> {
-    const { data, error } = await createSupabaseAdminClient().rpc("display_party_lobby_projection", { p_display_session_id: displaySessionId, p_party_code: partyCode });
-    if (error) throw new Error("display_projection_unavailable", { cause: error });
-    return data;
-}
-
-export async function getDisplayPartyCanonicalCode(displaySessionId: string, partyCode: string) {
-    const { data, error } = await createSupabaseAdminClient().rpc("display_party_canonical_code", { p_display_session_id: displaySessionId, p_party_code: partyCode });
-    if (error) throw new Error("display_projection_unavailable", { cause: error });
-    return data;
-}
-
-export async function getDisplayPictureCaptionRound(displaySessionId: string, partyCode: string): Promise<ActivePictureCaptionRound | null> {
-    const client = createSupabaseAdminClient();
-    const { data, error } = await client.rpc("display_picture_caption_round_projection", { p_display_session_id: displaySessionId, p_party_code: partyCode });
-    if (error) throw new Error("display_projection_unavailable", { cause: error });
-    let round = data.at(0) ?? null;
-    const deadline = round?.phase === "captioning" ? round.captioning_deadline : round?.phase === "voting" ? round.turn_deadline : null;
-    if (round && deadline && Date.parse(deadline) <= Date.now()) {
-        const { error: deadlineError } = await client.rpc("resolve_picture_caption_deadline", { p_game_session_id: round.game_session_id });
-        if (deadlineError) throw new Error("display_projection_unavailable", { cause: deadlineError });
-        const { data: resolved, error: resolvedError } = await client.rpc("display_picture_caption_round_projection", { p_display_session_id: displaySessionId, p_party_code: partyCode });
-        if (resolvedError) throw new Error("display_projection_unavailable", { cause: resolvedError });
-        round = resolved.at(0) ?? null;
-    }
-    return round;
-}
-
-export async function getDisplayPictureCaptionCompletion(displaySessionId: string, partyCode: string): Promise<PictureCaptionCompletion | null> { const { data, error } = await createSupabaseAdminClient().rpc("display_picture_caption_completion_projection", { p_display_session_id: displaySessionId, p_party_code: partyCode }); if (error) throw new Error("display_projection_unavailable", { cause: error }); return data.at(0) ?? null; }
-export async function getDisplayPictureCaptionCandidates(displaySessionId: string, partyCode: string): Promise<DisplayPictureCaptionCandidate[]> { const { data, error } = await createSupabaseAdminClient().rpc("display_picture_caption_candidates_projection", { p_display_session_id: displaySessionId, p_party_code: partyCode }); if (error) throw new Error("display_projection_unavailable", { cause: error }); return data; }
-export async function getDisplayPictureCaptionRevealCandidates(displaySessionId: string, partyCode: string): Promise<PictureCaptionRevealCandidate[]> { const { data, error } = await createSupabaseAdminClient().rpc("display_picture_caption_reveal_projection", { p_display_session_id: displaySessionId, p_party_code: partyCode }); if (error) throw new Error("display_projection_unavailable", { cause: error }); return data; }
-export async function getDisplayPictureCaptionResults(displaySessionId: string, partyCode: string): Promise<PictureCaptionResult[]> { const { data, error } = await createSupabaseAdminClient().rpc("display_picture_caption_results_projection", { p_display_session_id: displaySessionId, p_party_code: partyCode }); if (error) throw new Error("display_projection_unavailable", { cause: error }); return data; }

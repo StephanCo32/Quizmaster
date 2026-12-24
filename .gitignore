@@ -44,3 +44,7 @@ next-env.d.ts
 
 .vercel
 .env*
+
+# end-to-end tests
+/test-results/
+/playwright-report/

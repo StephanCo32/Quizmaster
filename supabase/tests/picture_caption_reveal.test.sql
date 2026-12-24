@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 create temporary table tap_results (result text) on commit drop;
-insert into tap_results select plan(12);
+insert into tap_results select plan(10);
 insert into auth.users (id,email) values ('11111111-eeee-4111-8111-111111111111','reveal-host@example.com'),('22222222-eeee-4222-8222-222222222222','reveal-player@example.com');
 insert into public.content_admin_roles(user_id) values('11111111-eeee-4111-8111-111111111111');
 insert into public.picture_caption_templates(id,created_by_user_id,name,picture_url,official_caption) values('44444444-eeee-4444-8444-444444444444','11111111-eeee-4111-8111-111111111111','Reveal picture','https://example.com/reveal.jpg','Caption this');
@@ -12,12 +12,10 @@ select public.set_party_member_ready('22222222-eeee-4222-8222-222222222222',(sel
 select public.add_picture_caption_round('11111111-eeee-4111-8111-111111111111',(select id from public.parties limit 1),'44444444-eeee-4444-8444-444444444444','99999999-eeee-4999-8999-999999999999',3,120,90,75);
 select public.add_picture_caption_round('11111111-eeee-4111-8111-111111111111',(select id from public.parties limit 1),'44444444-eeee-4444-8444-444444444444','aaaaaaaa-eeee-4aaa-8aaa-aaaaaaaaaaaa',4,120,90,75);
 select public.start_picture_caption_session('11111111-eeee-4111-8111-111111111111',(select id from public.parties limit 1),'bbbbbbbb-eeee-4bbb-8bbb-bbbbbbbbbbbb',5);
-select public.submit_picture_caption('22222222-eeee-4222-8222-222222222222',(select code from public.parties limit 1),'cccccccc-eeee-4ccc-8ccc-cccccccccccc',6,'A caption');
+select public.submit_picture_caption('22222222-eeee-4222-8222-222222222222',(select code from public.parties limit 1),'cccccccc-eeee-4ccc-8ccc-cccccccccccc', (select id from public.picture_caption_rounds where state='active' limit 1), 'A caption');
 select public.close_picture_captioning('11111111-eeee-4111-8111-111111111111',(select id from public.parties limit 1),'dddddddd-eeee-4ddd-8ddd-dddddddddddd',7,false);
 select public.cast_picture_caption_ballot('22222222-eeee-4222-8222-222222222222',(select code from public.parties limit 1),'ffffffff-eeee-4fff-8fff-ffffffffffff',8,(select id from public.picture_caption_candidates where not is_official limit 1));
-insert into tap_results select is((select awaiting_reveal from public.host_picture_caption_rounds_projection('11111111-eeee-4111-8111-111111111111',(select id from public.parties limit 1)) where state='completed'),true,'A round awaits Reveal once Voting commits, before the Host starts Reveal');
-insert into tap_results select lives_ok($$select * from public.start_picture_caption_reveal('11111111-eeee-4111-8111-111111111111',(select id from public.parties limit 1),'10101010-eeee-4010-8010-101010101010',(select revision from public.game_sessions limit 1))$$,'Host starts one Reveal sequence');
-insert into tap_results select is((select phase from public.picture_caption_rounds where state='active'),'revealing','Reveal becomes the active phase');
+insert into tap_results select is((select phase from public.picture_caption_rounds where state='active'),'revealing','the last ballot starts the Reveal without another Host step');
 insert into tap_results select is((select voter_nicknames from public.host_picture_caption_reveal_projection('11111111-eeee-4111-8111-111111111111',(select id from public.parties limit 1)) where not is_official),array['Ada']::text[],'Host sees who voted for a candidate even before it is revealed');
 insert into tap_results select throws_ok($$select * from public.continue_picture_caption_round('11111111-eeee-4111-8111-111111111111',(select id from public.parties limit 1),'11111111-eeee-4011-8011-111111111111',(select revision from public.game_sessions limit 1))$$,'40001','reveal_incomplete','Continue is rejected until every candidate is revealed');
 insert into tap_results select lives_ok($$select * from public.reveal_picture_caption_candidate('11111111-eeee-4111-8111-111111111111',(select id from public.parties limit 1),'13131313-eeee-4013-8013-131313131313',(select revision from public.game_sessions limit 1),(select id from public.picture_caption_candidates where round_id=(select id from public.picture_caption_rounds where state='active') and not is_official))$$,'Host can reveal one candidate');

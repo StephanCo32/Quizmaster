@@ -11,7 +11,8 @@ export default async function JoinPartyPage({ params }: { params: Promise<{ part
     const playerId = await getPlayerId();
     if (playerId) {
         const canonicalCode = await getPlayerPartyCanonicalCode(playerId, partyCode);
-        if (canonicalCode && canonicalCode !== partyCode.toUpperCase()) redirect(`/play/${canonicalCode}`);
+        // Someone who is already in (a closed tab, a second scan) goes straight back to their game.
+        if (canonicalCode) redirect(`/play/${canonicalCode}`);
     }
     const status = await getPartyLobbyStatus(partyCode);
     if (!status) notFound();

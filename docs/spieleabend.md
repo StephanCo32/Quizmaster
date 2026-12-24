@@ -1,0 +1,55 @@
+# Spieleabend
+
+## Vorbereitung
+
+1. Als Host unter `/host` anmelden (Magic Link).
+2. Für das Bildunterschriften-Spiel: unter `/host/templates` eigene Fotos hochladen (oder einen
+   Bild-Link einfügen) und je eine offizielle Unterschrift dazu schreiben.
+3. Für das Duell um die Geld: unter `/host/duell/fragen` Fragen anlegen, importieren oder die
+   Beispielfragen laden. „Alle als CSV sichern“ speichert die Bibliothek.
+   Für viele Fragen auf einmal: „Vorlage herunterladen“, in Excel ausfüllen (eine Frage pro Zeile,
+   Spalten Frage, Antwort, Einheit, Kategorie, Hinweis 1 bis 6), als CSV speichern und
+   „CSV importieren“. Bereits vorhandene Fragen werden übersprungen.
+   Fertige Schätzfragen liegen in [fragen/schaetzfragen.csv](fragen/schaetzfragen.csv): 200 Stück mit
+   zwei Hinweisen und Quelle. Die Antworten habe ich aus den Suchergebnissen zu diesen Seiten übernommen,
+   ohne jede Seite selbst zu öffnen, und die Hinweise stammen teils aus Allgemeinwissen. Wirf deshalb
+   vor dem Abend trotzdem einen Blick auf die, die du spielst.
+4. Fernseher oder Beamer bereitstellen. Für Ton einmal auf der Anzeige „Ton an“ bzw. „Sound on“
+   klicken (Browser erlauben Ton erst nach einem Klick).
+
+## Bildunterschriften (Quizmaster)
+
+1. Party erstellen. Die Lobby ist sofort offen.
+2. Im Browser des Fernsehers (oder des angeschlossenen Rechners) `/display` öffnen, als Host
+   anmelden und die Party wählen. Dieser Browser ist danach nur noch Anzeige und als Host
+   abgemeldet; steuern geht also von einem anderen Gerät oder Browser.
+3. Freunde scannen den QR-Code, geben einen Namen ein und drücken „I am ready“.
+4. Runden aus dem Katalog wählen (oder „Add random rounds“), dann „Start captioning“.
+5. Alle schreiben, dann wird reihum abgestimmt. Nach der letzten Stimme beginnt die Auflösung:
+   Karten einzeln antippen, „Show results“, „Next round“.
+6. „Finish Game session“ zeigt den Sieger. Punkte lassen sich danach noch korrigieren.
+
+Wer den Tab geschlossen hat, scannt den QR-Code noch einmal und ist wieder drin.
+Geht jemand früher, entfernt der Host die Person; die Runde läuft ohne sie weiter.
+
+## Duell um die Geld
+
+Die Spieler brauchen nur Stift, Zettel oder Tafel und Spielgeld. Kein Handy.
+
+1. Unter `/host/duell` Namen und Startgeld eintragen. Die Namen vom letzten Mal stehen schon da.
+2. „Anzeige öffnen“ und das Fenster auf den Fernseher ziehen.
+3. Pro Frage:
+   - Frage auswählen und „Frage zeigen“, bei Bedarf „Von allen einziehen“ (Grundeinsatz).
+   - Schreibzeit starten (30, 60 oder 90 Sekunden).
+   - Hinweise einzeln zeigen und dazwischen setzen lassen: Mitgehen, Chips, All-in, Aufgeben.
+   - „Antwort aufdecken“, dann die Schätzungen in die Felder der Spieler tippen. Wer am nächsten
+     liegt, ist für den Topf schon ausgewählt.
+4. „Spiel beenden“ zeigt die Siegertafel.
+
+Vertippt? „Rückgängig“ nimmt Schritt für Schritt zurück. Ein Klick auf den Kontostand korrigiert ihn.
+
+## Abendwertung
+
+`/host/abend` (auch als Knopf auf der Party-Übersicht) zählt alle Spiele der letzten 18 Stunden
+zusammen: Quizmaster-Räume und Duelle. Für jeden Gegner, den man in einem Spiel hinter sich lässt,
+gibt es einen Punkt. Wer in beiden Spielen mitmacht, sollte überall denselben Namen verwenden.

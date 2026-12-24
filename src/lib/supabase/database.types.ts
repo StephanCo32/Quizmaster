@@ -1,3 +1,4 @@
+import type { DuelState } from "@/lib/duel/game";
 export type PartyProjection = {
     party_id: string;
     party_code: string;
@@ -144,9 +145,77 @@ export type PictureCaptionResult = { caption: string; points: number; is_leader:
 export type PictureCaptionRevealCandidate = { candidate_id: string; letter: string; caption: string; is_official: boolean | null; revealed: boolean; author_nicknames: string[] | null; author_colors: string[] | null; voter_nicknames: string[] | null; voter_colors: string[] | null; game_session_id: string; session_revision: number };
 export type HostPictureCaptionRevealCandidate = Omit<PictureCaptionRevealCandidate, "is_official"> & { is_official: boolean };
 
+export type AdvancedRound = { gameSessionId: string; revision: number } | null;
+
+export type PlayerPartySnapshot = {
+    canonicalCode: string;
+    roster: PartyMemberProjection[];
+    activeRound: ActivePictureCaptionRound | null;
+    submission: { caption: string } | null;
+    candidates: PictureCaptionCandidate[];
+};
+
+export type DisplayPartySnapshot = {
+    canonicalCode: string;
+    party: DisplayPartyProjection;
+    roster: DisplayMemberProjection[];
+    activeRound: ActivePictureCaptionRound | null;
+    completion: PictureCaptionCompletion | null;
+    candidates: DisplayPictureCaptionCandidate[];
+    revealCandidates: PictureCaptionRevealCandidate[];
+    results: PictureCaptionResult[];
+    bestCaptions?: BestCaption[];
+};
+
+export type BestCaption = { caption: string; points: number; author_nicknames: string[] };
+
+export type HostPartySnapshot = {
+    party: PartyProjection;
+    roster: PartyMemberProjection[];
+    rounds: PictureCaptionRound[];
+    templates: HostPictureCaptionTemplate[];
+    submissions: PictureCaptionSubmission[];
+    completion: HostPictureCaptionCompletion | null;
+    ballots: HostPictureCaptionBallot[];
+    revealCandidates: HostPictureCaptionRevealCandidate[];
+};
+
+export type DuelQuestionRow = {
+    id: string;
+    host_id: string;
+    prompt: string;
+    answer: string;
+    unit: string;
+    hints: string[];
+    category: string;
+    created_at: string;
+};
+
+export type DuelGameRow = {
+    id: string;
+    host_id: string;
+    title: string;
+    state: DuelState;
+    revision: number;
+    created_at: string;
+};
+
 export type Database = {
     public: {
-        Tables: Record<string, never>;
+        Tables: {
+            duel_questions: {
+                Row: DuelQuestionRow;
+                Insert: Omit<DuelQuestionRow, "id" | "created_at">;
+                Update: Partial<Omit<DuelQuestionRow, "id" | "created_at">>;
+                Relationships: [];
+            };
+            duel_games: {
+                Row: DuelGameRow;
+                Insert: Pick<DuelGameRow, "host_id" | "title" | "state">;
+                Update: Partial<Pick<DuelGameRow, "title" | "state" | "revision">>;
+                Relationships: [];
+            };
+        };
         Views: Record<string, never>;
         Functions: {
             create_party: {
@@ -188,6 +257,7 @@ export type Database = {
                 Returns: boolean;
             };
             picture_caption_templates_projection: { Args: { p_admin_id: string }; Returns: PictureCaptionTemplate[] };
+            picture_urls_in_use: { Args: Record<PropertyKey, never>; Returns: string[] };
             picture_caption_template_by_id: { Args: { p_template_id: string }; Returns: { template_id: string; picture_url: string }[] };
             open_party_lobby: { Args: { p_host_id: string; p_party_id: string; p_command_id: string; p_expected_revision: number }; Returns: LobbyCommandResult[] };
             set_party_joining: { Args: { p_host_id: string; p_party_id: string; p_command_id: string; p_expected_revision: number; p_joining_open: boolean }; Returns: LobbyCommandResult[] };
@@ -211,7 +281,11 @@ export type Database = {
             host_picture_caption_round_picture: { Args: { p_host_id: string; p_party_id: string; p_round_id: string }; Returns: string | null };
             player_picture_caption_round_picture: { Args: { p_player_id: string; p_party_code: string; p_round_id: string }; Returns: string | null };
             display_picture_caption_round_picture: { Args: { p_display_session_id: string; p_party_code: string; p_round_id: string }; Returns: string | null };
-            submit_picture_caption: { Args: { p_player_id: string; p_party_code: string; p_command_id: string; p_expected_revision: number; p_caption: string }; Returns: LobbyCommandResult[] };
+            submit_picture_caption: { Args: { p_player_id: string; p_party_code: string; p_command_id: string; p_round_id: string; p_caption: string }; Returns: (LobbyCommandResult & { affects_players: boolean })[] };
+            player_party_snapshot: { Args: { p_player_id: string; p_party_code: string }; Returns: (PlayerPartySnapshot & { advanced: AdvancedRound }) | null };
+            session_best_captions: { Args: { p_game_session_id: string }; Returns: BestCaption[] };
+            display_party_snapshot: { Args: { p_display_session_id: string; p_party_code: string }; Returns: (DisplayPartySnapshot & { advanced: AdvancedRound }) | null };
+            host_party_snapshot: { Args: { p_host_id: string; p_party_id: string }; Returns: HostPartySnapshot | null };
             player_picture_caption_submission_projection: { Args: { p_player_id: string; p_party_code: string }; Returns: { caption: string; submitted_at: string; updated_at: string; game_session_id: string; session_revision: number }[] };
             host_picture_caption_submissions_projection: { Args: { p_host_id: string; p_party_id: string }; Returns: PictureCaptionSubmission[] };
             remove_picture_caption_submission: { Args: { p_host_id: string; p_party_id: string; p_submission_id: string; p_command_id: string; p_expected_revision: number }; Returns: LobbyCommandResult[] };
@@ -229,7 +303,7 @@ export type Database = {
             player_picture_caption_reveal_projection: { Args: { p_player_id: string; p_party_code: string }; Returns: PictureCaptionRevealCandidate[] };
             start_picture_caption_reveal: { Args: { p_host_id: string; p_party_id: string; p_command_id: string; p_expected_revision: number }; Returns: LobbyCommandResult[] };
             continue_picture_caption_round: { Args: { p_host_id: string; p_party_id: string; p_command_id: string; p_expected_revision: number }; Returns: LobbyCommandResult[] };
-            resolve_picture_caption_deadline: { Args: { p_game_session_id: string }; Returns: undefined };
+            resolve_picture_caption_deadline: { Args: { p_game_session_id: string }; Returns: number | null };
             player_picture_caption_results_projection: { Args: { p_player_id: string; p_party_code: string }; Returns: PictureCaptionResult[] };
             display_picture_caption_results_projection: { Args: { p_display_session_id: string; p_party_code: string }; Returns: PictureCaptionResult[] };
             finish_game_session: { Args: { p_host_id: string; p_party_id: string; p_command_id: string; p_expected_revision: number }; Returns: LobbyCommandResult[] };

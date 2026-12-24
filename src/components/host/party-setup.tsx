@@ -8,9 +8,18 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DialogFrame } from "@/components/ui/dialog-frame";
-import type { HostPictureCaptionBallot, HostPictureCaptionCompletion, HostPictureCaptionRevealCandidate, HostPictureCaptionTemplate, PartyMemberProjection, PartyProjection, PictureCaptionRound, PictureCaptionSubmission } from "@/lib/supabase/database.types";
+import { JoinQr } from "@/components/ui/join-qr";
+import type { HostPartySnapshot, HostPictureCaptionBallot, HostPictureCaptionCompletion, HostPictureCaptionRevealCandidate, HostPictureCaptionTemplate, PartyMemberProjection, PartyProjection, PictureCaptionRound, PictureCaptionSubmission } from "@/lib/supabase/database.types";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
+import { send } from "@/lib/ui/send";
+import { hostSituation, sendHostCommand, type HostView } from "@/lib/host/retry";
+
+const CHANGED = "Something changed just now. Check the screen and press again.";
+
+function pickRandom(items: string[], count: number) {
+  return [...items].sort(() => Math.random() - 0.5).slice(0, count);
+}
 
 export function PartySetup({
   party: initialParty,
@@ -46,31 +55,24 @@ export function PartySetup({
   const [editingRound, setEditingRound] = useState<PictureCaptionRound | null>(null);
   const [revealCandidates, setRevealCandidates] = useState(initialRevealCandidates);
 
-  async function refresh() {
-    const response = await fetch(`/api/host/parties/${party.party_id}/lobby`, {
+  async function fetchSnapshot() {
+    const response = await fetch(`/api/host/parties/${party.party_id}/snapshot`, {
       cache: "no-store",
     });
     if (!response.ok) throw new Error("host_projection_unavailable");
-    const projection = (await response.json()) as {
-      party: PartyProjection;
-      roster: PartyMemberProjection[];
-    };
-    setParty(projection.party);
-    setRoster(projection.roster);
-    const roundsResponse = await fetch(`/api/host/parties/${party.party_id}/rounds`, { cache: "no-store" });
-    if (!roundsResponse.ok) throw new Error("round_projection_unavailable");
-    const roundProjection = await roundsResponse.json() as { rounds: PictureCaptionRound[]; templates: HostPictureCaptionTemplate[] };
-    setRounds(roundProjection.rounds); setTemplates(roundProjection.templates);
-    const captionsResponse = await fetch(`/api/host/parties/${party.party_id}/captions`, { cache: "no-store" });
-    if (!captionsResponse.ok) throw new Error("caption_projection_unavailable");
-    const captions = await captionsResponse.json() as { submissions: PictureCaptionSubmission[]; completion: HostPictureCaptionCompletion | null };
-    setSubmissions(captions.submissions); setCompletion(captions.completion);
-    const ballotsResponse = await fetch(`/api/host/parties/${party.party_id}/ballots`, { cache: "no-store" });
-    if (!ballotsResponse.ok) throw new Error("ballot_projection_unavailable");
-    setBallots((await ballotsResponse.json() as { ballots: HostPictureCaptionBallot[] }).ballots);
-    const revealResponse = await fetch(`/api/host/parties/${party.party_id}/results`, { cache: "no-store" });
-    if (!revealResponse.ok) throw new Error("reveal_projection_unavailable");
-    setRevealCandidates((await revealResponse.json() as { candidates: HostPictureCaptionRevealCandidate[] }).candidates);
+    return (await response.json()) as HostPartySnapshot;
+  }
+
+  async function refresh() {
+    const snapshot = await fetchSnapshot();
+    setParty(snapshot.party);
+    setRoster(snapshot.roster);
+    setRounds(snapshot.rounds);
+    setTemplates(snapshot.templates);
+    setSubmissions(snapshot.submissions);
+    setCompletion(snapshot.completion);
+    setBallots(snapshot.ballots);
+    setRevealCandidates(snapshot.revealCandidates);
   }
 
   const connectionState = useLobbySynchronization({
@@ -86,21 +88,29 @@ export function PartySetup({
   const selectedTemplateIds = new Set(rounds.flatMap((round) => round.template_id ? [round.template_id] : []));
   const availableTemplates = templates.filter((template) => !selectedTemplateIds.has(template.template_id));
 
+  // Sends again if only the Players changed something since this screen was drawn.
+  function post(path: string, body: Record<string, unknown>, options: { method?: string; revision?: number; stillApplies?: (view: HostView) => boolean } = {}) {
+    const seen = hostSituation({ party, rounds });
+    return sendHostCommand(
+      (expectedRevision) => send(`/api/host/parties/${party.party_id}/${path}`, { method: options.method ?? "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), ...body, expectedRevision }) }),
+      options.revision ?? party.revision,
+      fetchSnapshot,
+      options.stillApplies ?? ((view) => hostSituation(view) === seen),
+    );
+  }
+
   async function command(body: Record<string, unknown>) {
     setBusy(true);
     setError(null);
-    const response = await fetch(`/api/host/parties/${party.party_id}/lobby`, {
-      method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ commandId: crypto.randomUUID(), expectedRevision: party.revision, ...body }),
-    });
+    const response = await post("lobby", body, { method: "PATCH" });
     if (!response.ok) {
-      setError(response.status === 409 ? "The Lobby changed. Refresh and try again." : "The Host command could not be saved.");
+      setError(response.status === 409 ? CHANGED : "The Host command could not be saved.");
+      await refresh().catch(() => undefined);
       setBusy(false);
       return null;
     }
     const result = (await response.json()) as { partyCode?: string };
-    await refresh();
+    await refresh().catch(() => undefined);
     setBusy(false);
     return result;
   }
@@ -119,12 +129,46 @@ export function PartySetup({
 
   async function roundCommand(body: Record<string, unknown>, path = "rounds") {
     setBusy(true); setError(null);
-    const response = await fetch(`/api/host/parties/${party.party_id}/${path}`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), expectedRevision: party.revision, ...body }) });
+    const response = await post(path, body);
     if (!response.ok) {
       const payload = await response.json().catch(() => null) as { error?: string } | null;
-      setError(payload?.error === "official_caption_required" ? "That template is missing an official caption. Add one from the content desk first." : response.status === 409 ? "The session changed. Refresh and try again." : "The round command could not be saved.");
+      setError(payload?.error === "official_caption_required" ? "That template is missing an official caption. Add one from the content desk first." : response.status === 409 ? CHANGED : "The round command could not be saved.");
     }
-    else await refresh();
+    await refresh().catch(() => undefined);
+    setBusy(false);
+  }
+
+  // From Results straight into the next round: one click for the Host, two commands for the server.
+  async function finishPhase() {
+    const startNext = rounds.some((round) => round.phase === "results") && rounds.some((round) => round.state === "pending");
+    setBusy(true); setError(null);
+    const step = async (path: string, body: Record<string, unknown>, options?: Parameters<typeof post>[2]) => {
+      const response = await post(path, body, options);
+      if (!response.ok) throw new Error(response.status === 409 ? CHANGED : "The round command could not be saved.");
+      return (await response.json()) as { sessionRevision?: number };
+    };
+    try {
+      const continued = await step("results", { action: "continue" });
+      // The screen still shows the Results here, so only an open slot for a round counts.
+      if (startNext) await step("session/start-next", {}, { revision: continued.sessionRevision, stillApplies: (view) => !view.rounds.some((round) => round.state === "active") });
+    } catch (failure) {
+      setError((failure as Error).message);
+    }
+    await refresh().catch(() => undefined);
+    setBusy(false);
+  }
+
+  // A quick start: three templates nobody has picked yet, in random order.
+  async function addRandomRounds(templateIds: string[]) {
+    setBusy(true); setError(null);
+    let expectedRevision: number | undefined = party.revision;
+    for (const templateId of pickRandom(templateIds, 3)) {
+      // Players keep joining while rounds are added.
+      const response: Response = await post("rounds", { action: "add", templateId }, { revision: expectedRevision, stillApplies: (view) => view.party.game_session_state === party.game_session_state });
+      if (!response.ok) { setError(response.status === 409 ? CHANGED : "The round command could not be saved."); break; }
+      expectedRevision = ((await response.json()) as { sessionRevision?: number }).sessionRevision;
+    }
+    await refresh().catch(() => undefined);
     setBusy(false);
   }
 
@@ -141,10 +185,10 @@ export function PartySetup({
   async function captionCommand(body: Record<string, unknown>) { await roundCommand(body, "captions"); }
   async function lifecycleCommand(body: Record<string, unknown>) {
     setBusy(true); setError(null);
-    const response = await fetch(`/api/host/parties/${party.party_id}/lifecycle`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ commandId: crypto.randomUUID(), expectedRevision: party.revision, ...body }) });
-    if (!response.ok) setError(response.status === 409 ? "The session changed. Refresh and try again." : "The lifecycle command could not be saved.");
+    const response = await post("lifecycle", body);
+    if (!response.ok) setError(response.status === 409 ? CHANGED : "The lifecycle command could not be saved.");
     else if (body.action === "close") router.push("/host");
-    else await refresh();
+    if (!response.ok || body.action !== "close") await refresh().catch(() => undefined);
     setBusy(false);
   }
 
@@ -186,14 +230,17 @@ export function PartySetup({
               <SlidersHorizontal aria-hidden="true" />
               <div>
                 <span>Current Game session</span>
-                <h2>Setup</h2>
+                <h2>{party.game_session_state === "live" ? "Live" : party.game_session_state === "lobby" ? "Lobby" : party.game_session_state === "finished" ? "Finished" : "Setup"}</h2>
               </div>
             </div>
             <p>
               {party.game_session_state === "setup"
                 ? "This Party is ready for players to enter."
-                : "Players can now join this Lobby from their phones."}
+                : party.game_session_state === "lobby"
+                  ? "Players can now join this Lobby from their phones. For the shared screen, open /display on the TV."
+                  : party.game_session_state === "live" ? "The game is running." : "The game is over."}
             </p>
+            {party.game_session_state === "lobby" && joiningOpen && <JoinQr partyCode={party.party_code} />}
             <div className="session-actions">
               {party.game_session_state === "setup" && (
                 <OpenLobbyButton
@@ -214,16 +261,21 @@ export function PartySetup({
             </div>
             {error && <div className="status-notice status-error" role="alert">{error}</div>}
           </div>
-          <div className="broadcast-panel setup-panel">
-            <div className="panel-heading"><SlidersHorizontal aria-hidden="true" /><div><span>Picture-caption rounds</span><h2>{rounds.filter((round) => round.state === "pending").length} Pending</h2></div></div>
-            <div className="round-template-workspace"><section><div className="round-pane-heading"><span>Selected rounds</span><strong>{rounds.length}</strong></div><div className="round-selection-list">{rounds.length === 0 ? <p className="round-pane-empty">Choose templates from the catalog.</p> : rounds.map((round, index) => <article className="round-selection-item" key={round.round_id}>{round.template_id && <Image className="template-thumbnail" src={`/api/pictures/${round.template_id}`} alt="" width={88} height={64} unoptimized />}<div><div className="round-name"><strong>{round.name ?? "Started round"}</strong>{index === currentRoundIndex && <span className="round-state-badge round-state-current">Current</span>}{index === nextRoundIndex && <span className="round-state-badge">Next</span>}</div><span>{round.official_caption ?? "No official caption"} · {round.captioning_seconds}s caption / {round.voting_seconds}s vote</span></div>{round.state === "pending" && <div className="round-item-actions"><button className="icon-button" type="button" disabled={busy || !canWrite} title="Edit round settings" onClick={() => void editRound(round)}><Pencil aria-hidden="true" /></button><button className="icon-button" type="button" disabled={busy || !canWrite || index === 0} title="Move round up" onClick={() => void roundCommand({ action: "reorder", roundId: round.round_id, position: index - 1 })}><ArrowUp aria-hidden="true" /></button><button className="icon-button" type="button" disabled={busy || !canWrite || index === rounds.length - 1} title="Move round down" onClick={() => void roundCommand({ action: "reorder", roundId: round.round_id, position: index + 1 })}><ArrowDown aria-hidden="true" /></button><button className="icon-button" type="button" disabled={busy || !canWrite} title="Duplicate round" onClick={() => void roundCommand({ action: "duplicate", roundId: round.round_id })}><Copy aria-hidden="true" /></button><button className="icon-button" type="button" disabled={busy || !canWrite} title="Delete round" onClick={() => void roundCommand({ action: "delete", roundId: round.round_id })}><Trash2 aria-hidden="true" /></button></div>}</article>)}</div></section>{(party.game_session_state === "setup" || party.game_session_state === "lobby" || (party.game_session_state === "live" && !rounds.some((round) => round.state === "active"))) && <section><div className="round-pane-heading"><span>Template catalog</span><strong>{availableTemplates.length}</strong></div><div className="round-catalog-list">{availableTemplates.map((template) => <article className="round-catalog-item" key={template.template_id}><Image className="template-thumbnail" src={`/api/pictures/${template.template_id}`} alt={`Preview of ${template.name}`} width={88} height={64} unoptimized /><div><strong>{template.name}</strong><span>{template.official_caption ? template.official_caption : <span className="status-notice status-error">Missing official caption</span>}</span></div><button className="icon-button" disabled={busy || !canWrite || !template.official_caption} type="button" title={template.official_caption ? `Add ${template.name}` : `${template.name} needs an official caption before it can be added`} aria-label={`Add ${template.name}`} onClick={() => void roundCommand({ action: "add", templateId: template.template_id })}><Plus aria-hidden="true" /></button></article>)}</div></section>}</div>
-            {party.game_session_state === "lobby" && <button className="broadcast-action" type="button" disabled={busy || !canWrite || joinedPlayerCount === 0 || !rounds.some((round) => round.state === "pending")} onClick={() => void roundCommand({}, "session/start")}>Start captioning</button>}
+          {(party.game_session_state !== "setup") && <div className="broadcast-panel setup-panel live-panel">
+            <span className="rail-label">Next step</span>
+            {party.game_session_state === "lobby" && roster.some((member) => member.access_status === "joined" && !member.ready) && <p className="missing-captions">Not ready yet: {roster.filter((member) => member.access_status === "joined" && !member.ready).map((member) => member.nickname).join(", ")}</p>}
+            {party.game_session_state === "lobby" && (joinedPlayerCount === 0 || !rounds.some((round) => round.state === "pending")) && <p>{joinedPlayerCount === 0 ? "Waiting for Players to join." : "Add a round from the template catalog below."}</p>}
+            {party.game_session_state === "lobby" && <button className="broadcast-action" type="button" disabled={busy || !canWrite || joinedPlayerCount === 0 || roster.some((member) => member.access_status === "joined" && !member.ready) || !rounds.some((round) => round.state === "pending")} onClick={() => void roundCommand({}, "session/start")}>Start captioning</button>}
             {party.game_session_state === "live" && rounds.some((round) => round.state === "active" && (round.phase === "captioning" || round.phase === "voting")) && <button className="broadcast-action" type="button" disabled={busy || !canWrite} onClick={() => void roundCommand({ paused: rounds.find((round) => round.state === "active")?.captioning_deadline !== null || rounds.find((round) => round.state === "active")?.turn_deadline !== null }, "session/pause")}>{(rounds.find((round) => round.state === "active")?.captioning_deadline || rounds.find((round) => round.state === "active")?.turn_deadline) ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />} {(rounds.find((round) => round.state === "active")?.captioning_deadline || rounds.find((round) => round.state === "active")?.turn_deadline) ? "Pause timer" : "Resume timer"}</button>}
             {party.game_session_state === "live" && rounds.some((round) => round.phase === "captioning") && <><p>{completion?.submission_count ?? 0} of {completion?.eligible_count ?? 0} captions submitted</p>{(completion?.missing_nicknames?.length ?? 0) > 0 && <p className="missing-captions">Waiting on: {completion!.missing_nicknames!.join(", ")}</p>}<div className="roster-list">{submissions.map((submission) => <div className="roster-row" key={submission.submission_id}><div><strong>{submission.nickname}</strong><span>{submission.caption}</span></div><button className="icon-button" type="button" title={`Remove ${submission.nickname}'s caption`} disabled={busy || !canWrite} onClick={() => void captionCommand({ action: "remove", submissionId: submission.submission_id })}><Trash2 aria-hidden="true" /></button></div>)}</div><button className="broadcast-action" type="button" disabled={busy || !canWrite} onClick={() => setConfirmation({ title: "Close Captioning", message: "Close Captioning even if responses are missing?", confirmLabel: "Close Captioning", onConfirm: () => void captionCommand({ action: "close", confirmMissing: true }) })}>Close Captioning</button></>}
             {party.game_session_state === "live" && rounds.some((round) => round.phase === "voting") && <><p>{rounds.find((round) => round.phase === "voting")?.current_turn_nickname ? `${rounds.find((round) => round.phase === "voting")?.current_turn_nickname}'s turn` : "Voting"}</p><div className="roster-list">{ballots.map((ballot) => <div className="roster-row" key={`${ballot.candidate_id}-${ballot.voter_nickname ?? "pending"}`}><div><strong>{ballot.caption}</strong><span>{ballot.voter_nickname ?? "No ballot yet"}</span></div><b>{ballot.points}</b></div>)}</div><button className="broadcast-action" type="button" disabled={busy || !canWrite} onClick={() => void roundCommand({}, "ballots")}>Force-skip turn</button></>}
-            {party.game_session_state === "live" && rounds.some((round) => round.phase === "revealing" || round.phase === "results") && <><div className="roster-list reveal-grid">{revealCandidates.map((candidate) => <button className="reveal-card" type="button" key={candidate.candidate_id} disabled={busy || !canWrite || candidate.revealed} onClick={() => void roundCommand({ action: "reveal", candidateId: candidate.candidate_id }, "results")} style={candidate.author_colors?.[0] ? { borderColor: candidate.author_colors[0] } : undefined}><span className="reveal-card-letter">{candidate.letter}</span><span className="reveal-card-caption"><p>{candidate.caption}</p><span className="reveal-card-status">{candidate.revealed ? "Shown to the room" : "Tap to show the room"}</span></span>{(candidate.voter_nicknames?.length ?? 0) > 0 && <div className="reveal-card-voters">{candidate.voter_nicknames!.map((voterNickname, index) => <span className="roster-color" key={`${candidate.candidate_id}-${voterNickname}`} style={{ backgroundColor: candidate.voter_colors?.[index] ?? undefined }} title={voterNickname} />)}</div>}<strong className="reveal-card-author">{candidate.is_official ? ((candidate.author_nicknames?.length ?? 0) > 0 ? `Official · ${candidate.author_nicknames!.join(", ")}` : "Official") : candidate.author_nicknames?.join(", ")}</strong></button>)}</div><button className="broadcast-action" type="button" disabled={busy || !canWrite || revealCandidates.length === 0 || revealCandidates.some((candidate) => !candidate.revealed)} onClick={() => void roundCommand({ action: "continue" }, "results")}>Continue</button></>}
+            {party.game_session_state === "live" && rounds.some((round) => round.phase === "revealing" || round.phase === "results") && <><div className="roster-list reveal-grid">{revealCandidates.map((candidate) => <button className="reveal-card" type="button" key={candidate.candidate_id} disabled={busy || !canWrite || candidate.revealed} onClick={() => void roundCommand({ action: "reveal", candidateId: candidate.candidate_id }, "results")} style={candidate.author_colors?.[0] ? { borderColor: candidate.author_colors[0] } : undefined}><span className="reveal-card-letter">{candidate.letter}</span><span className="reveal-card-caption"><p>{candidate.caption}</p><span className="reveal-card-status">{candidate.revealed ? "Shown to the room" : "Tap to show the room"}</span></span>{(candidate.voter_nicknames?.length ?? 0) > 0 && <div className="reveal-card-voters">{candidate.voter_nicknames!.map((voterNickname, index) => <span className="roster-color" key={`${candidate.candidate_id}-${voterNickname}`} style={{ backgroundColor: candidate.voter_colors?.[index] ?? undefined }} title={voterNickname} />)}</div>}<strong className="reveal-card-author">{candidate.is_official ? ((candidate.author_nicknames?.length ?? 0) > 0 ? `Official · ${candidate.author_nicknames!.join(", ")}` : "Official") : candidate.author_nicknames?.join(", ")}</strong></button>)}</div><button className="broadcast-action" type="button" disabled={busy || !canWrite || revealCandidates.length === 0 || revealCandidates.some((candidate) => !candidate.revealed)} onClick={() => void finishPhase()}>{rounds.some((round) => round.phase === "revealing") ? "Show results" : rounds.some((round) => round.state === "pending") ? "Next round" : "Close round"}</button></>}
             {party.game_session_state === "live" && !rounds.some((round) => round.state === "active") && <div className="round-lifecycle-actions">{rounds.some((round) => round.awaiting_reveal) && <button className="broadcast-action" type="button" disabled={busy || !canWrite} onClick={() => void roundCommand({ action: "start-reveal" }, "results")}>Start Reveal</button>}{!rounds.some((round) => round.awaiting_reveal) && rounds.some((round) => round.state === "pending") && <button className="broadcast-action" type="button" disabled={busy || !canWrite} onClick={() => void roundCommand({}, "session/start-next")}>Start next round</button>}<button className="broadcast-action" type="button" disabled={busy || !canWrite} onClick={() => void lifecycleCommand({ action: "finish" })}>Finish Game session</button></div>}
             {party.game_session_state === "finished" && <><p>Finished. Scores can be corrected before the next Game session.</p><div className="roster-list">{roster.filter((member) => member.access_status === "joined").map((member) => <div className="roster-row" key={`score-${member.member_id}`}><strong>{member.nickname}</strong><span>{member.score} points</span><button className="icon-button" type="button" title={`Subtract one point from ${member.nickname}`} disabled={busy || !canWrite} onClick={() => void lifecycleCommand({ action: "adjust", memberId: member.member_id, delta: -1 })}>-</button><button className="icon-button" type="button" title={`Add one point to ${member.nickname}`} disabled={busy || !canWrite} onClick={() => void lifecycleCommand({ action: "adjust", memberId: member.member_id, delta: 1 })}>+</button></div>)}</div><button className="broadcast-action" type="button" disabled={busy || !canWrite} onClick={() => void lifecycleCommand({ action: "successor" })}>Start next Game session</button></>}
+          </div>}
+          <div className="broadcast-panel setup-panel">
+            <div className="panel-heading"><SlidersHorizontal aria-hidden="true" /><div><span>Picture-caption rounds</span><h2>{rounds.filter((round) => round.state === "pending").length} Pending</h2></div></div>
+            <div className="round-template-workspace"><section><div className="round-pane-heading"><span>Selected rounds</span><strong>{rounds.length}</strong></div><div className="round-selection-list">{rounds.length === 0 ? <p className="round-pane-empty">Choose templates from the catalog.</p> : rounds.map((round, index) => <article className="round-selection-item" key={round.round_id}>{round.template_id && <Image className="template-thumbnail" src={`/api/pictures/${round.template_id}`} alt="" width={88} height={64} unoptimized />}<div><div className="round-name"><strong>{round.name ?? "Started round"}</strong>{index === currentRoundIndex && <span className="round-state-badge round-state-current">Current</span>}{index === nextRoundIndex && <span className="round-state-badge">Next</span>}</div><span>{round.official_caption ?? "No official caption"} · {round.captioning_seconds}s caption / {round.voting_seconds}s vote</span></div>{round.state === "pending" && <div className="round-item-actions"><button className="icon-button" type="button" disabled={busy || !canWrite} title="Edit round settings" onClick={() => void editRound(round)}><Pencil aria-hidden="true" /></button><button className="icon-button" type="button" disabled={busy || !canWrite || index === 0} title="Move round up" onClick={() => void roundCommand({ action: "reorder", roundId: round.round_id, position: index - 1 })}><ArrowUp aria-hidden="true" /></button><button className="icon-button" type="button" disabled={busy || !canWrite || index === rounds.length - 1} title="Move round down" onClick={() => void roundCommand({ action: "reorder", roundId: round.round_id, position: index + 1 })}><ArrowDown aria-hidden="true" /></button><button className="icon-button" type="button" disabled={busy || !canWrite} title="Duplicate round" onClick={() => void roundCommand({ action: "duplicate", roundId: round.round_id })}><Copy aria-hidden="true" /></button><button className="icon-button" type="button" disabled={busy || !canWrite} title="Delete round" onClick={() => void roundCommand({ action: "delete", roundId: round.round_id })}><Trash2 aria-hidden="true" /></button></div>}</article>)}</div></section>{(party.game_session_state === "setup" || party.game_session_state === "lobby" || (party.game_session_state === "live" && !rounds.some((round) => round.state === "active"))) && <section><div className="round-pane-heading"><span>Template catalog</span><strong>{availableTemplates.length}</strong></div>{availableTemplates.filter((template) => template.official_caption).length > 1 && <button className="back-link" type="button" disabled={busy || !canWrite} onClick={() => void addRandomRounds(availableTemplates.filter((template) => template.official_caption).map((template) => template.template_id))}>Add {Math.min(3, availableTemplates.filter((template) => template.official_caption).length)} random rounds</button>}<div className="round-catalog-list">{availableTemplates.map((template) => <article className="round-catalog-item" key={template.template_id}><Image className="template-thumbnail" src={`/api/pictures/${template.template_id}`} alt={`Preview of ${template.name}`} width={88} height={64} unoptimized /><div><strong>{template.name}</strong><span>{template.official_caption ? template.official_caption : <span className="status-notice status-error">Missing official caption</span>}</span></div><button className="icon-button" disabled={busy || !canWrite || !template.official_caption} type="button" title={template.official_caption ? `Add ${template.name}` : `${template.name} needs an official caption before it can be added`} aria-label={`Add ${template.name}`} onClick={() => void roundCommand({ action: "add", templateId: template.template_id })}><Plus aria-hidden="true" /></button></article>)}</div></section>}</div>
           </div>
         </section>
         <aside className="dashboard-rail">

@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { getHostParty } from "@/lib/host/parties";
 import { getHost } from "@/lib/host/session";
-import { getHostPartyLobby, openPartyLobby, rotatePartyCode, setPartyJoining, setPartyMemberAccess } from "@/lib/player/parties";
+import { openPartyLobby, rotatePartyCode, setPartyJoining, setPartyMemberAccess } from "@/lib/player/parties";
 import { publishLobbyInvalidation } from "@/lib/realtime/lobby-invalidation";
 
 const commandSchema = z.object({ commandId: z.string().uuid(), expectedRevision: z.number().int().nonnegative() }).strict();
@@ -11,14 +10,6 @@ const patchSchema = z.discriminatedUnion("action", [
     commandSchema.extend({ action: z.literal("set-member-access"), memberId: z.string().uuid(), accessStatus: z.enum(["joined", "removed"]) }).strict(),
     commandSchema.extend({ action: z.literal("rotate-code") }).strict(),
 ]);
-
-export async function GET(_request: Request, context: { params: Promise<{ partyId: string }> }) {
-    const host = await getHost();
-    if (!host) return NextResponse.json({ error: "not_found" }, { status: 404 });
-    const { partyId } = await context.params;
-    const [party, roster] = await Promise.all([getHostParty(host.id, partyId), getHostPartyLobby(host.id, partyId)]);
-    return party ? NextResponse.json({ party, roster }) : NextResponse.json({ error: "not_found" }, { status: 404 });
-}
 
 export async function POST(request: Request, context: { params: Promise<{ partyId: string }> }) {
     const host = await getHost();
