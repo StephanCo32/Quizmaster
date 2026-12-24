@@ -14,7 +14,18 @@ test("a removed Player is told so and can be let back in", async ({ browser }) =
     await host.locator(".dialog-actions .broadcast-action").click();
     await expect(anna.getByRole("heading", { name: "You are out of this Party" })).toBeVisible();
 
+    const playUrl = anna.url();
+
+    // The open game page comes back by itself.
+    const second = await join(room, party.party_code, "Ben");
+    await host.getByRole("button", { name: "Remove Ben" }).click();
+    await host.locator(".dialog-actions .broadcast-action").click();
+    await expect(second.getByRole("heading", { name: "You are out of this Party" })).toBeVisible();
+    await host.getByRole("button", { name: "Let Ben back in" }).click();
+    await expect(second.getByRole("heading", { name: "Ready up" })).toBeVisible();
+
     await host.getByRole("button", { name: "Let Anna back in" }).click();
+    await visit(anna, playUrl);
     await expect(anna.getByRole("heading", { name: "Ready up" })).toBeVisible();
     await expect(host.getByRole("button", { name: "Remove Anna" })).toBeVisible();
 
