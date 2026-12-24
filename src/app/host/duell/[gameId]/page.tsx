@@ -3,7 +3,8 @@ import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { DuelAdminShell } from "@/components/duel/admin-shell";
 import { GameControl } from "@/components/duel/game-control";
-import { getGame, listQuestions } from "@/lib/duel/store";
+import { categoryNames } from "@/lib/duel/questions";
+import { getGame, listCategories, listQuestions } from "@/lib/duel/store";
 import { getHost } from "@/lib/host/session";
 
 export const metadata: Metadata = { title: "Spielleitung · Duell um die Geld" };
@@ -13,7 +14,7 @@ export default async function DuelControlPage({ params }: { params: Promise<{ ga
     if (!id.success) notFound();
     const host = await getHost();
     if (!host) redirect(`/host?next=/host/duell/${id.data}`);
-    const [game, questions] = await Promise.all([getGame(id.data, host.id), listQuestions(host.id)]);
+    const [game, questions, categories] = await Promise.all([getGame(id.data, host.id), listQuestions(host.id), listCategories(host.id)]);
     if (!game) notFound();
-    return <DuelAdminShell><GameControl initialGame={game} questions={questions} /></DuelAdminShell>;
+    return <DuelAdminShell><GameControl initialGame={game} questions={questions} categoryNames={categoryNames(categories, questions)} /></DuelAdminShell>;
 }

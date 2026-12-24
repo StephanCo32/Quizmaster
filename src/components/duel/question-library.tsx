@@ -3,13 +3,42 @@
 import { Pencil, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { parseQuestionCsv, parseQuestionLines, SAMPLE_QUESTIONS, toQuestionCsv, type QuestionInput } from "@/lib/duel/questions";
+import { categoryNames, parseQuestionCsv, parseQuestionLines, SAMPLE_QUESTIONS, toQuestionCsv, type QuestionInput } from "@/lib/duel/questions";
 import type { DuelQuestionRow } from "@/lib/supabase/database.types";
 import { duelRequest } from "./request";
 
 const EMPTY = { prompt: "", answer: "", unit: "", category: "", hints: "" };
 
-export function QuestionLibrary({ initialQuestions }: { initialQuestions: DuelQuestionRow[] }) {
+function Categories({ names, counts, busy, change }: { names: string[]; counts: Map<string, number>; busy: boolean; change: (from?: string, to?: string) => Promise<boolean> }) {
+    const [name, setName] = useState("");
+    const [removing, setRemoving] = useState<string | null>(null);
+    function rename(from: string) {
+        const to = window.prompt("Neuer Name der Kategorie:", from)?.trim();
+        if (to && to !== from) void change(from, to.slice(0, 60));
+    }
+    return (
+        <div className="broadcast-panel duel-form">
+            <h2>Kategorien ({names.length})</h2>
+            <form className="duel-buttons" onSubmit={(event) => { event.preventDefault(); if (name.trim()) void change(undefined, name.trim()).then((saved) => { if (saved) setName(""); }); }}>
+                <input aria-label="Neue Kategorie" placeholder="Neue Kategorie" maxLength={60} value={name} onChange={(event) => setName(event.target.value)} />
+                <button className="broadcast-action" type="submit" disabled={busy || !name.trim()}>Anlegen</button>
+            </form>
+            <ul className="duel-list">
+                {names.map((category) => (
+                    <li key={category}>
+                        <div><strong>{category}</strong><span>{counts.get(category) ?? 0} Fragen</span></div>
+                        <button className="icon-button" type="button" aria-label={`Umbenennen: ${category}`} disabled={busy} onClick={() => rename(category)}><Pencil aria-hidden="true" /></button>
+                        <button className="icon-button" type="button" aria-label={`Kategorie löschen: ${category}`} disabled={busy} onClick={() => setRemoving(category)}><Trash2 aria-hidden="true" /></button>
+                    </li>
+                ))}
+            </ul>
+            {removing && <ConfirmDialog title="Kategorie löschen?" message={`${removing}: Die Fragen bleiben, sie haben dann keine Kategorie.`} confirmLabel="Löschen" onClose={() => setRemoving(null)} onConfirm={() => { void change(removing); setRemoving(null); }} />}
+        </div>
+    );
+}
+
+export function QuestionLibrary({ initialQuestions, initialCategories }: { initialQuestions: DuelQuestionRow[]; initialCategories: string[] }) {
+    const [defined, setDefined] = useState(initialCategories);
     const [questions, setQuestions] = useState(initialQuestions);
     const [form, setForm] = useState(EMPTY);
     const [editingId, setEditingId] = useState<string | null>(null);
@@ -26,6 +55,22 @@ export function QuestionLibrary({ initialQuestions }: { initialQuestions: DuelQu
             const result = await duelRequest<{ questions: DuelQuestionRow[] }>(url, method, body);
             setQuestions(result.questions);
             setMessage(success);
+            return true;
+        } catch (error) {
+            setMessage((error as Error).message);
+            return false;
+        } finally {
+            setBusy(false);
+        }
+    }
+
+    async function changeCategory(from?: string, to?: string) {
+        setBusy(true);
+        setMessage(null);
+        try {
+            const result = await duelRequest<{ categories: string[]; questions: DuelQuestionRow[] }>("/api/duel/categories", "POST", { from, to });
+            setDefined(result.categories);
+            setQuestions(result.questions);
             return true;
         } catch (error) {
             setMessage((error as Error).message);
@@ -94,6 +139,9 @@ export function QuestionLibrary({ initialQuestions }: { initialQuestions: DuelQu
     const field = (name: keyof typeof EMPTY) => ({ value: form[name], onChange: (event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [name]: event.target.value }) });
     const needle = filter.trim().toLowerCase();
     const visible = questions.filter((question) => !needle || `${question.prompt} ${question.category}`.toLowerCase().includes(needle));
+    const names = categoryNames(defined, questions);
+    const counts = new Map<string, number>();
+    for (const question of questions) counts.set(question.category, (counts.get(question.category) ?? 0) + 1);
     const known = new Set(questions.map((question) => question.prompt));
     const newSamples = SAMPLE_QUESTIONS.filter((question) => !known.has(question.prompt));
 
@@ -106,7 +154,8 @@ export function QuestionLibrary({ initialQuestions }: { initialQuestions: DuelQu
                     <div className="duel-form-row">
                         <label>Antwort<input required maxLength={100} {...field("answer")} /></label>
                         <label>Einheit<input maxLength={40} placeholder="Meter, Jahre ..." {...field("unit")} /></label>
-                        <label>Kategorie<input maxLength={60} {...field("category")} /></label>
+                        <label>Kategorie<input maxLength={60} list="duel-categories" {...field("category")} /></label>
+                        <datalist id="duel-categories">{names.map((name) => <option key={name} value={name} />)}</datalist>
                     </div>
                     <label>Hinweise (einer pro Zeile, höchstens 6, in der Reihenfolge des Aufdeckens)<textarea rows={3} {...field("hints")} /></label>
                     <div className="duel-buttons">
@@ -114,6 +163,7 @@ export function QuestionLibrary({ initialQuestions }: { initialQuestions: DuelQu
                         {editingId && <button className="back-link" type="button" onClick={() => { setEditingId(null); setForm(EMPTY); }}>Abbrechen</button>}
                     </div>
                 </form>
+                <Categories names={names} counts={counts} busy={busy} change={changeCategory} />
                 <div className="broadcast-panel duel-form">
                     <h2>CSV-Datei</h2>
                     <p className="duel-tile-note">Eine Zeile pro Frage. Spalten: Frage, Antwort, Einheit, Kategorie, Hinweis 1 bis 6. In Excel als „CSV“ speichern.</p>

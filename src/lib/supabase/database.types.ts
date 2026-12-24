@@ -209,6 +209,12 @@ export type Database = {
                 Update: Partial<Omit<DuelQuestionRow, "id" | "created_at">>;
                 Relationships: [];
             };
+            duel_categories: {
+                Row: { host_id: string; name: string };
+                Insert: { host_id: string; name: string };
+                Update: { name?: string };
+                Relationships: [];
+            };
             duel_games: {
                 Row: DuelGameRow;
                 Insert: Pick<DuelGameRow, "host_id" | "title" | "state">;

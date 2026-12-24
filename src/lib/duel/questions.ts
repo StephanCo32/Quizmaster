@@ -111,3 +111,7 @@ export function toQuestionCsv(questions: QuestionInput[]) {
     const rows = questions.map((question) => [question.prompt, question.answer, question.unit, question.category, ...Array.from({ length: 6 }, (_, index) => question.hints[index] ?? "")]);
     return `\uFEFF${[CSV_HEADER, ...rows].map((row) => row.map(cell).join(";")).join("\r\n")}\r\n`;
 }
+
+export function categoryNames(defined: string[], questions: { category: string }[]) {
+    return [...new Set([...defined, ...questions.map((question) => question.category)].filter(Boolean))].sort((a, b) => a.localeCompare(b, "de"));
+}

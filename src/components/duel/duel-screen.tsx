@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { formatMoney, isOut, type DuelScreen } from "@/lib/duel/game";
+import { DUEL_COLORS, formatMoney, isOut, type DuelScreen } from "@/lib/duel/game";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
 import { useCountdown } from "@/lib/ui/use-countdown";
 import { useGameSounds } from "@/lib/ui/use-game-sounds";
@@ -29,6 +29,32 @@ function useFitToStage(content: unknown) {
         return () => window.removeEventListener("resize", fit);
     }, [content]);
     return ref;
+}
+
+// The result is already decided; the wheel only turns until the pointer rests on it.
+function Wheel({ segments, index }: { segments: string[]; index: number }) {
+    const size = 360 / segments.length;
+    const point = (angle: number) => `${100 * Math.sin((angle * Math.PI) / 180)} ${-100 * Math.cos((angle * Math.PI) / 180)}`;
+    // The last slice must not have the colour of the first one next to it.
+    const color = (at: number) => DUEL_COLORS[at === segments.length - 1 && at % DUEL_COLORS.length === 0 && at > 0 ? 1 : at % DUEL_COLORS.length];
+    return (
+        <div className="duel-wheel" role="img" aria-label="Glücksrad">
+            <div className="duel-wheel-disc">
+                <svg viewBox="-104 -104 208 208" style={{ "--turn": `${360 * 6 - (index + 0.5) * size}deg` } as React.CSSProperties}>
+                    {segments.map((name, at) => (
+                        <g key={name}>
+                            {segments.length === 1
+                                ? <circle r={100} fill={color(at)} />
+                                : <path d={`M0 0 L${point(at * size)} A100 100 0 ${size > 180 ? 1 : 0} 1 ${point((at + 1) * size)} Z`} fill={color(at)} stroke="#1b1330" strokeWidth={1.5} />}
+                            <text transform={`rotate(${(at + 0.5) * size - 90})`} x={58} textAnchor="middle" dominantBaseline="middle" fontSize={segments.length > 10 ? 7 : 9}>{name.length > 15 ? `${name.slice(0, 14)}…` : name}</text>
+                        </g>
+                    ))}
+                    <circle r={14} fill="#1b1330" />
+                </svg>
+            </div>
+            <p className="duel-wheel-result">{segments[index]}</p>
+        </div>
+    );
 }
 
 export function DuelScreenView({ gameId, initialScreen }: { gameId: string; initialScreen: DuelScreen }) {
@@ -98,8 +124,11 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
                             <h1>{ranking.filter((player) => player.money === ranking[0].money).map((player) => player.name).join(" & ")}</h1>
                             <ol>{ranking.map((player) => <li key={player.id} style={{ borderLeftColor: player.color }}><span>{player.name}</span><strong>{formatMoney(player.money)}</strong></li>)}</ol>
                         </div>
+                    ) : screen.wheel ? (
+                        <Wheel key={screen.wheel.key} segments={screen.wheel.segments} index={screen.wheel.index} />
                     ) : question ? (
                         <>
+                            {screen.category && <p className="duel-category">{screen.category}</p>}
                             <h1 className={question.prompt.length > 90 ? "duel-question duel-question-long" : "duel-question"}>{question.prompt}</h1>
                             {question.hints.length > 0 && (
                                 <ol className="duel-hints">
@@ -108,7 +137,7 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
                             )}
                         </>
                     ) : (
-                        <h1 className="duel-question duel-idle">{screen.roundNumber === 0 ? screen.title : "Gleich geht's weiter"}</h1>
+                        <h1 className="duel-question duel-idle">{screen.category ?? (screen.roundNumber === 0 ? screen.title : "Gleich geht's weiter")}</h1>
                     )}
                     <div className="duel-bottom">
                         {screen.timerEndsAt && secondsLeft !== null && <p className={secondsLeft <= 5 ? "duel-countdown duel-countdown-low" : "duel-countdown"} role="timer">{secondsLeft > 0 ? secondsLeft : "Stifte weg!"}</p>}

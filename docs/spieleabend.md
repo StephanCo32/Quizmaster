@@ -6,7 +6,8 @@
 2. Für das Bildunterschriften-Spiel: unter `/host/templates` eigene Fotos hochladen (oder einen
    Bild-Link einfügen) und je eine offizielle Unterschrift dazu schreiben.
 3. Für das Duell um die Geld: unter `/host/duell/fragen` Fragen anlegen, importieren oder die
-   Beispielfragen laden. „Alle als CSV sichern“ speichert die Bibliothek.
+   Beispielfragen laden. „Alle als CSV sichern“ speichert die Bibliothek. Unter „Kategorien“
+   legst du eigene an, benennst sie um oder löschst sie.
    Für viele Fragen auf einmal: „Vorlage herunterladen“, in Excel ausfüllen (eine Frage pro Zeile,
    Spalten Frage, Antwort, Einheit, Kategorie, Hinweis 1 bis 6), als CSV speichern und
    „CSV importieren“. Bereits vorhandene Fragen werden übersprungen.
@@ -39,6 +40,13 @@ Geht jemand früher, entfernt der Host die Person; die Runde läuft ohne sie wei
 Die Spieler brauchen nur Stift, Zettel oder Tafel und Spielgeld. Kein Handy.
 
 1. Unter `/host/duell` Namen und Startgeld eintragen. Die Namen vom letzten Mal stehen schon da.
+   Dort wählst du auch, welche Kategorien dabei sind, welche Chips benutzt werden und was sie
+   wert sind. Voreingestellt: Weiß 1, Rot 5, Blau 10, Grün 25, Schwarz 100. Lila (500) und
+   Gelb (1000) kannst du dazunehmen. Beides lässt sich im
+   Spiel unter „Kategorien und Chips“ ändern.
+   Vor jeder Frage sucht der Spieler eine Kategorie aus, oder du drückst **Glücksrad drehen**.
+   Die Frage kommt zufällig aus den noch offenen dieser Kategorie. Gesetzte Chips tippst du am
+   Spielerfeld an.
 2. „Anzeige öffnen“ und das Fenster auf den Fernseher ziehen.
 3. Pro Frage:
    - Frage auswählen und „Frage zeigen“, bei Bedarf „Von allen einziehen“ (Grundeinsatz).

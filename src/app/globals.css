@@ -1502,6 +1502,32 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 @media (prefers-reduced-motion: reduce) { .duel-hints li, .duel-answer, .duel-money, .duel-screen .duel-finale h1 { animation: none; } }
 @media (max-aspect-ratio: 1/1) { .duel-players { flex-wrap: wrap; padding: 0; } .duel-players li { flex-basis: 40%; max-width: 48%; } .duel-table { border-radius: 40px; } .duel-felt { padding: 3vh 6vw; } }
 
+.duel-category { margin: 0; color: var(--gold); font-size: clamp(14px, 1.3vw, 26px); font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; }
+.duel-wheel { display: grid; justify-items: center; gap: 1.5vh; width: 100%; }
+.duel-wheel-disc { position: relative; width: min(46vh, 90%); aspect-ratio: 1; }
+.duel-wheel-disc::before { content: ""; position: absolute; top: -4px; left: 50%; z-index: 1; border: 2.2vh solid transparent; border-top: 4.4vh solid #fff; border-bottom: 0; transform: translateX(-50%); filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.7)); }
+.duel-wheel svg { width: 100%; height: 100%; transform: rotate(var(--turn)); animation: duel-spin 4.5s cubic-bezier(0.15, 0.7, 0.1, 1); }
+.duel-wheel text { fill: #1b1330; font-family: var(--font-body); font-weight: 800; }
+.duel-wheel-result { margin: 0; padding: 0.4vh 2.4vw; color: var(--on-accent); background: var(--gold); border-radius: 999px; font-family: var(--font-display); font-size: clamp(24px, 3vw, 60px); font-weight: 800; animation: duel-appear 0.5s 4.4s backwards; }
+@keyframes duel-spin { from { transform: rotate(0deg); } }
+@keyframes duel-appear { from { opacity: 0; transform: scale(0.7); } }
+@media (prefers-reduced-motion: reduce) { .duel-wheel svg, .duel-wheel-result { animation: none; } }
+.duel-categories { display: grid; gap: 10px; }
+.duel-categories p { margin: 0; color: var(--muted); }
+.duel-categories small { opacity: 0.6; }
+.duel-fieldset { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.duel-fieldset legend { margin-bottom: 8px; font-weight: 700; }
+.duel-admin .duel-toggle[aria-pressed="false"] { opacity: 0.45; text-decoration: line-through; }
+.duel-chip-values { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.duel-chip-values > div { display: grid; gap: 6px; }
+.duel-chip-values label { justify-items: center; }
+.duel-chip-values input[type="number"] { width: 100%; text-align: center; }
+.duel-chip-values input[type="checkbox"] { width: auto; margin: 0; }
+.duel-chip-off .duel-token { opacity: 0.3; }
+.duel-token { display: inline-grid; place-items: center; width: 44px; height: 44px; font-size: 13px; font-weight: 800; border: 4px dashed rgb(255 255 255 / 0.85); border-radius: 50%; outline: 1px solid rgb(255 255 255 / 0.35); }
+.duel-chip-values .duel-token { width: 30px; height: 30px; }
+.duel-chip-button { display: inline-grid; place-items: center; padding: 2px; background: none; border: 0; border-radius: 50%; cursor: pointer; }
+.duel-chip-button:active { transform: scale(0.9); }
 .duel-nav { display: flex; flex-wrap: wrap; gap: 8px; }
 .duel-nav a.back-link { margin: 0; padding: 8px 12px; }
 .duel-admin a.broadcast-brand { text-decoration: none; color: inherit; }
@@ -1549,8 +1575,7 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 .duel-wide { justify-content: center; width: 100% !important; }
 .duel-admin .duel-tile button { touch-action: manipulation; }
 .duel-admin .duel-tile button.back-link { justify-content: center; margin: 0; }
-.duel-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-.duel-admin .duel-chips button.back-link { width: 100%; min-height: 44px; padding: 6px 2px; font-weight: 800; }
+.duel-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
 .duel-custom { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; }
 .duel-admin .duel-custom input { min-width: 0; padding: 8px 10px; }
 .duel-admin .duel-tile button.duel-fold { margin-top: auto; color: var(--danger); border-color: var(--danger); }

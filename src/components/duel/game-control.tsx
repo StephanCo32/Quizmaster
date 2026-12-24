@@ -3,12 +3,13 @@
 import { Flag, MonitorUp, Timer, Undo2 } from "lucide-react";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { applyDuelAction, type DuelAction, type DuelPlayer, type DuelState, type RoundQuestion } from "@/lib/duel/game";
+import { applyDuelAction, DEFAULT_CHIPS, type DuelAction, type DuelPlayer, type DuelState, type RoundQuestion } from "@/lib/duel/game";
 import type { DuelQuestionRow } from "@/lib/supabase/database.types";
 import { useCountdown } from "@/lib/ui/use-countdown";
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
 import { MoneyBoard } from "./money-board";
 import { duelRequest } from "./request";
+import { GameSettings } from "./settings";
 
 type Game = { id: string; title: string; state: DuelState; revision: number };
 
@@ -75,7 +76,7 @@ function useDuelGame(initialGame: Game, questions: DuelQuestionRow[]) {
     function act(action: DuelAction) {
         setError(null);
         const found = action.type === "select-question" ? questions.find((question) => question.id === action.questionId) : undefined;
-        const question: RoundQuestion | undefined = found && { questionId: found.id, prompt: found.prompt, answer: found.answer, unit: found.unit, hints: found.hints };
+        const question: RoundQuestion | undefined = found && { questionId: found.id, prompt: found.prompt, answer: found.answer, unit: found.unit, hints: found.hints, category: found.category };
         try {
             show({ ...shown.current, state: applyDuelAction(shown.current.state, action, question) });
         } catch (failure) {
@@ -89,7 +90,7 @@ function useDuelGame(initialGame: Game, questions: DuelQuestionRow[]) {
     return { game, saving, offline, error, setError, act };
 }
 
-export function GameControl({ initialGame, questions }: { initialGame: Game; questions: DuelQuestionRow[] }) {
+export function GameControl({ initialGame, questions, categoryNames }: { initialGame: Game; questions: DuelQuestionRow[]; categoryNames: string[] }) {
     const { game, saving, offline, error, setError, act } = useDuelGame(initialGame, questions);
     const [filter, setFilter] = useState("");
     useStayAwake(() => undefined);
@@ -110,13 +111,32 @@ export function GameControl({ initialGame, questions }: { initialGame: Game; que
     const unused = matching.filter((question) => !state.usedQuestionIds.includes(question.id));
     const used = matching.filter((question) => state.usedQuestionIds.includes(question.id));
 
+    const inGame = (category: string) => !state.categories || state.categories.includes(category);
+    const open = questions.filter((question) => !state.usedQuestionIds.includes(question.id) && (!state.categories || inGame(question.category)));
+    const drawable = categoryNames.filter(inGame).map((name) => ({ name, questions: open.filter((question) => question.category === name) }));
+    const segments = drawable.filter((entry) => entry.questions.length > 0).map((entry) => entry.name);
+
+    function draw(category: string, wheel?: string[]) {
+        const pool = open.filter((question) => question.category === category);
+        act({ type: "select-question", questionId: pickRandom(pool).id, wheel });
+    }
+
     const picker = (
         <div className="broadcast-panel duel-form">
             <div className="duel-title-row">
                 <h2>Frage auswählen ({unused.length} offen)</h2>
-                <button className="back-link" type="button" disabled={pot > 0 || unused.length === 0} onClick={() => act({ type: "select-question", questionId: pickRandom(unused).id })}>Zufällige Frage</button>
+                <button className="back-link" type="button" disabled={pot > 0 || open.length === 0} onClick={() => act({ type: "select-question", questionId: pickRandom(open).id })}>Zufällige Frage</button>
             </div>
             {pot > 0 && <p>Erst den Topf verteilen oder zurückgeben.</p>}
+            {drawable.length > 0 && (
+                <div className="duel-categories">
+                    <p>Frag den Spieler: Kategorie selbst wählen oder das Glücksrad?</p>
+                    <button className="broadcast-action" type="button" disabled={pot > 0 || segments.length === 0} onClick={() => draw(pickRandom(segments), segments)}>Glücksrad drehen</button>
+                    <div className="duel-buttons" role="group" aria-label="Kategorie wählen">
+                        {drawable.map((entry) => <button className="back-link" type="button" key={entry.name} disabled={pot > 0 || entry.questions.length === 0} onClick={() => draw(entry.name)}>{entry.name} <small>{entry.questions.length}</small></button>)}
+                    </div>
+                </div>
+            )}
             <input aria-label="Fragen suchen" placeholder="Suchen (Frage oder Kategorie) ..." value={filter} onChange={(event) => setFilter(event.target.value)} />
             <ul className="duel-list duel-picker">
                 {[...unused, ...used].map((question) => (
@@ -145,7 +165,7 @@ export function GameControl({ initialGame, questions }: { initialGame: Game; que
             <div className="duel-control">
                 {round && (
                     <div className="broadcast-panel duel-form duel-live-question">
-                        <span className="rail-label">Frage {state.roundNumber} · {round.questionShown ? "auf der Anzeige" : "noch verdeckt"}</span>
+                        <span className="rail-label">Frage {state.roundNumber}{round.category && ` · ${round.category}`} · {round.questionShown ? "auf der Anzeige" : round.wheel ? "Glücksrad dreht auf der Anzeige" : "noch verdeckt"}</span>
                         <h2>{round.prompt}</h2>
                         <p className="duel-secret">Antwort: <strong>{round.answer} {round.unit}</strong>{round.answerShown ? " (aufgedeckt)" : " (nur du siehst das)"}</p>
                         <ol className="duel-hint-list">
@@ -168,7 +188,8 @@ export function GameControl({ initialGame, questions }: { initialGame: Game; que
                     </div>
                 )}
                 {(!round || (round.answerShown && pot === 0)) && picker}
-                <MoneyBoard players={state.players} pot={pot} round={round} roundNumber={state.roundNumber} act={act} correctMoney={correctMoney} />
+                <MoneyBoard chips={state.chips ?? DEFAULT_CHIPS} players={state.players} pot={pot} round={round} roundNumber={state.roundNumber} act={act} correctMoney={correctMoney} />
+                <GameSettings names={categoryNames} categories={state.categories} chips={state.chips ?? DEFAULT_CHIPS} act={act} />
             </div>
         </>
     );

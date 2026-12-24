@@ -4,6 +4,24 @@ import { z } from "zod";
 export const DUEL_COLORS = ["#f895c4", "#75e6b5", "#f6dc6f", "#7cc4ff", "#ff9f68", "#c3a6ff", "#ff6b6b", "#a8e05f"];
 const HISTORY_LIMIT = 60;
 
+// The usual poker chips with their classic values. A stored value of 0 means the colour is not in play.
+export const CHIP_COLORS = [
+    { name: "Weiß", fill: "#f4f1ea", ink: "#1b1330", value: 1 },
+    { name: "Rot", fill: "#c22f45", ink: "#ffffff", value: 5 },
+    { name: "Blau", fill: "#2553c7", ink: "#ffffff", value: 10 },
+    { name: "Grün", fill: "#1f8a55", ink: "#ffffff", value: 25 },
+    { name: "Schwarz", fill: "#17141f", ink: "#ffffff", value: 100 },
+    { name: "Lila", fill: "#6c35b5", ink: "#ffffff", value: 500 },
+    { name: "Gelb", fill: "#f2c230", ink: "#1b1330", value: 1000 },
+];
+// Purple and yellow are there for whoever wants them.
+export const DEFAULT_CHIPS = CHIP_COLORS.map((chip) => (chip.value <= 100 ? chip.value : 0));
+
+// Smallest value first, as the chips lie on the table.
+export function chipsInPlay(values: number[] = DEFAULT_CHIPS) {
+    return CHIP_COLORS.map((chip, index) => ({ ...chip, value: values[index] ?? 0 })).filter((chip) => chip.value > 0).sort((a, b) => a.value - b.value);
+}
+
 export type DuelPlayer = { id: string; name: string; color: string; money: number; stake: number; folded: boolean; guess?: string };
 
 export type DuelRound = {
@@ -12,6 +30,9 @@ export type DuelRound = {
     answer: string;
     unit: string;
     hints: string[];
+    category?: string;
+    // Set when the wheel chose the category: its segments, for the screen to spin.
+    wheel?: string[];
     hintsShown: number;
     questionShown: boolean;
     answerShown: boolean;
@@ -27,13 +48,20 @@ export type DuelSnapshot = {
     finished?: boolean;
 };
 
-export type DuelState = DuelSnapshot & { history: DuelSnapshot[] };
+// Settings stay outside the history, so that "undo" never changes them. No categories means all.
+export type DuelSettings = { categories?: string[]; chips?: number[] };
+export type DuelState = DuelSnapshot & DuelSettings & { history: DuelSnapshot[] };
 
 const id = z.string().uuid();
 const amount = z.number().int().min(0).max(1_000_000_000);
+export const categoryName = z.string().trim().min(1).max(60);
+export const categorySelection = z.array(categoryName).min(1).max(100);
+export const chipValues = z.array(amount.max(1_000_000)).length(CHIP_COLORS.length);
 
 export const duelActionSchema = z.discriminatedUnion("type", [
-    z.object({ type: z.literal("select-question"), questionId: id }),
+    z.object({ type: z.literal("select-question"), questionId: id, wheel: z.array(categoryName).min(1).max(100).optional() }),
+    z.object({ type: z.literal("set-categories"), categories: categorySelection.nullable() }),
+    z.object({ type: z.literal("set-chips"), chips: chipValues }),
     z.object({ type: z.literal("show-question") }),
     z.object({ type: z.literal("show-hint") }),
     z.object({ type: z.literal("hide-hint") }),
@@ -53,12 +81,13 @@ export const duelActionSchema = z.discriminatedUnion("type", [
 ]);
 
 export type DuelAction = z.infer<typeof duelActionSchema>;
-export type RoundQuestion = Pick<DuelRound, "questionId" | "prompt" | "answer" | "unit" | "hints">;
+export type RoundQuestion = Pick<DuelRound, "questionId" | "prompt" | "answer" | "unit" | "hints" | "category">;
 
 export class DuelRuleError extends Error {}
 
-export function createDuelState(names: string[], startMoney: number, newId: () => string): DuelState {
+export function createDuelState(names: string[], startMoney: number, newId: () => string, settings: DuelSettings = {}): DuelState {
     return {
+        ...settings,
         players: names.map((name, index) => ({ id: newId(), name, color: DUEL_COLORS[index % DUEL_COLORS.length], money: startMoney, stake: 0, folded: false })),
         round: null,
         roundNumber: 0,
@@ -122,16 +151,19 @@ function clearedRound(players: DuelPlayer[]) {
     return clearedBets(players).map((player) => ({ ...player, guess: "" }));
 }
 
-function step(state: DuelSnapshot, action: Exclude<DuelAction, { type: "undo" }>, question?: RoundQuestion): DuelSnapshot {
+type Move = Exclude<DuelAction, { type: "undo" | "set-categories" | "set-chips" }>;
+
+function step(state: DuelSnapshot, action: Move, question?: RoundQuestion): DuelSnapshot {
     switch (action.type) {
         case "select-question": {
             if (!question) throw new DuelRuleError("Frage nicht gefunden.");
             if (state.pot > 0) throw new DuelRuleError("Erst den Topf verteilen oder zurückgeben.");
+            if (action.wheel && !action.wheel.includes(question.category ?? "")) throw new DuelRuleError("Diese Frage passt nicht zur Kategorie.");
             return {
                 ...state,
                 players: clearedRound(state.players),
                 finished: false,
-                round: { ...question, hintsShown: 0, questionShown: false, answerShown: false },
+                round: { ...question, wheel: action.wheel, hintsShown: 0, questionShown: false, answerShown: false },
                 roundNumber: state.round && !state.round.questionShown ? state.roundNumber : state.roundNumber + 1,
                 usedQuestionIds: state.usedQuestionIds.includes(question.questionId) ? state.usedQuestionIds : [...state.usedQuestionIds, question.questionId],
             };
@@ -206,13 +238,16 @@ function step(state: DuelSnapshot, action: Exclude<DuelAction, { type: "undo" }>
 }
 
 export function applyDuelAction(state: DuelState, action: DuelAction, question?: RoundQuestion): DuelState {
-    const { history, ...current } = state;
+    const { history, categories, chips, ...current } = state;
+    const settings = { categories, chips };
+    if (action.type === "set-categories") return { ...state, categories: action.categories ?? undefined };
+    if (action.type === "set-chips") return { ...state, chips: action.chips };
     if (action.type === "undo") {
         const previous = history.at(-1);
         if (!previous) throw new DuelRuleError("Nichts zum Rückgängigmachen.");
-        return { ...previous, history: history.slice(0, -1) };
+        return { ...previous, ...settings, history: history.slice(0, -1) };
     }
-    return { ...step(current, action, question), history: [...history, current].slice(-HISTORY_LIMIT) };
+    return { ...step(current, action, question), ...settings, history: [...history, current].slice(-HISTORY_LIMIT) };
 }
 
 export type DuelScreen = {
@@ -223,6 +258,9 @@ export type DuelScreen = {
     players: DuelPlayer[];
     question: { prompt: string; unit: string; hints: string[]; answer: string | null } | null;
     closestIds: string[];
+    category: string | null;
+    // Only until the question is up: the wheel to spin and where it stops.
+    wheel: { key: string; segments: string[]; index: number } | null;
     timerEndsAt: string | null;
     finished: boolean;
 };
@@ -238,6 +276,9 @@ export function toDuelScreen(title: string, revision: number, state: DuelState):
         // Written answers are secret until the right one is out.
         players: state.players.map((player) => ({ ...player, guess: round?.answerShown ? player.guess ?? "" : "" })),
         closestIds: round?.answerShown ? closestIds(state.players, round.answer) : [],
+        // After a spin the category stays with the wheel until the question is shown.
+        category: round && (round.questionShown || !round.wheel) ? round.category || null : null,
+        wheel: round?.wheel && !round.questionShown ? { key: round.questionId, segments: round.wheel, index: round.wheel.indexOf(round.category ?? "") } : null,
         timerEndsAt: round?.timerEndsAt ?? null,
         finished: state.finished ?? false,
         question: round?.questionShown

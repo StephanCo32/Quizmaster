@@ -5,11 +5,15 @@ import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { DEFAULT_CHIPS } from "@/lib/duel/game";
 import { duelRequest } from "./request";
+import { CategoryChoice, ChipValues } from "./settings";
 
 type Game = { id: string; title: string; summary: string };
 
-export function GameList({ initialGames, questionCount, lastNames }: { initialGames: Game[]; questionCount: number; lastNames: string }) {
+export function GameList({ initialGames, questionCount, lastNames, categoryNames, lastChips }: { initialGames: Game[]; questionCount: number; lastNames: string; categoryNames: string[]; lastChips?: number[] }) {
+    const [categories, setCategories] = useState<string[] | undefined>(undefined);
+    const [chips, setChips] = useState(lastChips ?? DEFAULT_CHIPS);
     const router = useRouter();
     const [games, setGames] = useState(initialGames);
     const [title, setTitle] = useState("Spieleabend");
@@ -27,7 +31,7 @@ export function GameList({ initialGames, questionCount, lastNames }: { initialGa
         setBusy(true);
         setMessage(null);
         try {
-            const { gameId } = await duelRequest<{ gameId: string }>("/api/duel/games", "POST", { title, names: players, startMoney: Number(startMoney) });
+            const { gameId } = await duelRequest<{ gameId: string }>("/api/duel/games", "POST", { title, names: players, startMoney: Number(startMoney), categories, chips });
             router.push(`/host/duell/${gameId}`);
         } catch (error) {
             setMessage((error as Error).message);
@@ -52,6 +56,8 @@ export function GameList({ initialGames, questionCount, lastNames }: { initialGa
                 <label>Titel<input required maxLength={80} value={title} onChange={(event) => setTitle(event.target.value)} /></label>
                 <label>Spieler (ein Name pro Zeile)<textarea required rows={6} value={names} onChange={(event) => setNames(event.target.value)} /></label>
                 <label>Startgeld in €<input required type="number" min={1} max={1000000} value={startMoney} onChange={(event) => setStartMoney(event.target.value)} /></label>
+                <CategoryChoice names={categoryNames} selected={categories} onChange={setCategories} />
+                <ChipValues values={chips} onChange={setChips} />
                 {message && <p className="status-notice status-error" role="alert">{message}</p>}
                 <button className="broadcast-action" type="submit" disabled={busy}>Spiel starten ({players.length} Spieler)</button>
             </form>
