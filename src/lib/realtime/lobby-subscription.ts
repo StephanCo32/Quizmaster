@@ -38,9 +38,40 @@ export function subscribeToLobby(options: LobbySubscriptionOptions) {
     let pendingRevision: number | null = null;
     let newestRevision = options.getRevision();
     let disposed = false;
+    let subscribed = false;
+    let reported: LobbyConnectionState | null = null;
+    let retry: ReturnType<typeof setTimeout> | null = null;
+    let failures = 0;
 
     function setConnectionState(state: LobbyConnectionState) {
-        if (!disposed) options.onConnectionState(state);
+        if (disposed || state === reported) return;
+        reported = state;
+        options.onConnectionState(state);
+    }
+
+    function stopRetrying() {
+        if (retry !== null) clearTimeout(retry);
+        retry = null;
+    }
+
+    // One lost read on a shaky Wi-Fi must not lock the buttons until somebody reloads.
+    function sync() {
+        return refetch().then(
+            () => {
+                failures = 0;
+                stopRetrying();
+                if (subscribed) setConnectionState("connected");
+            },
+            () => {
+                setConnectionState("disconnected");
+                // While the channel is down, its return triggers the next read.
+                if (disposed || !subscribed || retry !== null) return;
+                retry = setTimeout(() => {
+                    retry = null;
+                    void sync();
+                }, Math.min(2000 * 2 ** failures++, 15_000));
+            },
+        );
     }
 
     function scheduleRefresh() {
@@ -51,7 +82,7 @@ export function subscribeToLobby(options: LobbySubscriptionOptions) {
                 pendingRevision = null;
                 return;
             }
-            void refetch().catch(() => setConnectionState("disconnected"));
+            void sync();
         }, 500 + Math.floor(Math.random() * 100));
     }
 
@@ -85,6 +116,7 @@ export function subscribeToLobby(options: LobbySubscriptionOptions) {
         .subscribe((status) => {
             if (disposed) return;
             if (status === "SUBSCRIBED") {
+                subscribed = true;
                 if (!connectedOnce) {
                     connectedOnce = true;
                     setConnectionState("connected");
@@ -92,14 +124,13 @@ export function subscribeToLobby(options: LobbySubscriptionOptions) {
                 }
 
                 setConnectionState("reconnecting");
-                void refetch().then(
-                    () => setConnectionState("connected"),
-                    () => setConnectionState("disconnected"),
-                );
+                void sync();
                 return;
             }
 
             if (status === "CHANNEL_ERROR" || status === "TIMED_OUT" || status === "CLOSED") {
+                subscribed = false;
+                stopRetrying();
                 setConnectionState("disconnected");
             }
         });
@@ -107,6 +138,7 @@ export function subscribeToLobby(options: LobbySubscriptionOptions) {
     return () => {
         disposed = true;
         if (timer !== null) clearTimeout(timer);
+        stopRetrying();
         pendingRevision = null;
         return options.client.removeChannel(channel);
     };

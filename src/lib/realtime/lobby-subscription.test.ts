@@ -153,6 +153,52 @@ describe("Lobby subscription", () => {
         expect(canWriteLobby(subscription.states.at(-1)!)).toBe(false);
     });
 
+    it("tries a failed read again by itself and unlocks once it works", async () => {
+        vi.useFakeTimers();
+        const subscription = harness();
+        subscription.status("SUBSCRIBED");
+        subscription.refetch.mockRejectedValueOnce(new Error("flaky")).mockRejectedValueOnce(new Error("flaky"));
+        subscription.broadcast({ gameSessionId: "session-1", revision: 4 });
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(subscription.states.at(-1)).toBe("disconnected");
+        await vi.advanceTimersByTimeAsync(10_000);
+        expect(subscription.refetch).toHaveBeenCalledTimes(3);
+        expect(subscription.states.at(-1)).toBe("connected");
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(subscription.refetch).toHaveBeenCalledTimes(3);
+        await subscription.unsubscribe();
+    });
+
+    it("counts a later read that works as being connected again", async () => {
+        vi.useFakeTimers();
+        const subscription = harness();
+        subscription.status("SUBSCRIBED");
+        subscription.refetch.mockRejectedValueOnce(new Error("flaky"));
+        subscription.broadcast({ gameSessionId: "session-1", revision: 4 });
+        await vi.advanceTimersByTimeAsync(1000);
+        subscription.broadcast({ gameSessionId: "session-1", revision: 5 });
+        await vi.advanceTimersByTimeAsync(1000);
+        expect(subscription.states.at(-1)).toBe("connected");
+        await subscription.unsubscribe();
+    });
+
+    it("stops trying while the channel is down and after leaving", async () => {
+        vi.useFakeTimers();
+        const subscription = harness();
+        subscription.status("SUBSCRIBED");
+        subscription.refetch.mockRejectedValue(new Error("offline"));
+        subscription.broadcast({ gameSessionId: "session-1", revision: 4 });
+        await vi.advanceTimersByTimeAsync(1000);
+        subscription.status("CHANNEL_ERROR");
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(subscription.refetch).toHaveBeenCalledOnce();
+        subscription.status("SUBSCRIBED");
+        await vi.advanceTimersByTimeAsync(100);
+        await subscription.unsubscribe();
+        await vi.advanceTimersByTimeAsync(60_000);
+        expect(subscription.refetch).toHaveBeenCalledTimes(2);
+    });
+
     it("locks writes outside the connected state", () => {
         expect(canWriteLobby("connected")).toBe(true);
         expect(canWriteLobby("connecting")).toBe(false);
