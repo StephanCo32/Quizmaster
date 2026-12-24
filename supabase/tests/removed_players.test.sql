@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap with schema extensions;
 create temporary table tap_results (result text) on commit drop;
-insert into tap_results select plan(6);
+insert into tap_results select plan(8);
 
 insert into auth.users (id, email) values ('11111111-9999-4111-8111-111111111111', 'remove-host@example.com');
 insert into public.content_admin_roles (user_id) values ('11111111-9999-4111-8111-111111111111');
@@ -38,6 +38,8 @@ insert into tap_results select is((select phase from round), 'voting', 'the othe
 select public.set_party_member_access('11111111-9999-4111-8111-111111111111', (select id from party), (select member_id from turn), gen_random_uuid(), (select value from revision), 'removed');
 insert into tap_results select is((select phase from round), 'revealing', 'removing the last voter starts the Reveal');
 
+insert into tap_results select is((select count(*)::integer from public.host_party_lobby_projection('11111111-9999-4111-8111-111111111111', (select id from party)) where access_status='removed'), 3, 'the Host still sees who was removed, so that they can come back');
+insert into tap_results select is((select count(*)::integer from public.player_party_lobby_projection('22222222-9999-4222-8222-222222222222', (select code from party)) where access_status='removed'), 0, 'Players do not');
 insert into tap_results select * from finish();
 select result from tap_results;
 rollback;
