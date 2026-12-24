@@ -5,7 +5,6 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { isStaleRoster } from "@/lib/player/roster";
 import { useCountdown } from "@/lib/ui/use-countdown";
-import { useStayAwake } from "@/lib/ui/use-stay-awake";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
 import type { ActivePictureCaptionRound, PartyMemberProjection, PictureCaptionCandidate, PlayerPartySnapshot } from "@/lib/supabase/database.types";
@@ -50,8 +49,6 @@ export function PlayerLobby({
   const deadline = activeRound?.captioning_deadline ?? activeRound?.turn_deadline ?? null;
   const secondsRemaining = useCountdown(deadline, activeRound?.paused_remaining_seconds ?? activeRound?.turn_paused_remaining_seconds ?? null, () => void refresh().catch(() => undefined));
 
-  // A phone that dozes off misses its turn.
-  useStayAwake(() => void refresh().catch(() => undefined));
   const myTurn = activeRound?.phase === "voting" && Boolean(activeRound.is_my_turn) && !(candidates[0]?.has_voted ?? false);
   useEffect(() => {
     // Not every phone can; iPhones stay silent.

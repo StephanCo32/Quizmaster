@@ -4,7 +4,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DUEL_COLORS, formatMoney, isOut, potGains, type DuelScreen } from "@/lib/duel/game";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
 import { useCountdown } from "@/lib/ui/use-countdown";
-import { useStayAwake } from "@/lib/ui/use-stay-awake";
 import { useGameSounds } from "@/lib/ui/use-game-sounds";
 import { Confetti } from "@/components/ui/confetti";
 import { ScreenControls } from "@/components/ui/screen-controls";
@@ -68,8 +67,6 @@ export function DuelScreenView({ gameId, initialScreen }: { gameId: string; init
         setScreen((current) => (next.revision >= current.revision ? next : current));
     }
 
-    // The TV is often a laptop, which would dim in the middle of a question.
-    useStayAwake(() => void refresh().catch(() => undefined));
 
     const connection = useLobbySynchronization({ gameSessionId: gameId, revision: screen.revision, refetch: refresh });
 
