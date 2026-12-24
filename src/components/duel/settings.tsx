@@ -3,9 +3,9 @@
 import { useState } from "react";
 import { CHIP_COLORS, type DuelAction } from "@/lib/duel/game";
 
-// A chip with its own edge colour gets a dotted rim; a white rim would not show on white.
+// The white chip needs its own edge colour; the usual white dashes would not show on it.
 export function ChipIcon({ fill, ink, edge, label }: { fill: string; ink: string; edge?: string; label: string | number }) {
-    return <span className="duel-token" style={{ backgroundColor: fill, color: ink, ...(edge && { borderColor: edge, borderStyle: "dotted" }) }}>{label}</span>;
+    return <span className="duel-token" style={{ backgroundColor: fill, color: ink, borderColor: edge }}>{label}</span>;
 }
 
 export function ChipValues({ values, onChange }: { values: number[]; onChange: (values: number[]) => void }) {
