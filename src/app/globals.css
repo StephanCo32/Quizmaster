@@ -262,6 +262,7 @@ h1 {
 
 .dashboard-actions {
 	display: flex;
+	flex-wrap: wrap;
 	gap: 12px;
 }
 
@@ -1266,6 +1267,15 @@ h1 {
 		display: none;
 	}
 
+	.broadcast-header {
+		gap: 12px;
+		padding-inline: 16px;
+	}
+
+	.host-identity {
+		gap: 8px;
+	}
+
 	.dashboard-grid,
 	.auth-grid {
 		grid-template-columns: 1fr;
@@ -1277,6 +1287,13 @@ h1 {
 
 	.dashboard-title-row {
 		flex-direction: column;
+	}
+
+	/* Four buttons in one row would leave the phone's screen. */
+	.dashboard-actions {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		align-self: stretch;
 	}
 
 	.party-code-header {
