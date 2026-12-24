@@ -3,8 +3,9 @@
 import { useState } from "react";
 import { CHIP_COLORS, type DuelAction } from "@/lib/duel/game";
 
-export function ChipIcon({ fill, ink, label }: { fill: string; ink: string; label: string | number }) {
-    return <span className="duel-token" style={{ backgroundColor: fill, color: ink }}>{label}</span>;
+// The white chip needs its own edge colour; the usual white dashes would not show on it.
+export function ChipIcon({ fill, ink, edge, label }: { fill: string; ink: string; edge?: string; label: string | number }) {
+    return <span className="duel-token" style={{ backgroundColor: fill, color: ink, borderColor: edge }}>{label}</span>;
 }
 
 export function ChipValues({ values, onChange }: { values: number[]; onChange: (values: number[]) => void }) {
@@ -26,7 +27,7 @@ export function ChipValues({ values, onChange }: { values: number[]; onChange: (
                     return (
                         <div key={chip.name} className={used ? undefined : "duel-chip-off"}>
                             <label>
-                                <ChipIcon fill={chip.fill} ink={chip.ink} label="" />
+                                <ChipIcon fill={chip.fill} ink={chip.ink} edge={chip.edge} label="" />
                                 <span><input type="checkbox" aria-label={`${chip.name} benutzen`} checked={used} onChange={(event) => set(index, event.target.checked ? String(chip.value) : "0")} /> {chip.name}</span>
                             </label>
                             <input type="number" min={1} max={1000000} inputMode="numeric" aria-label={`Wert ${chip.name}`} disabled={!used} value={used ? drafts[index] : ""} onChange={(event) => set(index, event.target.value)} />
