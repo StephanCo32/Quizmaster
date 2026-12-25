@@ -51,7 +51,8 @@ export type DuelSnapshot = {
 // Settings stay outside the history, so that "undo" never changes them. No categories means all.
 // "repeat": questions from earlier games may be drawn again.
 export type DuelSettings = { categories?: string[]; chips?: number[]; repeat?: boolean };
-export type DuelState = DuelSnapshot & DuelSettings & { history: DuelSnapshot[] };
+// lastCommand names the change saved last, so that sending it again is recognised.
+export type DuelState = DuelSnapshot & DuelSettings & { history: DuelSnapshot[]; lastCommand?: string };
 
 const id = z.string().uuid();
 const amount = z.number().int().min(0).max(1_000_000_000);

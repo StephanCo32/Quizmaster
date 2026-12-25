@@ -102,13 +102,15 @@ async function roundQuestion(hostId: string, questionId: string): Promise<RoundQ
     return data ? { questionId: data.id, prompt: data.prompt, answer: data.answer, unit: data.unit, hints: data.hints, category: data.category } : undefined;
 }
 
-export async function runGameAction(hostId: string, gameId: string, expectedRevision: number, action: DuelAction): Promise<DuelGameRow | null> {
+export async function runGameAction(hostId: string, gameId: string, expectedRevision: number, action: DuelAction, commandId?: string): Promise<DuelGameRow | null> {
     const game = await getGame(gameId, hostId);
     if (!game) return null;
+    // Sent again because the answer got lost: it is saved already.
+    if (commandId && game.state.lastCommand === commandId) return game;
     // A second tab or a repeated click must not apply money twice.
     if (game.revision !== expectedRevision) throw new DuelRuleError("Der Spielstand hat sich geändert. Bitte noch einmal.");
     const question = action.type === "select-question" ? await roundQuestion(hostId, action.questionId) : undefined;
-    const state = applyDuelAction(game.state, action, question);
+    const state = { ...applyDuelAction(game.state, action, question), lastCommand: commandId };
     const { data, error } = await createSupabaseAdminClient().from("duel_games")
         .update({ state, revision: game.revision + 1 })
         .eq("id", gameId).eq("revision", game.revision)

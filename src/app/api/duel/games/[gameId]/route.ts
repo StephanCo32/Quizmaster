@@ -5,7 +5,7 @@ import { deleteGame, getGame, runGameAction } from "@/lib/duel/store";
 import { getHost } from "@/lib/host/session";
 
 type Context = { params: Promise<{ gameId: string }> };
-const schema = z.object({ expectedRevision: z.number().int().nonnegative(), action: duelActionSchema });
+const schema = z.object({ expectedRevision: z.number().int().nonnegative(), action: duelActionSchema, commandId: z.string().uuid().optional() });
 const notFound = () => NextResponse.json({ error: "not_found" }, { status: 404 });
 
 async function authorize(context: Context) {
@@ -26,7 +26,7 @@ export async function POST(request: Request, context: Context) {
     const parsed = schema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
     try {
-        const game = await runGameAction(access.hostId, access.gameId, parsed.data.expectedRevision, parsed.data.action);
+        const game = await runGameAction(access.hostId, access.gameId, parsed.data.expectedRevision, parsed.data.action, parsed.data.commandId);
         return game ? NextResponse.json({ game }) : notFound();
     } catch (error) {
         if (error instanceof DuelRuleError) return NextResponse.json({ error: error.message }, { status: 409 });

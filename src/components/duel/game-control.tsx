@@ -18,7 +18,7 @@ const TIMERS = [30, 60, 90];
 
 const pickRandom = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)];
 
-// Keeps trying while the network is gone. Sending again is safe: the server refuses an outdated revision.
+// Keeps trying while the network is gone. Sending again is safe: the server knows a change it saved.
 async function whenOnline<T>(request: () => Promise<T>, setOffline: (offline: boolean) => void) {
     for (;;) {
         try {
@@ -45,7 +45,7 @@ function useDuelGame(initialGame: Game, questions: DuelQuestionRow[]) {
     const [offline, setOffline] = useState(false);
     const confirmed = useRef(initialGame);
     const shown = useRef(initialGame);
-    const queue = useRef<DuelAction[]>([]);
+    const queue = useRef<{ action: DuelAction; commandId: string }[]>([]);
 
     function show(next: Game) {
         shown.current = next;
@@ -57,7 +57,7 @@ function useDuelGame(initialGame: Game, questions: DuelQuestionRow[]) {
         const url = `/api/duel/games/${initialGame.id}`;
         try {
             while (queue.current.length > 0) {
-                const result = await whenOnline(() => duelRequest<{ game: Game }>(url, "POST", { expectedRevision: confirmed.current.revision, action: queue.current[0] }), setOffline);
+                const result = await whenOnline(() => duelRequest<{ game: Game }>(url, "POST", { expectedRevision: confirmed.current.revision, ...queue.current[0] }), setOffline);
                 confirmed.current = result.game;
                 queue.current.shift();
             }
@@ -84,7 +84,7 @@ function useDuelGame(initialGame: Game, questions: DuelQuestionRow[]) {
             setError((failure as Error).message);
             return;
         }
-        queue.current.push(action);
+        queue.current.push({ action, commandId: crypto.randomUUID() });
         if (queue.current.length === 1) void save();
     }
 
