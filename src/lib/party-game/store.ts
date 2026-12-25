@@ -31,6 +31,16 @@ export async function getPartyGame(partyId: string): Promise<PartyGame> {
     };
 }
 
+export async function partyKinds(partyIds: string[]): Promise<Record<string, GameKind | null>> {
+    if (partyIds.length === 0) return {};
+    const { data, error } = await createSupabaseAdminClient()
+        .from("party_games")
+        .select("party_id, kind")
+        .in("party_id", partyIds);
+    if (error) fail(error);
+    return Object.fromEntries(data!.map((row) => [row.party_id, row.kind]));
+}
+
 export async function getPartyByCode(code: string) {
     const { data, error } = await createSupabaseAdminClient()
         .from("parties")
