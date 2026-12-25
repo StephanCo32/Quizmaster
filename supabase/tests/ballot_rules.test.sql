@@ -15,8 +15,9 @@ select public.join_party('22222222-7777-4222-8222-222222222222', (select code fr
 select public.set_party_member_ready(player_id, id, gen_random_uuid(), true, 0) from public.party_members where party_id=(select id from party);
 select public.add_picture_caption_round('11111111-7777-4111-8111-111111111111', (select id from party), '33333333-7777-4333-8333-333333333333', gen_random_uuid(), (select value from revision), 120, 90, 75);
 select public.start_picture_caption_session('11111111-7777-4111-8111-111111111111', (select id from party), gen_random_uuid(), (select value from revision));
+select public.submit_picture_caption('22222222-7777-4222-8222-222222222222', (select code from party), gen_random_uuid(), (select id from public.picture_caption_rounds where game_session_id=(select session_id from party) and state='active'), 'Mine');
 select public.close_picture_captioning('11111111-7777-4111-8111-111111111111', (select id from party), gen_random_uuid(), (select value from revision), true);
-create temporary view candidate as select id from public.picture_caption_candidates where round_id=(select id from public.picture_caption_rounds where game_session_id=(select session_id from party) and state='active');
+create temporary view candidate as select id from public.picture_caption_candidates where is_official and round_id=(select id from public.picture_caption_rounds where game_session_id=(select session_id from party) and state='active');
 
 select public.set_picture_caption_paused('11111111-7777-4111-8111-111111111111', (select id from party), gen_random_uuid(), (select value from revision), true);
 insert into tap_results select throws_ok($$select * from public.cast_picture_caption_ballot('22222222-7777-4222-8222-222222222222', (select code from party), gen_random_uuid(), 0, (select id from candidate))$$, '40001', 'voting_paused', 'a paused turn takes no ballot');

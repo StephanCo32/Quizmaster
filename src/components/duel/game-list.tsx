@@ -5,7 +5,7 @@ import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { DEFAULT_CHIPS } from "@/lib/duel/game";
+import { DEFAULT_CHIPS, repeatedName } from "@/lib/duel/game";
 import { duelRequest } from "./request";
 import { CategoryChoice, ChipValues, RepeatChoice } from "./settings";
 
@@ -29,6 +29,8 @@ export function GameList({ initialGames, questionCount, lastNames, categoryNames
     async function create(event: React.FormEvent) {
         event.preventDefault();
         if (players.length < 2 || players.length > 8) return setMessage("Bitte 2 bis 8 Namen eintragen.");
+        const twice = repeatedName(players);
+        if (twice) return setMessage(`„${twice}“ steht zweimal da. Jeder Name darf nur einmal vorkommen.`);
         setBusy(true);
         setMessage(null);
         try {

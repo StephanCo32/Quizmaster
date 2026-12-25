@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { categorySelection, chipValues } from "@/lib/duel/game";
+import { categorySelection, chipValues, repeatedName } from "@/lib/duel/game";
 import { createGame } from "@/lib/duel/store";
 import { getHost } from "@/lib/host/session";
 
 const schema = z.object({
     title: z.string().trim().min(1).max(80),
-    names: z.array(z.string().trim().min(1).max(30)).min(2).max(8),
+    names: z.array(z.string().trim().min(1).max(30)).min(2).max(8).refine((names) => repeatedName(names) === undefined),
     startMoney: z.number().int().min(1).max(1_000_000),
     categories: categorySelection.optional(),
     chips: chipValues.optional(),

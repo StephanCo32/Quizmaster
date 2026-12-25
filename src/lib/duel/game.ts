@@ -46,12 +46,15 @@ export type DuelSnapshot = {
     pot: number;
     usedQuestionIds: string[];
     finished?: boolean;
+    // What is in the pot is left over from a payout: only those with money in it can win it.
+    sidePot?: boolean;
 };
 
 // Settings stay outside the history, so that "undo" never changes them. No categories means all.
 // "repeat": questions from earlier games may be drawn again.
 export type DuelSettings = { categories?: string[]; chips?: number[]; repeat?: boolean };
-export type DuelState = DuelSnapshot & DuelSettings & { history: DuelSnapshot[] };
+// lastCommand names the change saved last, so that sending it again is recognised.
+export type DuelState = DuelSnapshot & DuelSettings & { history: DuelSnapshot[]; lastCommand?: string };
 
 const id = z.string().uuid();
 const amount = z.number().int().min(0).max(1_000_000_000);
@@ -114,10 +117,12 @@ export function amountToCall(players: DuelPlayer[], player: DuelPlayer) {
 
 // Reads what a Host types for a written answer: "8.849", "1,5", "ca. 300 Meter".
 export function parseNumber(text: string) {
-    const match = text.replace(/(\d)[ '](?=\d{3}\b)/g, "$1").match(/-?\d+(?:[.,]\d+)*/);
+    // Phone keyboards type a longer dash for minus, and other spaces or apostrophes between thousands.
+    const plain = text.replace(/[−–](?=\d)/g, "-").replace(/(\d)[\s'’](?=\d{3}\b)/g, "$1");
+    const match = plain.match(/-?\d+(?:[.,]\d+)*/);
     if (!match) return null;
     let digits = match[0];
-    if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(digits)) digits = digits.replaceAll(".", "");
+    if (/^-?[1-9]\d{0,2}(\.\d{3})+(,\d+)?$/.test(digits)) digits = digits.replaceAll(".", "");
     const value = Number(digits.replace(",", "."));
     return Number.isFinite(value) ? value : null;
 }
@@ -132,6 +137,41 @@ export function closestIds(players: DuelPlayer[], answer: string) {
     });
     const best = Math.min(...distances.map((entry) => entry.distance));
     return distances.filter((entry) => entry.distance === best).map((entry) => entry.id);
+}
+
+// Who can still be given what is in the pot.
+export function potContenders(players: DuelPlayer[], sidePot?: boolean) {
+    return players.filter((player) => !player.folded && (sidePot ? player.stake > 0 : !isOut(player)));
+}
+
+// Pays the winners. Someone all-in wins from each Player at most what they put in themselves;
+// what is beyond that stays in the pot, unless only one Player has a claim to it.
+export function splitPot(players: DuelPlayer[], winnerIds: string[]) {
+    const limit = (player: DuelPlayer) => (player.money === 0 ? player.stake : Infinity);
+    const winners = players.filter((player) => winnerIds.includes(player.id));
+    if (winners.length === 0) throw new DuelRuleError("Unbekannter Spieler.");
+    const limits = [...new Set(winners.map(limit))].filter((value) => value > 0).sort((a, b) => a - b);
+    const top = limits.at(-1);
+    if (top === undefined) throw new DuelRuleError("Wer nichts im Topf hat, kann ihn nicht gewinnen.");
+
+    const won = new Map<string, number>();
+    let paidUpTo = 0;
+    for (const level of limits) {
+        const layer = players.reduce((sum, player) => sum + Math.min(player.stake, level) - Math.min(player.stake, paidUpTo), 0);
+        const takers = winners.filter((player) => limit(player) >= level);
+        takers.forEach((player, index) => won.set(player.id, (won.get(player.id) ?? 0) + Math.floor(layer / takers.length) + (index < layer % takers.length ? 1 : 0)));
+        paidUpTo = level;
+    }
+
+    let next = players.map((player) => ({ ...player, money: player.money + (won.get(player.id) ?? 0), stake: player.stake - Math.min(player.stake, top) }));
+    let rest = next.reduce((sum, player) => sum + player.stake, 0);
+    const claimants = potContenders(next, true);
+    if (rest > 0 && claimants.length < 2) {
+        // Nobody to play for it against: it goes to the one left, or back to whoever put it in.
+        next = next.map((player) => ({ ...player, money: player.money + (claimants.length === 0 ? player.stake : player.id === claimants[0].id ? rest : 0), stake: 0 }));
+        rest = 0;
+    }
+    return { players: rest > 0 ? next : clearedBets(next), pot: rest };
 }
 
 function withPlayer(players: DuelPlayer[], playerId: string, change: (player: DuelPlayer) => DuelPlayer) {
@@ -191,35 +231,27 @@ function step(state: DuelSnapshot, action: Move, question?: RoundQuestion): Duel
                 if (moved === 0) throw new DuelRuleError(`${player.name} hat kein Geld mehr.`);
                 return { ...player, money: player.money - moved, stake: player.stake + moved, folded: false };
             });
-            return { ...state, players, pot: state.pot + moved };
+            return { ...state, players, pot: state.pot + moved, finished: false };
         }
         case "ante": {
             let moved = 0;
             const players = state.players.map((player) => {
-                const paid = Math.min(action.amount, player.money);
+                const paid = player.folded ? 0 : Math.min(action.amount, player.money);
                 moved += paid;
                 return { ...player, money: player.money - paid, stake: player.stake + paid };
             });
-            return { ...state, players, pot: state.pot + moved };
+            if (moved === 0) throw new DuelRuleError("Niemand kann mehr etwas setzen.");
+            return { ...state, players, pot: state.pot + moved, finished: false };
         }
         case "fold":
             return { ...state, players: withPlayer(state.players, action.playerId, (player) => ({ ...player, folded: action.folded })) };
         case "award-pot": {
             if (state.pot === 0) throw new DuelRuleError("Der Topf ist leer.");
-            const winners = state.players.filter((player) => action.winnerIds.includes(player.id));
-            if (winners.length === 0) throw new DuelRuleError("Unbekannter Spieler.");
-            const share = Math.floor(state.pot / winners.length);
-            let remainder = state.pot - share * winners.length;
-            const players = clearedBets(state.players).map((player) => {
-                if (!action.winnerIds.includes(player.id)) return player;
-                const extra = remainder > 0 ? 1 : 0;
-                remainder -= extra;
-                return { ...player, money: player.money + share + extra };
-            });
-            return { ...state, players, pot: 0 };
+            const paid = splitPot(state.players, action.winnerIds);
+            return { ...state, players: paid.players, pot: paid.pot, sidePot: paid.pot > 0 };
         }
         case "refund":
-            return { ...state, players: clearedBets(state.players.map((player) => ({ ...player, money: player.money + player.stake }))), pot: 0 };
+            return { ...state, players: clearedBets(state.players.map((player) => ({ ...player, money: player.money + player.stake }))), pot: 0, sidePot: false };
         case "end-round":
             if (state.pot > 0) throw new DuelRuleError("Erst den Topf verteilen oder zurückgeben.");
             return { ...state, players: clearedRound(state.players), round: null };
@@ -288,6 +320,34 @@ export function toDuelScreen(title: string, revision: number, state: DuelState):
             ? { prompt: round.prompt, unit: round.unit, hints: round.hints.slice(0, round.hintsShown), answer: round.answerShown ? round.answer : null }
             : null,
     };
+}
+
+// What each Player just took out of the pot, for the screen to celebrate. A refund or a
+// correction by hand is not a win.
+export function potGains(before: DuelScreen, after: DuelScreen) {
+    const gains: Record<string, number> = {};
+    if (after.pot >= before.pot || after.revision <= before.revision) return gains;
+    for (const player of after.players) {
+        const old = before.players.find((entry) => entry.id === player.id);
+        // Winning leaves a Player with more than they had before the stake; shown is what they collect.
+        if (old && player.money + player.stake > old.money + old.stake) gains[player.id] = player.money - old.money;
+    }
+    return gains;
+}
+
+// Two Players of the same name could not be told apart, on the table or in the evening ranking.
+export function repeatedName(names: string[]) {
+    const seen = new Set<string>();
+    return names.find((name) => {
+        const key = name.trim().toLocaleLowerCase("de");
+        return seen.has(key) || !seen.add(key);
+    });
+}
+
+// A game's choice of categories follows a rename, and loses a removed one. Undefined means all.
+export function renamedSelection(selected: string[], from: string, to: string) {
+    const next = [...new Set(selected.map((name) => (name === from ? to : name)).filter(Boolean))];
+    return next.length > 0 ? next : undefined;
 }
 
 export function formatMoney(value: number) {

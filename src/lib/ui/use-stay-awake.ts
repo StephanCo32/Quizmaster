@@ -23,9 +23,12 @@ export function useStayAwake(onWake: () => void) {
         };
         acquire();
         document.addEventListener("visibilitychange", visible);
+        // Back on the network: what happened in the meantime is missing.
+        window.addEventListener("online", wake);
         return () => {
             disposed = true;
             document.removeEventListener("visibilitychange", visible);
+            window.removeEventListener("online", wake);
             void lock?.release().catch(() => undefined);
         };
     }, []);
