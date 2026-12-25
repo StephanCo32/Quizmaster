@@ -9,6 +9,8 @@ test("on a laptop all eight seats of a Duell fit one screen", async ({ browser }
     const host = await room.open("host", "desk", account.cookie);
     await host.setViewportSize({ width: 1366, height: 768 });
     await visit(host, "/host/duell");
+    await expect(host.getByRole("button", { name: /spiel starten/i })).toBeInViewport({ ratio: 1 });
+    await host.screenshot({ path: "test-results/laptop-new-game.png" });
     await host
         .getByLabel("Spieler (ein Name pro Zeile)")
         .fill("Anna\nBen\nCarla\nDavid\nEmre\nFrieda\nGustav\nHannelore");

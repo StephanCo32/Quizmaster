@@ -45,6 +45,11 @@ test("eight Players play a whole Quizmaster evening", async ({ browser }) => {
     await expect(phones[0].locator("main")).not.toContainText(/\d+ points?/);
     await revealAll(host);
     await expectFitsScreen(tv);
+    // On the Host's laptop the next button needs no scrolling.
+    await host.setViewportSize({ width: 1366, height: 768 });
+    await host.evaluate(() => window.scrollTo(0, 0));
+    await expect(host.getByRole("button", { name: "Show results" })).toBeInViewport({ ratio: 1 });
+    await host.screenshot({ path: "test-results/laptop-reveal.png" });
     await host.getByRole("button", { name: "Show results" }).click();
     await expect(tv.getByRole("heading", { name: "Results" })).toBeVisible();
     await expectFitsScreen(tv);
