@@ -14,6 +14,7 @@
     "test": "vitest run",
     "test:db": "supabase test db --local",
     "test:e2e": "playwright test",
+    "mitspieler": "node scripts/test-players.mjs",
     "test:db:linked": "supabase db query --linked --file supabase/tests/party_creation.test.sql",
     "typecheck": "tsc --noEmit",
     "check": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run test:db && npm run build && npm run build-storybook"

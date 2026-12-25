@@ -59,6 +59,18 @@ Application routes:
 - `/display`: Public display shell
 - `/api/health`: application and Supabase connectivity
 
+## Allein ausprobieren
+
+Mit laufender App (`npm run dev`) als Host eine neue Lobby anlegen, dann in einem zweiten Terminal:
+
+```bash
+npm run mitspieler -- ABC123 8
+```
+
+`ABC123` ist der Code der Lobby, die Zahl (1–8) die Anzahl der Test-Mitspieler. Sie treten bei, sind bereit,
+schreiben Bildunterschriften, stimmen ab und drücken in der Zeitauktion den Buzzer. Beim Duell trägt der Host
+alles ein. Läuft nur gegen `localhost`, nie gegen die Live-Seite.
+
 ## Verification
 
 ```bash

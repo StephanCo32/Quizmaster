@@ -52,6 +52,9 @@ npx supabase db reset && npm run test:e2e
 `check` runs format, lint, types, unit tests, database tests and both builds. Database tests expect an
 empty database, so reset after e2e. `npm run format` fixes formatting.
 
+To try a game alone: `npm run dev`, open a new Lobby as Host, then `npm run mitspieler -- ABC123 8`
+(the Lobby's code and up to 8 test players, `scripts/test-players.mjs`, local only).
+
 ## Releasing
 
 `.github/workflows/release.yml` applies migrations and deploys to Vercel; Git pushes alone deploy
