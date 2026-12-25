@@ -67,3 +67,9 @@
     .setup-stage ~ .dashboard-rail .roster-row { padding-block: 6px; }
     .setup-stage ~ .dashboard-rail .roster-list { gap: 6px; }
 }
+
+/* ---- Host start page ---- */
+.host-home .new-lobby { min-height: 68px; margin: 8px 0 24px; padding-inline: 40px; font-size: 22px; border-radius: 999px; }
+.host-empty { color: var(--muted); }
+.host-manage { display: grid; gap: 8px; margin-top: 14px; }
+.broadcast-shell .host-manage .back-link { width: auto; margin: 0; }

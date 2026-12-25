@@ -10,11 +10,13 @@ test("one Lobby, three games: phones and TV follow the Host's choice", async ({ 
     const room = createRoom(browser);
     const host = await room.open("host", "desk", account.cookie);
     await host.setViewportSize({ width: 1366, height: 768 });
-    const created = await host.request.post("/api/host/parties", {
-        data: { commandId: randomUUID(), expectedRevision: 0 },
-    });
-    const party: { party_id: string; party_code: string } = await created.json();
-    await visit(host, `/host/parties/${party.party_id}`);
+    await visit(host, "/host");
+    await host.screenshot({ path: "test-results/host-start-empty.png" });
+    await host.getByRole("button", { name: "Neue Lobby" }).click();
+    await host.waitForURL(/\/host\/parties\//);
+    const party_id = host.url().split("/").pop()!;
+    const title = await host.getByText(/^Lobby [A-Z0-9]{6}$/).innerText();
+    const party = { party_id, party_code: title.split(" ")[1] };
     // The Lobby opens by itself.
     await expect(host.getByRole("img", { name: /QR code to join/ })).toBeVisible();
 
@@ -71,5 +73,15 @@ test("one Lobby, three games: phones and TV follow the Host's choice", async ({ 
     await expect(phones[1].getByRole("button", { name: /ready/i }).first()).toBeVisible();
 
     await expectNoSidewaysScroll(host, ...phones);
+
+    // The start page lists the Lobby and can delete it while it is still open.
+    await visit(host, "/host");
+    await expect(host.getByRole("link", { name: `Lobby ${party.party_code}` })).toBeVisible();
+    await host.screenshot({ path: "test-results/host-start.png" });
+    await host.setViewportSize({ width: 390, height: 844 });
+    await expectNoSidewaysScroll(host);
+    await host.getByRole("button", { name: `Lobby ${party.party_code} löschen` }).click();
+    await host.getByRole("button", { name: "Löschen", exact: true }).click();
+    await expect(host.getByText("Noch keine Lobby.")).toBeVisible();
     expect(room.errors).toEqual([]);
 });

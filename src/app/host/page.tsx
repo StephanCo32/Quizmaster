@@ -3,6 +3,7 @@ import { HostDashboard } from "@/components/host/host-dashboard";
 import { HostSignIn } from "@/components/host/host-sign-in";
 import { listHostParties } from "@/lib/host/parties";
 import { getContentAdmin, getHost } from "@/lib/host/session";
+import { partyKinds } from "@/lib/party-game/store";
 
 export const metadata: Metadata = { title: "Host" };
 
@@ -19,8 +20,10 @@ export default async function HostPage({
     }
 
     const [parties, contentAdmin] = await Promise.all([listHostParties(host.id), getContentAdmin()]);
+    const games = await partyKinds(parties.map((party) => party.party_id));
     return (
         <HostDashboard
+            games={games}
             hostEmail={host.email ?? "Authenticated Host"}
             parties={parties}
             isContentAdmin={Boolean(contentAdmin)}

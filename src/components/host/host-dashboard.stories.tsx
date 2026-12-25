@@ -36,7 +36,3 @@ export const Creating: Story = {
 export const CreationFailure: Story = {
     args: { initialCreateStatus: "error" },
 };
-
-export const Disconnected: Story = {
-    args: { connectionState: "disconnected" },
-};

@@ -2,7 +2,7 @@
 
 ## Eine Lobby für alle Spiele
 
-1. Host: `/host`, „Create Party“. Die Lobby öffnet sich mit QR-Code; „Anzeige öffnen“ für den Fernseher.
+1. Host: `/host`, „Neue Lobby“. Die Lobby öffnet sich mit QR-Code; „Anzeige öffnen“ für den Fernseher.
 2. Alle scannen den QR-Code und geben einmal ihren Namen ein.
 3. Spiel wählen: Quizmaster, Duell um die Geld oder Zeitauktion. Handys und Fernseher wechseln mit.
 4. „Spiel wechseln“ (bei Quizmaster „Change game“) führt zurück zur Auswahl. Das letzte Duell und die

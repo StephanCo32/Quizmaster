@@ -67,7 +67,7 @@ export async function POST(request: Request, context: { params: Promise<{ partyI
         if (parsed.data.action === "successor")
             await publishLobbyInvalidation({ gameSessionId: party.game_session_id, revision: party.revision + 1 });
         await publishLobbyInvalidation({ gameSessionId: result.game_session_id, revision: result.session_revision });
-        return NextResponse.json({ completed: true });
+        return NextResponse.json({ completed: true, revision: result.session_revision });
     } catch {
         return NextResponse.json({ error: "unavailable" }, { status: 409 });
     }
