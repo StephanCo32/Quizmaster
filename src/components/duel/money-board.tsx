@@ -3,22 +3,27 @@
 import { Pencil } from "lucide-react";
 import { useState } from "react";
 import { ChipIcon } from "./settings";
-import { amountToCall, chipsInPlay, closestIds, formatMoney, highestStake, isOut, type DuelAction, type DuelPlayer, type DuelRound } from "@/lib/duel/game";
+import { amountToCall, chipsInPlay, closestIds, formatMoney, highestStake, isOut, potContenders, splitPot, type DuelAction, type DuelPlayer, type DuelRound } from "@/lib/duel/game";
 
-type Props = { chips: number[]; players: DuelPlayer[]; pot: number; round: DuelRound | null; roundNumber: number; act: (action: DuelAction) => void; correctMoney: (player: DuelPlayer) => void };
+type Props = { chips: number[]; players: DuelPlayer[]; pot: number; sidePot?: boolean; round: DuelRound | null; roundNumber: number; act: (action: DuelAction) => void; correctMoney: (player: DuelPlayer) => void };
 
-export function MoneyBoard({ chips, players, pot, round, roundNumber, act, correctMoney }: Props) {
+export function MoneyBoard({ chips, players, pot, sidePot, round, roundNumber, act, correctMoney }: Props) {
     const [ante, setAnte] = useState("10");
     const [amounts, setAmounts] = useState<Record<string, string>>({});
     // null: follow the written answers until the Host picks someone.
     const [picked, setWinners] = useState<string[] | null>(null);
     const highest = highestStake(players);
     const inPlay = chipsInPlay(chips);
-    const contenders = players.filter((player) => !player.folded && !isOut(player));
-    const closest = round ? closestIds(players, round.answer) : [];
+    const contenders = potContenders(players, sidePot);
+    const closest = round ? closestIds(contenders, round.answer) : [];
     const winners = picked ?? closest;
     // With everyone else gone there is nothing to choose.
     const chosen = contenders.length === 1 ? [contenders[0]] : contenders.filter((player) => winners.includes(player.id));
+
+    // What the tap would do: someone all-in may only get a part.
+    const payout = pot > 0 && chosen.length > 0 ? splitPot(players, chosen.map((player) => player.id)) : null;
+    const paid = payout ? chosen.reduce((sum, player) => sum + payout.players.find((entry) => entry.id === player.id)!.money - player.money, 0) : 0;
+    const rest = payout?.pot ?? 0;
 
     function award() {
         act({ type: "award-pot", winnerIds: chosen.map((player) => player.id) });
@@ -105,15 +110,16 @@ export function MoneyBoard({ chips, players, pot, round, roundNumber, act, corre
 
             {pot > 0 && (
                 <div className={round?.answerShown ? "duel-payout duel-payout-now" : "duel-payout"}>
-                    <h2>{contenders.length === 1 ? "Alle anderen sind raus" : "Wer gewinnt den Topf?"}</h2>
+                    <h2>{sidePot ? `Wer gewinnt den Rest (${formatMoney(pot)})?` : contenders.length === 1 ? "Alle anderen sind raus" : "Wer gewinnt den Topf?"}</h2>
                     {contenders.length > 1 && (
                         <div className="duel-buttons">
                             {contenders.map((player) => <button className="back-link duel-winner" type="button" key={player.id} aria-pressed={winners.includes(player.id)} style={{ borderColor: player.color }} onClick={() => setWinners(winners.includes(player.id) ? winners.filter((id) => id !== player.id) : [...winners, player.id])}>{player.name}</button>)}
                         </div>
                     )}
                     {closest.length > 0 && <p className="duel-closest-note">Am nächsten dran: {players.filter((player) => closest.includes(player.id)).map((player) => player.name).join(" & ")}</p>}
+                    {rest > 0 && <p className="duel-closest-note">Side-Pot: All-in reicht nicht für alles. {formatMoney(rest)} bleiben im Topf, danach wählst du dafür den nächsten Gewinner.</p>}
                     <button className="broadcast-action" type="button" disabled={chosen.length === 0} onClick={award}>
-                        {chosen.length === 0 ? "Erst Gewinner antippen" : chosen.length === 1 ? `${formatMoney(pot)} an ${chosen[0].name}` : `${formatMoney(pot)} auf ${chosen.length} teilen`}
+                        {chosen.length === 0 ? "Erst Gewinner antippen" : chosen.length === 1 ? `${formatMoney(paid)} an ${chosen[0].name}` : `${formatMoney(paid)} auf ${chosen.length} teilen`}
                     </button>
                 </div>
             )}

@@ -91,7 +91,10 @@ test("Quizmaster with long texts, pauses, a removed Player and a reloading Host"
     await expectFitsScreen(tv);
     await host.getByRole("button", { name: "Next round" }).click();
 
-    await test.step("a round nobody writes or votes in still ends", async () => {
+    await test.step("a round nobody votes in still ends", async () => {
+        await phones[0].getByLabel("Caption").fill("The only one");
+        await phones[0].getByRole("button", { name: /submit caption/i }).click();
+        await expect(phones[0].getByText("Saved ✓")).toBeVisible();
         await host.getByRole("button", { name: "Close Captioning" }).click();
         await host.locator(".dialog-actions .broadcast-action").click();
         const skip = host.getByRole("button", { name: "Force-skip turn" });

@@ -32,7 +32,8 @@
 5. Alle schreiben, dann wird reihum abgestimmt. Wer getippt, aber nicht abgeschickt hat: kurz
    vor Ablauf wird der Text von selbst gesendet. Das Handy vibriert, wenn man dran ist (nicht auf
    iPhones). Wer noch wartet, kann seinen Buchstaben schon antippen und schickt ihn ab, wenn er
-   dran ist. Nach der letzten Stimme beginnt die Auflösung:
+   dran ist. Schickt niemand einen Text, wird die Runde abgebrochen (keine Abstimmung, keine
+   Punkte), und es geht mit der nächsten weiter. Nach der letzten Stimme beginnt die Auflösung:
    Karten einzeln antippen, „Show results“, „Next round“.
 6. „Finish Game session“ zeigt den Sieger. Punkte lassen sich danach noch korrigieren.
 
@@ -63,6 +64,9 @@ Die Spieler brauchen nur Stift, Zettel oder Tafel und Spielgeld. Kein Handy.
    - „Antwort aufdecken“, dann die Schätzungen in die Felder der Spieler tippen. Wer am nächsten
      liegt, ist für den Topf schon ausgewählt.
    - Tippst du mehr ein, als jemand hat, wird vor dem All-in nachgefragt.
+   - Side-Pot: Wer All-in ist, gewinnt von jedem höchstens so viel, wie er selbst gesetzt hat. Bleibt
+     etwas im Topf, tippst du dafür den nächsten Gewinner an. Kann es nur noch einer bekommen,
+     geht es automatisch an ihn.
 4. „Spiel beenden“ zeigt die Siegertafel.
 
 Vertippt? „Rückgängig“ nimmt Schritt für Schritt zurück. Ein Klick auf den Kontostand korrigiert ihn.

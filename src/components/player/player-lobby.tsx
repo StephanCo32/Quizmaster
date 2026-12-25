@@ -5,6 +5,7 @@ import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { isStaleRoster } from "@/lib/player/roster";
 import { useCountdown } from "@/lib/ui/use-countdown";
+import { useCancelledRound } from "@/lib/ui/use-cancelled-round";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
 import type { ActivePictureCaptionRound, PartyMemberProjection, PictureCaptionCandidate, PlayerPartySnapshot } from "@/lib/supabase/database.types";
@@ -49,6 +50,7 @@ export function PlayerLobby({
   const deadline = activeRound?.captioning_deadline ?? activeRound?.turn_deadline ?? null;
   const secondsRemaining = useCountdown(deadline, activeRound?.paused_remaining_seconds ?? activeRound?.turn_paused_remaining_seconds ?? null, () => void refresh().catch(() => undefined));
 
+  const cancelled = useCancelledRound(activeRound, roster[0]?.session_state === "live");
   const myTurn = activeRound?.phase === "voting" && Boolean(activeRound.is_my_turn) && !(candidates[0]?.has_voted ?? false);
   useEffect(() => {
     // Not every phone can; iPhones stay silent.
@@ -193,7 +195,7 @@ export function PlayerLobby({
     : activeRound?.phase === "voting" ? (activeRound.is_my_turn && !hasVoted ? "Your turn!" : hasVoted ? "Vote is in" : "Waiting for your turn")
     : activeRound ? "Look at the screen"
     : member.session_state === "finished" ? "Game over"
-    : member.session_state === "live" ? "Next round soon"
+    : member.session_state === "live" ? (cancelled ? "Round cancelled" : "Next round soon")
     : member.ready ? "You are ready" : "Ready up";
 
   return (
@@ -229,6 +231,7 @@ export function PlayerLobby({
             </div>
           )}
           {error && <div className="status-notice status-error" role="alert">{error}</div>}
+          {cancelled && <p className="status-notice" role="status">Nobody sent a caption, so this round was skipped.</p>}
           {activeRound?.phase === "captioning" && <form className="broadcast-panel nickname-form caption-form" onSubmit={submitCaption}><label>Caption<textarea required maxLength={activeRound.caption_grapheme_limit} rows={3} value={caption} onChange={(event) => setCaption(event.target.value)} /></label><span className="caption-meta">{caption.length} / {activeRound.caption_grapheme_limit}{savedCaption !== null && (savedCaption === caption.trim() ? " · Saved ✓" : " · Not saved yet")}</span><button className="broadcast-action" type="submit" disabled={busy || !canWrite || activeRound.captioning_deadline === null || savedCaption === caption.trim()}>{savedCaption !== null ? "Update caption" : "Submit caption"}</button></form>}
           {activeRound?.phase === "voting" && <section className={`broadcast-panel turn-banner${activeRound.is_my_turn && !hasVoted ? " turn-banner-active" : ""}`}><div className="vote-grid">{candidates.map((candidate) => { return <button className="roster-row roster-row-selectable vote-letter" type="button" key={candidate.candidate_id} disabled={busy || hasVoted || (activeRound.is_my_turn && (paused || !canWrite))} aria-pressed={selectedCandidateId === candidate.candidate_id} onClick={() => setSelectedCandidateId(candidate.candidate_id)}><strong>{candidate.letter}</strong>{candidate.is_own && <span style={{ color: candidate.own_color }}>yours</span>}</button>; })}</div>{activeRound.is_my_turn && !hasVoted && <button className="broadcast-action" type="button" disabled={busy || !canWrite || paused || !selectedCandidateId} onClick={() => void castBallot()}>{selectedCandidateId ? `Submit answer ${candidates.find((candidate) => candidate.candidate_id === selectedCandidateId)?.letter ?? ""}` : "Choose a letter first"}</button>}{!activeRound.is_my_turn && !hasVoted && <p>{selectedCandidateId ? "Picked. Send it when your turn comes." : "You can already pick a letter while you wait."}</p>}{hasVoted && <p>Ballot submitted. Waiting for the result.</p>}</section>}
           {member.session_state === "finished" && <section className="broadcast-panel"><p>Scores are settled. If the Host starts another round, this screen follows.</p></section>}

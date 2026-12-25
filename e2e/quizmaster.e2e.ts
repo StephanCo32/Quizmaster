@@ -48,7 +48,10 @@ test("eight Players play a whole Quizmaster evening", async ({ browser }) => {
     await expectFitsScreen(tv);
     await host.getByRole("button", { name: "Next round" }).click();
 
-    // Round two: nobody writes or votes, the Host pushes it through.
+    // Round two: hardly anyone writes and nobody votes, the Host pushes it through.
+    await phones[0].getByLabel("Caption").fill("The only one");
+    await phones[0].getByRole("button", { name: /submit caption/i }).click();
+    await expect(phones[0].getByText("Saved ✓")).toBeVisible();
     await host.getByRole("button", { name: "Close Captioning" }).click();
     const confirm = host.locator(".dialog-actions .broadcast-action");
     const skip = host.getByRole("button", { name: "Force-skip turn" });

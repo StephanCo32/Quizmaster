@@ -9,6 +9,7 @@ import { Confetti } from "@/components/ui/confetti";
 import { ScreenControls } from "@/components/ui/screen-controls";
 import { useGameSounds } from "@/lib/ui/use-game-sounds";
 import { useCountdown } from "@/lib/ui/use-countdown";
+import { useCancelledRound } from "@/lib/ui/use-cancelled-round";
 import { canWriteLobby } from "@/lib/realtime/lobby-subscription";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
 import type { ActivePictureCaptionRound, BestCaption, DisplayMemberProjection, DisplayPartyProjection, DisplayPartySnapshot, DisplayPictureCaptionCandidate, PictureCaptionCompletion, PictureCaptionResult, PictureCaptionRevealCandidate } from "@/lib/supabase/database.types";
@@ -57,6 +58,7 @@ export function DisplayOverview({ initialParty, initialRoster, initialActiveRoun
     const deadline = activeRound?.captioning_deadline ?? activeRound?.turn_deadline ?? null;
     const secondsRemaining = useCountdown(deadline, activeRound?.paused_remaining_seconds ?? activeRound?.turn_paused_remaining_seconds ?? null, () => void refresh().catch(() => undefined));
     const sound = useGameSounds(deadline ? secondsRemaining : null, party.game_session_state === "finished" || activeRound?.phase === "results", activeRound?.phase === "revealing" ? revealCandidates.filter((candidate) => candidate.is_official || (candidate.author_nicknames?.length ?? 0) > 0).length : 0);
+    const cancelled = useCancelledRound(activeRound, party.game_session_state === "live");
     const readyCount = roster.filter((member) => member.ready).length;
     const visibleRoster = roster.slice(0, LOBBY_MEMBER_LIMIT);
     const hiddenRosterCount = roster.length - visibleRoster.length;
@@ -69,7 +71,7 @@ export function DisplayOverview({ initialParty, initialRoster, initialActiveRoun
 
     // No scores here: points are booked when Voting ends, before the Host has revealed anything.
     if (!activeRound && party.game_session_state === "live") {
-        return <main className="display-overview display-lobby-mode">{header}<section className="display-lobby-hero"><div><span className="broadcast-kicker">Between rounds</span><h1>Waiting for the Host.</h1><p>The next step is coming up shortly.</p></div></section></main>;
+        return <main className="display-overview display-lobby-mode">{header}<section className="display-lobby-hero"><div><span className="broadcast-kicker">{cancelled ? "Round cancelled" : "Between rounds"}</span><h1>{cancelled ? "Nobody sent a caption." : "Waiting for the Host."}</h1><p>The next step is coming up shortly.</p></div></section></main>;
     }
 
     if (!activeRound && party.game_session_state !== "finished") {

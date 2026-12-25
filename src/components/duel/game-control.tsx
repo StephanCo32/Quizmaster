@@ -197,7 +197,7 @@ export function GameControl({ initialGame, questions, categoryNames }: { initial
                     </div>
                 )}
                 {(!round || (round.answerShown && pot === 0)) && picker}
-                <MoneyBoard chips={state.chips ?? DEFAULT_CHIPS} players={state.players} pot={pot} round={round} roundNumber={state.roundNumber} act={act} correctMoney={correctMoney} />
+                <MoneyBoard sidePot={state.sidePot} chips={state.chips ?? DEFAULT_CHIPS} players={state.players} pot={pot} round={round} roundNumber={state.roundNumber} act={act} correctMoney={correctMoney} />
                 <GameSettings names={categoryNames} categories={state.categories} chips={state.chips ?? DEFAULT_CHIPS} repeat={state.repeat ?? false} act={act} />
             </div>
         </>

@@ -46,6 +46,8 @@ export type DuelSnapshot = {
     pot: number;
     usedQuestionIds: string[];
     finished?: boolean;
+    // What is in the pot is left over from a payout: only those with money in it can win it.
+    sidePot?: boolean;
 };
 
 // Settings stay outside the history, so that "undo" never changes them. No categories means all.
@@ -137,6 +139,41 @@ export function closestIds(players: DuelPlayer[], answer: string) {
     return distances.filter((entry) => entry.distance === best).map((entry) => entry.id);
 }
 
+// Who can still be given what is in the pot.
+export function potContenders(players: DuelPlayer[], sidePot?: boolean) {
+    return players.filter((player) => !player.folded && (sidePot ? player.stake > 0 : !isOut(player)));
+}
+
+// Pays the winners. Someone all-in wins from each Player at most what they put in themselves;
+// what is beyond that stays in the pot, unless only one Player has a claim to it.
+export function splitPot(players: DuelPlayer[], winnerIds: string[]) {
+    const limit = (player: DuelPlayer) => (player.money === 0 ? player.stake : Infinity);
+    const winners = players.filter((player) => winnerIds.includes(player.id));
+    if (winners.length === 0) throw new DuelRuleError("Unbekannter Spieler.");
+    const limits = [...new Set(winners.map(limit))].filter((value) => value > 0).sort((a, b) => a - b);
+    const top = limits.at(-1);
+    if (top === undefined) throw new DuelRuleError("Wer nichts im Topf hat, kann ihn nicht gewinnen.");
+
+    const won = new Map<string, number>();
+    let paidUpTo = 0;
+    for (const level of limits) {
+        const layer = players.reduce((sum, player) => sum + Math.min(player.stake, level) - Math.min(player.stake, paidUpTo), 0);
+        const takers = winners.filter((player) => limit(player) >= level);
+        takers.forEach((player, index) => won.set(player.id, (won.get(player.id) ?? 0) + Math.floor(layer / takers.length) + (index < layer % takers.length ? 1 : 0)));
+        paidUpTo = level;
+    }
+
+    let next = players.map((player) => ({ ...player, money: player.money + (won.get(player.id) ?? 0), stake: player.stake - Math.min(player.stake, top) }));
+    let rest = next.reduce((sum, player) => sum + player.stake, 0);
+    const claimants = potContenders(next, true);
+    if (rest > 0 && claimants.length < 2) {
+        // Nobody to play for it against: it goes to the one left, or back to whoever put it in.
+        next = next.map((player) => ({ ...player, money: player.money + (claimants.length === 0 ? player.stake : player.id === claimants[0].id ? rest : 0), stake: 0 }));
+        rest = 0;
+    }
+    return { players: rest > 0 ? next : clearedBets(next), pot: rest };
+}
+
 function withPlayer(players: DuelPlayer[], playerId: string, change: (player: DuelPlayer) => DuelPlayer) {
     if (!players.some((player) => player.id === playerId)) throw new DuelRuleError("Unbekannter Spieler.");
     return players.map((player) => (player.id === playerId ? change(player) : player));
@@ -210,20 +247,11 @@ function step(state: DuelSnapshot, action: Move, question?: RoundQuestion): Duel
             return { ...state, players: withPlayer(state.players, action.playerId, (player) => ({ ...player, folded: action.folded })) };
         case "award-pot": {
             if (state.pot === 0) throw new DuelRuleError("Der Topf ist leer.");
-            const winners = state.players.filter((player) => action.winnerIds.includes(player.id));
-            if (winners.length === 0) throw new DuelRuleError("Unbekannter Spieler.");
-            const share = Math.floor(state.pot / winners.length);
-            let remainder = state.pot - share * winners.length;
-            const players = clearedBets(state.players).map((player) => {
-                if (!action.winnerIds.includes(player.id)) return player;
-                const extra = remainder > 0 ? 1 : 0;
-                remainder -= extra;
-                return { ...player, money: player.money + share + extra };
-            });
-            return { ...state, players, pot: 0 };
+            const paid = splitPot(state.players, action.winnerIds);
+            return { ...state, players: paid.players, pot: paid.pot, sidePot: paid.pot > 0 };
         }
         case "refund":
-            return { ...state, players: clearedBets(state.players.map((player) => ({ ...player, money: player.money + player.stake }))), pot: 0 };
+            return { ...state, players: clearedBets(state.players.map((player) => ({ ...player, money: player.money + player.stake }))), pot: 0, sidePot: false };
         case "end-round":
             if (state.pot > 0) throw new DuelRuleError("Erst den Topf verteilen oder zurückgeben.");
             return { ...state, players: clearedRound(state.players), round: null };
@@ -298,7 +326,7 @@ export function toDuelScreen(title: string, revision: number, state: DuelState):
 // correction by hand is not a win.
 export function potGains(before: DuelScreen, after: DuelScreen) {
     const gains: Record<string, number> = {};
-    if (before.pot === 0 || after.pot > 0 || after.revision <= before.revision) return gains;
+    if (after.pot >= before.pot || after.revision <= before.revision) return gains;
     for (const player of after.players) {
         const old = before.players.find((entry) => entry.id === player.id);
         // Winning leaves a Player with more than they had before the stake; shown is what they collect.
