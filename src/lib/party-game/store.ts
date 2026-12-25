@@ -51,6 +51,16 @@ export async function getPartyByCode(code: string) {
     return data?.id ?? null;
 }
 
+export async function partyHost(partyId: string) {
+    const { data, error } = await createSupabaseAdminClient()
+        .from("parties")
+        .select("host_id")
+        .eq("id", partyId)
+        .maybeSingle();
+    if (error) fail(error);
+    return data?.host_id ?? null;
+}
+
 export async function ownsParty(hostId: string, partyId: string) {
     const { data, error } = await createSupabaseAdminClient()
         .from("parties")

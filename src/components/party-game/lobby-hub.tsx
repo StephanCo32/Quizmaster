@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { HostParty } from "@/components/host/party/use-host-party";
 import { JoinQr } from "@/components/ui/join-qr";
+import { EveningStanding } from "./evening-standing";
 import type { PartyGame } from "@/lib/party-game/types";
 import { send } from "@/lib/ui/send";
 import { DEFAULT_MINUTES, DEFAULT_ROUNDS, MAX_PLAYERS } from "@/lib/zeit/game";
@@ -75,6 +76,7 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                         {message || error}
                     </p>
                 )}
+                <EveningStanding partyCode={party.party_code} />
                 <div className="lobby-grid">
                     <section className="broadcast-panel duel-form lobby-join">
                         {joiningOpen ? <JoinQr partyCode={party.party_code} /> : <p>Der Beitritt ist geschlossen.</p>}

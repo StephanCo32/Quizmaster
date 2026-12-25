@@ -67,6 +67,13 @@ test("one Lobby, three games: phones and TV follow the Host's choice", async ({ 
     // And back to Quizmaster, with the same people.
     await host.getByRole("button", { name: "Spiel wechseln" }).click();
     await expect(host.getByRole("button", { name: "Letzte Zeitauktion weiterspielen" })).toBeVisible();
+    // Tonight's standing: Anna won the only Zeitauktion round and leaves three behind.
+    const standing = (page: Page) => page.getByRole("region", { name: "Abendstand" });
+    await expect(standing(host).getByRole("listitem").first()).toHaveText("Anna 3");
+    await host.screenshot({ path: "test-results/lobby-standing-host.png" });
+    await expect(standing(tv).getByRole("listitem").first()).toHaveText("Anna 3");
+    await tv.screenshot({ path: "test-results/lobby-standing-tv.png" });
+    await expectFitsScreen(tv);
     await host.getByRole("button", { name: "Quizmaster wählen" }).click();
     await expect(host.getByRole("button", { name: "Spiel wechseln" })).toBeVisible();
     await expect(tv.getByRole("heading", { name: "Macht mit" })).toBeVisible();
