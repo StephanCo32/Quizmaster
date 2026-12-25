@@ -1,6 +1,14 @@
 import { notFound, redirect } from "next/navigation";
 import { DisplayOverview } from "@/components/display/display-overview";
+import { DuelScreenView } from "@/components/duel/duel-screen";
+import { FollowParty } from "@/components/party-game/follow-party";
+import { ZeitScreen } from "@/components/zeit/screen";
 import { getDisplayPartySnapshot, getDisplaySessionId } from "@/lib/display/sessions";
+import { toDuelScreen } from "@/lib/duel/game";
+import { getGame } from "@/lib/duel/store";
+import { getPartyByCode, getPartyGame } from "@/lib/party-game/store";
+import { screenKey } from "@/lib/party-game/types";
+import { firstScreen, getTimeGame } from "@/lib/zeit/store";
 
 export default async function DisplayPartyPage({ params }: { params: Promise<{ partyCode: string }> }) {
     const { partyCode } = await params;
@@ -20,16 +28,41 @@ export default async function DisplayPartyPage({ params }: { params: Promise<{ p
         bestCaptions,
     } = snapshot;
     if (canonicalCode !== partyCode.toUpperCase()) redirect(`/display/${canonicalCode}`);
+    const partyId = await getPartyByCode(canonicalCode);
+    if (!partyId) notFound();
+    const game = await getPartyGame(partyId);
+    const follow = (
+        <FollowParty partyId={partyId} partyCode={canonicalCode} shown={screenKey(game)} revision={game.revision} />
+    );
+    const duel = game.kind === "duell" && game.duelGameId ? await getGame(game.duelGameId) : null;
+    if (duel)
+        return (
+            <>
+                {follow}
+                <DuelScreenView gameId={duel.id} initialScreen={toDuelScreen(duel.title, duel.revision, duel.state)} />
+            </>
+        );
+    const auction = game.kind === "zeit" && game.timeGameId ? await getTimeGame(game.timeGameId) : null;
+    if (auction)
+        return (
+            <>
+                {follow}
+                <ZeitScreen gameId={auction.id} initial={firstScreen(auction)} joinPath={`/join/${canonicalCode}`} />
+            </>
+        );
     return (
-        <DisplayOverview
-            initialParty={party}
-            initialRoster={roster}
-            initialActiveRound={activeRound}
-            initialCompletion={completion}
-            initialCandidates={candidates}
-            initialRevealCandidates={revealCandidates}
-            initialResults={results}
-            initialBestCaptions={bestCaptions}
-        />
+        <>
+            {follow}
+            <DisplayOverview
+                initialParty={party}
+                initialRoster={roster}
+                initialActiveRound={activeRound}
+                initialCompletion={completion}
+                initialCandidates={candidates}
+                initialRevealCandidates={revealCandidates}
+                initialResults={results}
+                initialBestCaptions={bestCaptions}
+            />
+        </>
     );
 }

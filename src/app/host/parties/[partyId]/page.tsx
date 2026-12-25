@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { PartySetup } from "@/components/host/party-setup";
 import { getHostPartySnapshot } from "@/lib/host/parties";
 import { getHost } from "@/lib/host/session";
+import { getPartyGame } from "@/lib/party-game/store";
 
 export const metadata: Metadata = { title: "Party control" };
 
@@ -20,8 +21,10 @@ export default async function HostPartyPage({ params }: { params: Promise<{ part
     }
 
     const { party, roster, rounds, templates, submissions, completion, ballots, revealCandidates } = snapshot;
+    const game = await getPartyGame(partyId);
     return (
         <PartySetup
+            game={game}
             party={party}
             roster={roster}
             rounds={rounds}

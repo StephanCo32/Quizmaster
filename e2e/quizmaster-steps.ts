@@ -69,6 +69,8 @@ export async function openParty(room: Room, account: Host) {
     expect(newParty.status()).toBe(201);
     const party: { party_id: string; party_code: string } = await newParty.json();
     await visit(host, `/host/parties/${party.party_id}`);
+    await host.getByRole("button", { name: "Quizmaster wählen" }).click();
+    await expect(host.getByRole("button", { name: "Change game" })).toBeVisible();
 
     const tv = await room.open("tv", "tv", account.cookie);
     expect(

@@ -7,13 +7,17 @@ const subscribe = () => () => undefined;
 
 // Scanning opens the join form with the code already filled in.
 export function JoinQr({ partyCode }: { partyCode: string }) {
+    return <QrCode path={`/join/${partyCode}`} label="QR code to join" caption="Scan to join" />;
+}
+
+export function QrCode({ path: target, label, caption }: { path: string; label: string; caption: string }) {
     const origin = useSyncExternalStore(
         subscribe,
         () => window.location.origin,
         () => null,
     );
     if (!origin) return null;
-    const url = `${origin}/join/${partyCode}`;
+    const url = `${origin}${target}`;
     const qr = qrcode(0, "M");
     qr.addData(url);
     qr.make();
@@ -27,13 +31,13 @@ export function JoinQr({ partyCode }: { partyCode: string }) {
             <svg
                 viewBox={`-4 -4 ${size + 8} ${size + 8}`}
                 role="img"
-                aria-label={`QR code to join: ${url}`}
+                aria-label={`${label}: ${url}`}
                 shapeRendering="crispEdges"
             >
                 <rect x={-4} y={-4} width={size + 8} height={size + 8} fill="#fff" />
                 <path d={path} fill="#101324" />
             </svg>
-            <figcaption>Scan to join</figcaption>
+            <figcaption>{caption}</figcaption>
         </figure>
     );
 }

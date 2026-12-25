@@ -1,0 +1,75 @@
+import { randomUUID } from "node:crypto";
+import { expect, test, type Page } from "@playwright/test";
+import { join } from "./quizmaster-steps";
+import { closeRooms, createHost, createRoom, expectFitsScreen, expectNoSidewaysScroll, visit } from "./support";
+
+test.afterEach(closeRooms);
+
+test("one Lobby, three games: phones and TV follow the Host's choice", async ({ browser }) => {
+    const account = await createHost();
+    const room = createRoom(browser);
+    const host = await room.open("host", "desk", account.cookie);
+    await host.setViewportSize({ width: 1366, height: 768 });
+    const created = await host.request.post("/api/host/parties", {
+        data: { commandId: randomUUID(), expectedRevision: 0 },
+    });
+    const party: { party_id: string; party_code: string } = await created.json();
+    await visit(host, `/host/parties/${party.party_id}`);
+    // The Lobby opens by itself.
+    await expect(host.getByRole("img", { name: /QR code to join/ })).toBeVisible();
+
+    const tv = await room.open("tv", "tv", account.cookie);
+    const paired = await tv.request.post("/api/display/session", {
+        data: { partyId: party.party_id, commandId: randomUUID() },
+    });
+    expect(paired.ok()).toBe(true);
+    await visit(tv, `/display/${party.party_code}`);
+
+    const phones: Page[] = [];
+    for (const name of ["Anna", "Ben", "Carla"]) phones.push(await join(room, party.party_code, name));
+    const inLobby = host.getByRole("list", { name: "Spieler in der Lobby" }).getByRole("listitem");
+    await expect(inLobby).toHaveCount(3);
+    await expect(host.getByRole("button", { name: "Zeitauktion starten" })).toBeInViewport();
+    await host.screenshot({ path: "test-results/lobby-host.png" });
+
+    // Zeitauktion: nobody types a name again, and no phone shows a time.
+    await host.getByRole("button", { name: "Zeitauktion starten" }).click();
+    await host.waitForURL(/\/host\/zeit\//);
+    await expect(host.getByRole("row")).toHaveCount(4);
+    for (const phone of phones) await expect(phone.getByRole("button", { name: "Buzzer" })).toBeVisible();
+    await expect(tv.getByText("Anna")).toBeVisible();
+    await expectFitsScreen(tv);
+    // Somebody who comes late sits down by themselves.
+    const late = await join(room, party.party_code, "David");
+    await expect(late.getByRole("button", { name: "Buzzer" })).toBeVisible();
+    await expect(host.getByRole("row")).toHaveCount(5);
+    await host.getByRole("button", { name: "Runde 1 starten" }).click();
+    await expect(phones[0].getByRole("button", { name: "Buzzer" })).toBeEnabled();
+    await phones[0].getByRole("button", { name: "Buzzer" }).hover();
+    await phones[0].mouse.down();
+    await expect(tv.getByRole("timer")).toHaveText(/0:0\d,\d/, { timeout: 10_000 });
+    await phones[0].mouse.up();
+    await expect(phones[0].getByRole("status")).toHaveText("Runde gewonnen!");
+    await expect(phones[0].locator("main")).not.toContainText(/\d:\d\d/);
+
+    // Duell: the phones send everybody to the TV.
+    await host.getByRole("button", { name: "Spiel wechseln" }).click();
+    await host.getByRole("button", { name: "Duell starten" }).click();
+    await host.waitForURL(/\/host\/duell\//);
+    await expect(host.getByRole("button", { name: "Von allen einziehen" })).toBeVisible();
+    for (const phone of phones)
+        await expect(phone.getByText("Schau auf den Fernseher", { exact: false })).toBeVisible();
+    await expect(tv.locator(".duel-screen")).toBeVisible();
+    await expect(tv.getByText("David")).toBeVisible();
+
+    // And back to Quizmaster, with the same people.
+    await host.getByRole("button", { name: "Spiel wechseln" }).click();
+    await expect(host.getByRole("button", { name: "Letzte Zeitauktion weiterspielen" })).toBeVisible();
+    await host.getByRole("button", { name: "Quizmaster wählen" }).click();
+    await expect(host.getByRole("button", { name: "Change game" })).toBeVisible();
+    await expect(tv.getByRole("heading", { name: "Join the party" })).toBeVisible();
+    await expect(phones[1].getByRole("button", { name: /ready/i }).first()).toBeVisible();
+
+    await expectNoSidewaysScroll(host, ...phones);
+    expect(room.errors).toEqual([]);
+});

@@ -32,6 +32,10 @@ _Avoid_: Player account, Game-session membership
 A short, rotatable public locator for a Party. Knowing it grants no authority by itself; new Party membership is available only while the current Game session is in Lobby and joining is open.
 _Avoid_: Access token, Game-session code
 
+**Party game**:
+Which of the games (Quizmaster, Duell um die Geld, Zeitauktion) a Party is playing right now. The Players join the Party once; the Host can change the game, and phones and Public overview follow.
+_Avoid_: Mode
+
 **Lobby**:
 The pre-game state of a game session where players join and can return using their browser identity.
 _Avoid_: Room, waiting room

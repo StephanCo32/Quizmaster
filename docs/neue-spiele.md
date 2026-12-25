@@ -37,6 +37,7 @@ Quizmaster hat alle drei. Beim Duell führt der Host alles, die Spieler brauchen
 
 ## 2. Spielregeln, die immer gelten
 
+- ★ Das Spiel startet aus der gemeinsamen **Lobby**: Der Host wählt es dort aus, niemand tritt neu bei.
 - ★ Bis zu **8 Spieler**, und alles passt auch mit 8 auf Display und Handy.
 - ★ Der Host kann einen Spieler **jederzeit wieder einsteigen lassen**.
 - ★ Der Host kann Geld oder Punkte jedes Spielers **von Hand ändern**.

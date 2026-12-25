@@ -110,6 +110,9 @@ export function HostDashboard({
                             <Link className="broadcast-action" href="/host/duell">
                                 Duell um die Geld
                             </Link>
+                            <Link className="broadcast-action" href="/host/zeit">
+                                Zeitauktion
+                            </Link>
                             <Link className="broadcast-action" href="/host/abend">
                                 Abendwertung
                             </Link>
