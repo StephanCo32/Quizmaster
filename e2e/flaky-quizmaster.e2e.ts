@@ -17,15 +17,15 @@ test("a phone catches up after a gap, and the Host page recovers from a lost rea
     // The next read of the Host page is lost; nobody reloads anything.
     let lost = 0;
     await host.route("**/snapshot", (route) => (lost++ === 0 ? route.abort() : route.continue()));
-    await anna.getByRole("button", { name: /i am ready/i }).click();
+    await anna.getByRole("button", { name: /ich bin bereit/i }).click();
     await expect.poll(() => lost).toBeGreaterThan(1);
-    await expect(host.getByRole("button", { name: /start captioning/i })).toBeEnabled();
+    await expect(host.getByRole("button", { name: /schreiben starten/i })).toBeEnabled();
 
     // The phone is gone while the round starts.
     await phone.down();
-    await host.getByRole("button", { name: /start captioning/i }).click();
-    await expect(host.getByRole("button", { name: "Pause timer" })).toBeVisible();
+    await host.getByRole("button", { name: /schreiben starten/i }).click();
+    await expect(host.getByRole("button", { name: "Zeit anhalten" })).toBeVisible();
     await phone.up();
-    await expect(anna.getByRole("heading", { name: "Write a caption" })).toBeVisible();
-    await expect(anna.getByRole("button", { name: /submit caption/i })).toBeEnabled();
+    await expect(anna.getByRole("heading", { name: "Schreib eine Bildunterschrift" })).toBeVisible();
+    await expect(anna.getByRole("button", { name: /abschicken|ändern/i })).toBeEnabled();
 });

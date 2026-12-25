@@ -9,22 +9,22 @@ test("a round nobody writes for is cancelled, and the next one starts", async ({
     const room = createRoom(browser);
     const { host, tv, party, templates } = await openParty(room, account);
     const anna = await join(room, party.party_code, "Anna");
-    await anna.getByRole("button", { name: /i am ready/i }).click();
+    await anna.getByRole("button", { name: /ich bin bereit/i }).click();
     await addRounds(host, templates);
-    await host.getByRole("button", { name: /start captioning/i }).click();
-    await expect(anna.getByRole("heading", { name: "Write a caption" })).toBeVisible();
+    await host.getByRole("button", { name: /schreiben starten/i }).click();
+    await expect(anna.getByRole("heading", { name: "Schreib eine Bildunterschrift" })).toBeVisible();
 
-    await host.getByRole("button", { name: "Close Captioning" }).click();
-    await expect(host.getByText("Closing now cancels this round.")).toBeVisible();
+    await host.getByRole("button", { name: "Schreiben beenden" }).click();
+    await expect(host.getByText("fällt die Runde aus.")).toBeVisible();
     await host.locator(".dialog-actions .broadcast-action").click();
 
-    await expect(host.getByText("Nobody sent a caption, so the round was cancelled.")).toBeVisible();
-    await expect(anna.getByRole("heading", { name: "Round cancelled" })).toBeVisible();
-    await expect(tv.getByRole("heading", { name: "Nobody sent a caption." })).toBeVisible();
+    await expect(host.getByText("Niemand hat etwas geschickt, die Runde ist ausgefallen.")).toBeVisible();
+    await expect(anna.getByRole("heading", { name: "Runde ausgefallen" })).toBeVisible();
+    await expect(tv.getByRole("heading", { name: "Niemand hat etwas geschickt." })).toBeVisible();
 
-    await host.getByRole("button", { name: "Start next round" }).click();
-    await expect(anna.getByRole("heading", { name: "Write a caption" })).toBeVisible();
-    await expect(tv.getByRole("heading", { name: "Write a caption." })).toBeVisible();
-    await expect(anna.getByText("this round was skipped")).toHaveCount(0);
+    await host.getByRole("button", { name: "Nächste Runde starten" }).click();
+    await expect(anna.getByRole("heading", { name: "Schreib eine Bildunterschrift" })).toBeVisible();
+    await expect(tv.getByRole("heading", { name: "Schreibt eine Bildunterschrift." })).toBeVisible();
+    await expect(anna.getByText("die Runde wurde übersprungen")).toHaveCount(0);
     expect(room.errors).toEqual([]);
 });

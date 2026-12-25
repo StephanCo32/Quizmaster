@@ -9,27 +9,28 @@ export const PLAYERS = ["Anna", "Ben", "Carla", "David", "Emre", "Frieda", "Gust
 
 export const captionBy = (name: string) => `A caption by ${name} that is long enough to wrap`;
 
-// Turns come one after another; whoever sees "Your turn!" votes. The letters are shuffled, so the
+// Turns come one after another; whoever sees "Du bist dran!" votes. The letters are shuffled, so the
 // choice is made by caption: everybody likes Anna's, and Anna likes Ben's.
 export async function voteOnce(
     tv: Page,
     phones: Page[],
-    submit = (phone: Page) => phone.getByRole("button", { name: /submit answer/i }).click(),
+    submit = (phone: Page) => phone.getByRole("button", { name: /antwort [A-Z] abschicken/i }).click(),
 ) {
     let voter = -1;
     await expect
         .poll(async () => {
             for (const [index, phone] of phones.entries())
-                if (await phone.getByRole("heading", { name: "Your turn!" }).isVisible()) voter = index;
+                if (await phone.getByRole("heading", { name: "Du bist dran!" }).isVisible()) voter = index;
             return voter;
         })
         .toBeGreaterThanOrEqual(0);
     const choice = captionBy(PLAYERS[voter] === "Anna" ? "Ben" : "Anna");
     const letter = await tv.locator(".display-candidate", { hasText: choice }).locator("span").first().innerText();
     const phone = phones[voter];
-    await phone.locator(".vote-letter", { hasText: letter }).click();
+    // The letter only: "deine" next to a Player's own letter has letters of its own.
+    await phone.locator(".vote-letter strong", { hasText: new RegExp(`^${letter}$`) }).click();
     await submit(phone);
-    await expect(phone.getByRole("heading", { name: "Your turn!" })).toBeHidden();
+    await expect(phone.getByRole("heading", { name: "Du bist dran!" })).toBeHidden();
 }
 
 export async function revealAll(host: Page) {
@@ -70,7 +71,7 @@ export async function openParty(room: Room, account: Host) {
     const party: { party_id: string; party_code: string } = await newParty.json();
     await visit(host, `/host/parties/${party.party_id}`);
     await host.getByRole("button", { name: "Quizmaster wählen" }).click();
-    await expect(host.getByRole("button", { name: "Change game" })).toBeVisible();
+    await expect(host.getByRole("button", { name: "Spiel wechseln" })).toBeVisible();
 
     const tv = await room.open("tv", "tv", account.cookie);
     expect(
@@ -81,7 +82,7 @@ export async function openParty(room: Room, account: Host) {
         ).ok(),
     ).toBe(true);
     await visit(tv, `/display/${party.party_code}`);
-    await expect(tv.getByRole("heading", { name: "Join the party" })).toBeVisible();
+    await expect(tv.getByRole("heading", { name: "Macht mit" })).toBeVisible();
 
     return { host, tv, party, templates };
 }
@@ -95,8 +96,8 @@ export async function join(
     const phone = await room.open(name, "phone");
     await prepare(phone);
     await visit(phone, `/join/${code}`);
-    await phone.getByLabel("Nickname").fill(name);
-    await phone.getByRole("button", { name: /join lobby/i }).click();
+    await phone.getByLabel("Dein Name").fill(name);
+    await phone.getByRole("button", { name: /beitreten/i }).click();
     await phone.waitForURL(/\/play\//);
     await phone.waitForLoadState("networkidle");
     return phone;
@@ -104,7 +105,7 @@ export async function join(
 
 export async function addRounds(host: Page, templates: string[]) {
     for (const [index, name] of templates.entries()) {
-        await host.getByRole("button", { name: `Add ${name}` }).click();
-        await expect(host.getByRole("button", { name: "Edit round settings" })).toHaveCount(index + 1);
+        await host.getByRole("button", { name: `${name} hinzufügen` }).click();
+        await expect(host.getByRole("button", { name: "Runde bearbeiten" })).toHaveCount(index + 1);
     }
 }

@@ -7,8 +7,10 @@ import { useGameSounds } from "@/lib/ui/use-game-sounds";
 import { formatTime, type TimeScreen } from "@/lib/zeit/game";
 import { Clock } from "./clock";
 import { useTicking, useTimeView } from "./use-time-view";
+import { useStayAwake } from "@/lib/ui/use-stay-awake";
 
 export function ZeitScreen(props: { gameId: string; initial: TimeScreen; joinPath?: string }) {
+    useStayAwake(() => undefined);
     const { gameId, initial, joinPath = `/zeit/${gameId}` } = props;
     const { view, serverNow } = useTimeView<TimeScreen>({ gameId, url: `/api/zeit/screen/${gameId}`, initial });
     const screen = view ?? initial;

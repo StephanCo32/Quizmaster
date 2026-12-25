@@ -7,10 +7,10 @@ export function RoundEditDialog({ host }: { host: HostParty }) {
     if (!editingRound) return null;
 
     return (
-        <DialogFrame title={`Edit ${editingRound.name ?? "round"}`} onClose={() => setEditingRound(null)}>
+        <DialogFrame title={`${editingRound.name ?? "Runde"} bearbeiten`} onClose={() => setEditingRound(null)}>
             <form className="round-edit-form" onSubmit={saveRoundEdit}>
                 <label>
-                    Captioning seconds
+                    Sekunden zum Schreiben
                     <input
                         name="captioningSeconds"
                         type="number"
@@ -21,7 +21,7 @@ export function RoundEditDialog({ host }: { host: HostParty }) {
                     />
                 </label>
                 <label>
-                    Voting seconds
+                    Sekunden zum Abstimmen
                     <input
                         name="votingSeconds"
                         type="number"
@@ -32,7 +32,7 @@ export function RoundEditDialog({ host }: { host: HostParty }) {
                     />
                 </label>
                 <label>
-                    Caption limit
+                    Höchstlänge in Zeichen
                     <input
                         name="captionGraphemeLimit"
                         type="number"
@@ -44,10 +44,10 @@ export function RoundEditDialog({ host }: { host: HostParty }) {
                 </label>
                 <div className="dialog-actions">
                     <button className="back-link" type="button" onClick={() => setEditingRound(null)}>
-                        Cancel
+                        Abbrechen
                     </button>
                     <button className="broadcast-action" type="submit">
-                        Save changes
+                        Speichern
                     </button>
                 </div>
             </form>

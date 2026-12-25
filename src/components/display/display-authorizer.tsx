@@ -21,7 +21,7 @@ export function DisplayAuthorizer({ parties }: { parties: PartyProjection[] }) {
             body: JSON.stringify({ partyId, commandId: crypto.randomUUID() }),
         });
         if (!response.ok) {
-            setError("The display could not be authorized.");
+            setError("Der Fernseher konnte nicht verbunden werden.");
             setBusyPartyId(null);
             return;
         }
@@ -33,7 +33,7 @@ export function DisplayAuthorizer({ parties }: { parties: PartyProjection[] }) {
         setBusyPartyId(partyId);
         setError(null);
         const response = await send(`/api/display/session/${partyId}`, { method: "DELETE" });
-        if (!response.ok) setError("The display session could not be revoked.");
+        if (!response.ok) setError("Die Verbindung konnte nicht getrennt werden.");
         setBusyPartyId(null);
     }
 
@@ -45,17 +45,14 @@ export function DisplayAuthorizer({ parties }: { parties: PartyProjection[] }) {
                     <span>Quizmaster</span>
                 </Link>
                 <span className="signal-chip">
-                    <Radio size={16} /> Display channel
+                    <Radio size={16} /> Fernseher
                 </span>
             </header>
             <div className="dashboard-grid">
                 <section className="dashboard-stage">
-                    <p className="broadcast-kicker">Shared screen</p>
-                    <h1>Authorize display</h1>
-                    <p>
-                        Select an owned Party. This browser becomes its read-only shared screen and signs out of Host
-                        control.
-                    </p>
+                    <p className="broadcast-kicker">Gemeinsamer Bildschirm</p>
+                    <h1>Fernseher verbinden</h1>
+                    <p>Wähle eine Lobby. Dieser Browser zeigt sie dann nur noch an und wird als Host abgemeldet.</p>
                     {error && (
                         <div className="status-notice status-error" role="alert">
                             {error}
@@ -66,11 +63,8 @@ export function DisplayAuthorizer({ parties }: { parties: PartyProjection[] }) {
                             <div className="party-row" key={party.party_id}>
                                 <span className="party-index">{party.party_code}</span>
                                 <div>
-                                    <strong>Party {party.party_code}</strong>
-                                    <span>
-                                        {party.game_session_state} ·{" "}
-                                        {party.display_active ? "Display active" : "No display"}
-                                    </span>
+                                    <strong>Lobby {party.party_code}</strong>
+                                    <span>{party.display_active ? "Fernseher verbunden" : "Kein Fernseher"}</span>
                                 </div>
                                 {party.display_active ? (
                                     <button
@@ -78,8 +72,8 @@ export function DisplayAuthorizer({ parties }: { parties: PartyProjection[] }) {
                                         type="button"
                                         disabled={busyPartyId === party.party_id}
                                         onClick={() => void revoke(party.party_id)}
-                                        title={`Revoke display for ${party.party_code}`}
-                                        aria-label={`Revoke display for ${party.party_code}`}
+                                        title={`Fernseher von ${party.party_code} trennen`}
+                                        aria-label={`Fernseher von ${party.party_code} trennen`}
                                     >
                                         <X aria-hidden="true" />
                                     </button>
@@ -89,8 +83,8 @@ export function DisplayAuthorizer({ parties }: { parties: PartyProjection[] }) {
                                         type="button"
                                         disabled={busyPartyId === party.party_id}
                                         onClick={() => void authorize(party.party_id)}
-                                        title={`Authorize display for ${party.party_code}`}
-                                        aria-label={`Authorize display for ${party.party_code}`}
+                                        title={`Fernseher für ${party.party_code} verbinden`}
+                                        aria-label={`Fernseher für ${party.party_code} verbinden`}
                                     >
                                         <MonitorUp aria-hidden="true" />
                                     </button>

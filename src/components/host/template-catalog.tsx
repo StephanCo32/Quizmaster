@@ -64,10 +64,10 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
         if (!response.ok) {
             setError(
                 response.status === 409
-                    ? "This template changed elsewhere. Reload and try again."
+                    ? "Dieses Bild wurde woanders geändert. Lade neu und versuch es noch einmal."
                     : response.status === 400
-                      ? "An official caption is required."
-                      : "Template could not be saved.",
+                      ? "Die Original-Bildunterschrift fehlt."
+                      : "Das Bild konnte nicht gespeichert werden.",
             );
             setBusy(false);
             return;
@@ -102,7 +102,7 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
             // Cleared so the field does not still name the photo of the last template.
             input.value = "";
         } catch {
-            setError("The photo could not be uploaded. Try a JPEG or PNG.");
+            setError("Das Foto konnte nicht hochgeladen werden. Versuch JPEG oder PNG.");
         }
         setBusy(false);
     }
@@ -118,8 +118,8 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
         if (!response.ok) {
             setError(
                 response.status === 409
-                    ? "This template changed elsewhere. Reload and try again."
-                    : "Template could not be deleted.",
+                    ? "Dieses Bild wurde woanders geändert. Lade neu und versuch es noch einmal."
+                    : "Das Bild konnte nicht gelöscht werden.",
             );
             setBusy(false);
             return;
@@ -136,16 +136,16 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
                     <span>Quizmaster</span>
                 </a>
                 <a className="broadcast-action" href="/host">
-                    Back to Parties
+                    Zur Startseite
                 </a>
             </header>
             <div className="dashboard-grid">
                 <section className="dashboard-stage">
-                    <p className="broadcast-kicker">Content desk</p>
+                    <p className="broadcast-kicker">Inhalte</p>
                     <div className="dashboard-title-row">
                         <div>
-                            <h1>Picture-caption rounds</h1>
-                            <p>Maintain the image and official caption library for new games.</p>
+                            <h1>Quizmaster-Bilder</h1>
+                            <p>Bilder und Original-Bildunterschriften für neue Spiele.</p>
                         </div>
                         <button
                             className="broadcast-action"
@@ -156,7 +156,7 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
                                 setError(null);
                             }}
                         >
-                            <Plus aria-hidden="true" /> New template
+                            <Plus aria-hidden="true" /> Neues Bild
                         </button>
                     </div>
                     {error && (
@@ -167,8 +167,11 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
                     {templates.length === 0 ? (
                         <div className="empty-broadcast">
                             <span>00</span>
-                            <h2>No templates yet</h2>
-                            <p>Upload a photo or paste an image link, then add an official caption.</p>
+                            <h2>Noch keine Bilder</h2>
+                            <p>
+                                Lade ein Foto hoch oder füge einen Bild-Link ein und ergänze die
+                                Original-Bildunterschrift.
+                            </p>
                         </div>
                     ) : (
                         <div className="party-list">
@@ -177,7 +180,7 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
                                     <Image
                                         className="template-thumbnail"
                                         src={`/api/pictures/${template.template_id}`}
-                                        alt={`Preview of ${template.name}`}
+                                        alt={`Vorschau von ${template.name}`}
                                         width={88}
                                         height={64}
                                         unoptimized
@@ -188,18 +191,16 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
                                             {template.official_caption ? (
                                                 template.official_caption
                                             ) : (
-                                                <span className="status-notice status-error">
-                                                    Missing official caption
-                                                </span>
+                                                <span className="status-notice status-error">Original fehlt</span>
                                             )}{" "}
-                                            · Revision {template.revision}
+                                            · Version {template.revision}
                                         </span>
                                     </div>
                                     <button
                                         className="icon-button"
                                         type="button"
-                                        title={`Edit ${template.name}`}
-                                        aria-label={`Edit ${template.name}`}
+                                        title={`${template.name} bearbeiten`}
+                                        aria-label={`${template.name} bearbeiten`}
                                         onClick={() => editTemplate(template)}
                                     >
                                         <Pencil aria-hidden="true" />
@@ -207,8 +208,8 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
                                     <button
                                         className="icon-button"
                                         type="button"
-                                        title={`Delete ${template.name}`}
-                                        aria-label={`Delete ${template.name}`}
+                                        title={`${template.name} löschen`}
+                                        aria-label={`${template.name} löschen`}
                                         onClick={() => removeTemplate(template)}
                                         disabled={busy}
                                     >
@@ -221,7 +222,7 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
                 </section>
                 {(editing || creating) && (
                     <aside className="dashboard-rail template-editor">
-                        <span className="rail-label">{editing ? "Edit template" : "New template"}</span>
+                        <span className="rail-label">{editing ? "Bild bearbeiten" : "Neues Bild"}</span>
                         <form onSubmit={submit}>
                             <label>
                                 Name
@@ -234,7 +235,7 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
                                 />
                             </label>
                             <label>
-                                Photo from this device
+                                Foto von diesem Gerät
                                 <input
                                     type="file"
                                     accept="image/*"
@@ -243,7 +244,7 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
                                 />
                             </label>
                             <label>
-                                Picture URL
+                                Bild-Link
                                 <input
                                     required
                                     type="url"
@@ -256,14 +257,14 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
                                 <Image
                                     className="template-editor-preview"
                                     src={form.pictureUrl}
-                                    alt="Template picture preview"
+                                    alt="Vorschau des Bildes"
                                     width={296}
                                     height={148}
                                     unoptimized
                                 />
                             )}
                             <label>
-                                Official caption
+                                Original-Bildunterschrift
                                 <textarea
                                     required
                                     minLength={1}
@@ -273,7 +274,7 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
                                 />
                             </label>
                             <button className="broadcast-action" disabled={busy} type="submit">
-                                {busy ? "Saving..." : editing ? "Save changes" : "Create template"}
+                                {busy ? "Speichert …" : editing ? "Speichern" : "Bild anlegen"}
                             </button>
                         </form>
                     </aside>

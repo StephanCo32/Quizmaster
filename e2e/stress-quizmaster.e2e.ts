@@ -21,47 +21,47 @@ test("Quizmaster survives phones that drop out, reload and double-tap", async ({
             }),
         );
     const [anna, ben, carla, david] = phones;
-    for (const phone of phones) await phone.getByRole("button", { name: /i am ready/i }).click();
-    await expect(tv.getByText("4 ready")).toBeVisible();
+    for (const phone of phones) await phone.getByRole("button", { name: /ich bin bereit/i }).click();
+    await expect(tv.getByText("4 bereit")).toBeVisible();
 
     await test.step("a closed tab comes back as the same Player", async () => {
         await visit(david, "/");
         await visit(david, `/join/${party.party_code}`);
         await expect(david).toHaveURL(/\/play\//);
-        await expect(tv.getByText("4 Players")).toBeVisible();
+        await expect(tv.getByText("4 Spieler")).toBeVisible();
     });
 
     await addRounds(host, templates);
 
     await test.step("a phone that slept through the start catches up", async () => {
         await wifi.down();
-        await expect(ben.getByText(/disconnected|reconnecting|connecting/i)).toBeVisible();
-        await host.getByRole("button", { name: /start captioning/i }).dblclick();
-        await expect(anna.getByLabel("Caption")).toBeVisible();
+        await expect(ben.getByText(/keine verbindung|wiederhergestellt|verbinden/i)).toBeVisible();
+        await host.getByRole("button", { name: /schreiben starten/i }).dblclick();
+        await expect(anna.getByLabel("Bildunterschrift")).toBeVisible();
         await wifi.up();
-        await expect(ben.getByLabel("Caption")).toBeVisible({ timeout: 30_000 });
-        await expect(ben.getByText(/disconnected|reconnecting/i)).toBeHidden();
+        await expect(ben.getByLabel("Bildunterschrift")).toBeVisible({ timeout: 30_000 });
+        await expect(ben.getByText(/keine verbindung|wiederhergestellt/i)).toBeHidden();
     });
 
     await test.step("a caption sent into a dead network can be sent again", async () => {
         await carla.route("**/caption", (route) => route.abort(), { times: 1 });
-        await carla.getByLabel("Caption").fill(captionBy("Carla"));
-        const submit = carla.getByRole("button", { name: /submit caption/i });
+        await carla.getByLabel("Bildunterschrift").fill(captionBy("Carla"));
+        const submit = carla.getByRole("button", { name: /abschicken|ändern/i });
         await submit.click();
-        await expect(carla.getByRole("alert").filter({ hasText: /connection/i })).toBeVisible();
+        await expect(carla.getByRole("alert").filter({ hasText: /verbindung/i })).toBeVisible();
         await submit.click();
-        await expect(carla.getByText("Saved ✓")).toBeVisible();
+        await expect(carla.getByText("Gespeichert ✓")).toBeVisible();
     });
 
     await test.step("a reload keeps what was written", async () => {
         await carla.reload({ waitUntil: "networkidle" });
-        await expect(carla.getByLabel("Caption")).toHaveValue(captionBy("Carla"));
+        await expect(carla.getByLabel("Bildunterschrift")).toHaveValue(captionBy("Carla"));
     });
 
     for (const [index, phone] of [anna, ben, david].entries()) {
-        await phone.getByLabel("Caption").fill(captionBy(["Anna", "Ben", "David"][index]));
-        await phone.getByRole("button", { name: /submit caption/i }).click();
-        await expect(phone.getByText("Saved ✓")).toBeVisible();
+        await phone.getByLabel("Bildunterschrift").fill(captionBy(["Anna", "Ben", "David"][index]));
+        await phone.getByRole("button", { name: /abschicken|ändern/i }).click();
+        await expect(phone.getByText("Gespeichert ✓")).toBeVisible();
     }
     await expect(tv.locator(".display-candidate")).toHaveCount(5, { timeout: 30_000 });
 
@@ -71,7 +71,7 @@ test("Quizmaster survives phones that drop out, reload and double-tap", async ({
                 async () =>
                     (
                         await Promise.all(
-                            phones.map((phone) => phone.getByRole("heading", { name: "Your turn!" }).isVisible()),
+                            phones.map((phone) => phone.getByRole("heading", { name: "Du bist dran!" }).isVisible()),
                         )
                     ).filter(Boolean).length,
             )
@@ -83,26 +83,28 @@ test("Quizmaster survives phones that drop out, reload and double-tap", async ({
 
     // Every ballot is a double tap.
     for (let turn = 0; turn < phones.length; turn++)
-        await voteOnce(tv, phones, (phone) => phone.getByRole("button", { name: /submit answer/i }).dblclick());
+        await voteOnce(tv, phones, (phone) =>
+            phone.getByRole("button", { name: /antwort [A-Z] abschicken/i }).dblclick(),
+        );
 
     await test.step("a ballot counts once however often it is tapped", async () => {
         await revealAll(host);
-        await host.getByRole("button", { name: "Show results" }).dblclick();
-        await expect(tv.getByRole("heading", { name: "Results" })).toBeVisible();
+        await host.getByRole("button", { name: "Ergebnis zeigen" }).dblclick();
+        await expect(tv.getByRole("heading", { name: "Ergebnis" })).toBeVisible();
         // Three Players vote for Anna and Anna for Ben.
-        await host.getByRole("button", { name: "Next round" }).dblclick();
-        await expect(anna.getByText("3 points").first()).toBeVisible();
+        await host.getByRole("button", { name: "Nächste Runde" }).dblclick();
+        await expect(anna.getByText("3 Punkte").first()).toBeVisible();
     });
 
     await test.step("latecomers are told what is going on", async () => {
         const late = await room.open("late", "phone");
         await visit(late, `/join/${party.party_code}`);
-        await late.getByLabel("Nickname").fill("Late");
-        await late.getByRole("button", { name: /join lobby/i }).click();
+        await late.getByLabel("Dein Name").fill("Late");
+        await late.getByRole("button", { name: /beitreten/i }).click();
         await expect(
             late
                 .getByRole("alert")
-                .or(late.getByRole("heading", { name: /look at the screen|write a caption|next round/i }))
+                .or(late.getByRole("heading", { name: /schau auf den fernseher|schreib eine|gleich geht es weiter/i }))
                 .first(),
         ).toBeVisible();
     });
@@ -115,7 +117,7 @@ test("a Host button still works when a Player acts at the same moment", async ({
     const room = createRoom(browser);
     const { host, party } = await openParty(room, account);
     const phone = await join(room, party.party_code, "Anna");
-    await expect(host.getByRole("button", { name: "Remove Anna" })).toBeEnabled();
+    await expect(host.getByRole("button", { name: "Anna entfernen" })).toBeEnabled();
 
     // Holds the Host's command back until the phone has moved the session on.
     const answers: number[] = [];
@@ -126,17 +128,17 @@ test("a Host button still works when a Player acts at the same moment", async ({
     await host.route(
         "**/lobby",
         async (route) => {
-            await phone.getByRole("button", { name: /i am ready/i }).click();
+            await phone.getByRole("button", { name: /ich bin bereit/i }).click();
             await phone.waitForLoadState("networkidle");
-            await expect(phone.getByRole("button", { name: /i am ready/i })).toBeHidden();
+            await expect(phone.getByRole("button", { name: /ich bin bereit/i })).toBeHidden();
             await route.continue();
         },
         { times: 1 },
     );
-    await host.getByRole("button", { name: "Close joining" }).click();
+    await host.getByRole("button", { name: "Beitritt schließen" }).click();
 
-    await expect(host.getByRole("button", { name: "Open joining" })).toBeVisible();
-    await expect(host.getByText("Something changed just now")).toBeHidden();
+    await expect(host.getByRole("button", { name: "Beitritt öffnen" })).toBeVisible();
+    await expect(host.getByText("Gerade hat sich etwas geändert")).toBeHidden();
     // Refused once for the old revision, then accepted.
     expect(answers).toEqual([409, 200]);
     expect(room.errors).toEqual([]);

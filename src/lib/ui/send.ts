@@ -3,4 +3,4 @@ export function send(url: string, init?: RequestInit) {
     return fetch(url, init).catch(() => Response.error());
 }
 
-export const NO_CONNECTION = "No connection. Check the Wi-Fi and try again.";
+export const NO_CONNECTION = "Keine Verbindung. Prüfe das WLAN und versuch es noch einmal.";

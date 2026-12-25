@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useLobbySynchronization } from "@/lib/realtime/use-lobby-synchronization";
+import { useStayAwake } from "@/lib/ui/use-stay-awake";
 
 // Phones and the TV change pages by themselves when the Host picks another game.
 export function FollowParty(props: { partyId: string; partyCode: string; shown: string; revision: number }) {
@@ -15,6 +16,9 @@ export function FollowParty(props: { partyId: string; partyCode: string; shown: 
         else setRevision(next.revision);
     }, [partyCode, shown]);
     const connection = useLobbySynchronization({ gameSessionId: `party-${partyId}`, revision, refetch: check });
+
+    // Nobody should have to unlock their phone when the next round starts.
+    useStayAwake(() => void check().catch(() => undefined));
 
     // The choice may have changed before the channel was open.
     useEffect(() => {

@@ -7,11 +7,11 @@ export default function HostError({ reset }: { reset: () => void }) {
         <main className="broadcast-shell state-screen">
             <div className="state-block error-block">
                 <TriangleAlert aria-hidden="true" />
-                <span className="broadcast-kicker">Signal interrupted</span>
-                <h1>Control room unavailable.</h1>
-                <p>Your last committed Party state is safe. Reconnect and request the current projection.</p>
+                <span className="broadcast-kicker">Verbindung unterbrochen</span>
+                <h1>Die Spielleitung ist gerade nicht erreichbar.</h1>
+                <p>Euer Spielstand ist gespeichert. Versuch es noch einmal.</p>
                 <button className="broadcast-action" type="button" onClick={reset}>
-                    <RefreshCw /> Reconnect
+                    <RefreshCw /> Noch einmal
                 </button>
             </div>
         </main>

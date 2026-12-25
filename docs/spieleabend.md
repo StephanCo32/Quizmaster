@@ -27,26 +27,26 @@ offen ist und noch keine Quizmaster-Runde läuft.
    zwei Hinweisen und Quelle. Die Antworten habe ich aus den Suchergebnissen zu diesen Seiten übernommen,
    ohne jede Seite selbst zu öffnen, und die Hinweise stammen teils aus Allgemeinwissen. Wirf deshalb
    vor dem Abend trotzdem einen Blick auf die, die du spielst.
-4. Fernseher oder Beamer bereitstellen. Für Ton einmal auf der Anzeige „Ton an“ bzw. „Sound on“
+4. Fernseher oder Beamer bereitstellen. Für Ton einmal auf der Anzeige „Ton an“
    klicken (Browser erlauben Ton erst nach einem Klick).
 
 ## Bildunterschriften (Quizmaster)
 
-1. Party erstellen. Die Lobby ist sofort offen.
+1. In der Lobby „Quizmaster wählen“.
 2. Im Browser des Fernsehers (oder des angeschlossenen Rechners) `/display` öffnen, als Host
-   anmelden und die Party wählen. Dieser Browser ist danach nur noch Anzeige und als Host
+   anmelden und die Lobby wählen. Dieser Browser ist danach nur noch Anzeige und als Host
    abgemeldet; steuern geht also von einem anderen Gerät oder Browser.
-   Hängt der Fernseher an deinem eigenen Rechner: in der Host-Ansicht **Open display** drücken
+   Hängt der Fernseher an deinem eigenen Rechner: in der Host-Ansicht **Anzeige öffnen** drücken
    und den neuen Tab auf den Fernseher ziehen. Dabei bleibst du als Host angemeldet.
-3. Freunde scannen den QR-Code, geben einen Namen ein und drücken „I am ready“.
-4. Runden aus dem Katalog wählen (oder „Add random rounds“), dann „Start captioning“.
+3. Freunde scannen den QR-Code, geben einen Namen ein und drücken „Ich bin bereit“.
+4. Runden aus dem Katalog wählen (oder „zufällige Runden hinzufügen“), dann „Schreiben starten“.
 5. Alle schreiben, dann wird reihum abgestimmt. Wer getippt, aber nicht abgeschickt hat: kurz
    vor Ablauf wird der Text von selbst gesendet. Das Handy vibriert, wenn man dran ist (nicht auf
    iPhones). Wer noch wartet, kann seinen Buchstaben schon antippen und schickt ihn ab, wenn er
    dran ist. Schickt niemand einen Text, wird die Runde abgebrochen (keine Abstimmung, keine
    Punkte), und es geht mit der nächsten weiter. Nach der letzten Stimme beginnt die Auflösung:
-   Karten einzeln antippen, „Show results“, „Next round“.
-6. „Finish Game session“ zeigt den Sieger. Punkte lassen sich danach noch korrigieren.
+   Karten einzeln antippen, „Ergebnis zeigen“, „Nächste Runde“.
+6. „Spiel beenden“ zeigt den Sieger. Punkte lassen sich danach noch korrigieren.
 
 Wer den Tab geschlossen hat, scannt den QR-Code noch einmal und ist wieder drin.
 Geht jemand früher, entfernt der Host die Person; die Runde läuft ohne sie weiter.
@@ -89,11 +89,11 @@ Kostenlose Supabase-Projekte werden nach längerer Pause angehalten. Deshalb ruf
 
 ## Abendwertung
 
-`/host/abend` (auch als Knopf auf der Party-Übersicht) zählt alle Spiele der letzten 18 Stunden
+`/host/abend` (auch als Knopf auf der Startseite) zählt alle Spiele der letzten 18 Stunden
 zusammen: Quizmaster-Räume und Duelle. Für jeden Gegner, den man in einem Spiel hinter sich lässt,
 gibt es einen Punkt. Wer in beiden Spielen mitmacht, sollte überall denselben Namen verwenden.
-Leg dafür an jedem Abend eine neue Party an: Gezählt werden nur Räume, die in diesem Zeitraum
-erstellt wurden, und innerhalb einer Party laufen die Punkte von Runde zu Runde weiter.
+Leg dafür an jedem Abend eine neue Lobby an: Gezählt werden nur Räume, die in diesem Zeitraum
+erstellt wurden, und innerhalb einer Lobby laufen die Punkte von Runde zu Runde weiter.
 
 ## Zeitauktion
 

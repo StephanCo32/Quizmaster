@@ -21,19 +21,19 @@ export function RoundsPanel({ host }: { host: HostParty }) {
             <div className="panel-heading">
                 <SlidersHorizontal aria-hidden="true" />
                 <div>
-                    <span>Picture-caption rounds</span>
-                    <h2>{rounds.filter((round) => round.state === "pending").length} Pending</h2>
+                    <span>Runden mit Bildern</span>
+                    <h2>{rounds.filter((round) => round.state === "pending").length} offen</h2>
                 </div>
             </div>
             <div className="round-template-workspace">
                 <section>
                     <div className="round-pane-heading">
-                        <span>Selected rounds</span>
+                        <span>Ausgewählte Runden</span>
                         <strong>{rounds.length}</strong>
                     </div>
                     <div className="round-selection-list">
                         {rounds.length === 0 ? (
-                            <p className="round-pane-empty">Choose templates from the catalog.</p>
+                            <p className="round-pane-empty">Wähle Bilder aus.</p>
                         ) : (
                             rounds.map((round, index) => (
                                 <article className="round-selection-item" key={round.round_id}>
@@ -49,17 +49,17 @@ export function RoundsPanel({ host }: { host: HostParty }) {
                                     )}
                                     <div>
                                         <div className="round-name">
-                                            <strong>{round.name ?? "Started round"}</strong>
+                                            <strong>{round.name ?? "Gestartete Runde"}</strong>
                                             {index === currentRoundIndex && (
-                                                <span className="round-state-badge round-state-current">Current</span>
+                                                <span className="round-state-badge round-state-current">Jetzt</span>
                                             )}
                                             {index === nextRoundIndex && (
-                                                <span className="round-state-badge">Next</span>
+                                                <span className="round-state-badge">Als Nächstes</span>
                                             )}
                                         </div>
                                         <span>
-                                            {round.official_caption ?? "No official caption"} ·{" "}
-                                            {round.captioning_seconds}s caption / {round.voting_seconds}s vote
+                                            {round.official_caption ?? "Kein Original"} · {round.captioning_seconds} s
+                                            Schreiben / {round.voting_seconds} s Abstimmen
                                         </span>
                                     </div>
                                     {round.state === "pending" && (
@@ -68,7 +68,7 @@ export function RoundsPanel({ host }: { host: HostParty }) {
                                                 className="icon-button"
                                                 type="button"
                                                 disabled={busy || !canWrite}
-                                                title="Edit round settings"
+                                                title="Runde bearbeiten"
                                                 onClick={() => setEditingRound(round)}
                                             >
                                                 <Pencil aria-hidden="true" />
@@ -77,7 +77,7 @@ export function RoundsPanel({ host }: { host: HostParty }) {
                                                 className="icon-button"
                                                 type="button"
                                                 disabled={busy || !canWrite || index === 0}
-                                                title="Move round up"
+                                                title="Runde nach oben"
                                                 onClick={() =>
                                                     void roundCommand({
                                                         action: "reorder",
@@ -92,7 +92,7 @@ export function RoundsPanel({ host }: { host: HostParty }) {
                                                 className="icon-button"
                                                 type="button"
                                                 disabled={busy || !canWrite || index === rounds.length - 1}
-                                                title="Move round down"
+                                                title="Runde nach unten"
                                                 onClick={() =>
                                                     void roundCommand({
                                                         action: "reorder",
@@ -107,7 +107,7 @@ export function RoundsPanel({ host }: { host: HostParty }) {
                                                 className="icon-button"
                                                 type="button"
                                                 disabled={busy || !canWrite}
-                                                title="Duplicate round"
+                                                title="Runde verdoppeln"
                                                 onClick={() =>
                                                     void roundCommand({
                                                         action: "duplicate",
@@ -121,7 +121,7 @@ export function RoundsPanel({ host }: { host: HostParty }) {
                                                 className="icon-button"
                                                 type="button"
                                                 disabled={busy || !canWrite}
-                                                title="Delete round"
+                                                title="Runde löschen"
                                                 onClick={() =>
                                                     void roundCommand({
                                                         action: "delete",
@@ -143,7 +143,7 @@ export function RoundsPanel({ host }: { host: HostParty }) {
                     (party.game_session_state === "live" && !rounds.some((round) => round.state === "active"))) && (
                     <section>
                         <div className="round-pane-heading">
-                            <span>Template catalog</span>
+                            <span>Bilder</span>
                             <strong>{availableTemplates.length}</strong>
                         </div>
                         {availableTemplates.filter((template) => template.official_caption).length > 1 && (
@@ -159,9 +159,8 @@ export function RoundsPanel({ host }: { host: HostParty }) {
                                     )
                                 }
                             >
-                                Add{" "}
                                 {Math.min(3, availableTemplates.filter((template) => template.official_caption).length)}{" "}
-                                random rounds
+                                zufällige Runden hinzufügen
                             </button>
                         )}
                         <div className="round-catalog-list">
@@ -170,7 +169,7 @@ export function RoundsPanel({ host }: { host: HostParty }) {
                                     <Image
                                         className="template-thumbnail"
                                         src={`/api/pictures/${template.template_id}`}
-                                        alt={`Preview of ${template.name}`}
+                                        alt={`Vorschau von ${template.name}`}
                                         width={88}
                                         height={64}
                                         unoptimized
@@ -181,9 +180,7 @@ export function RoundsPanel({ host }: { host: HostParty }) {
                                             {template.official_caption ? (
                                                 template.official_caption
                                             ) : (
-                                                <span className="status-notice status-error">
-                                                    Missing official caption
-                                                </span>
+                                                <span className="status-notice status-error">Original fehlt</span>
                                             )}
                                         </span>
                                     </div>
@@ -193,10 +190,10 @@ export function RoundsPanel({ host }: { host: HostParty }) {
                                         type="button"
                                         title={
                                             template.official_caption
-                                                ? `Add ${template.name}`
-                                                : `${template.name} needs an official caption before it can be added`
+                                                ? `${template.name} hinzufügen`
+                                                : `${template.name} braucht zuerst eine Original-Bildunterschrift`
                                         }
-                                        aria-label={`Add ${template.name}`}
+                                        aria-label={`${template.name} hinzufügen`}
                                         onClick={() =>
                                             void roundCommand({
                                                 action: "add",

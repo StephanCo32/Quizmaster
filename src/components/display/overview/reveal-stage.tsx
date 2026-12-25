@@ -35,8 +35,8 @@ export function RevealStage({ display }: { display: DisplayParty }) {
                         <strong className="reveal-card-author">
                             {candidate.is_official
                                 ? (candidate.author_nicknames?.length ?? 0) > 0
-                                    ? `Official · ${candidate.author_nicknames!.join(", ")}`
-                                    : "Official"
+                                    ? `Original · ${candidate.author_nicknames!.join(", ")}`
+                                    : "Original"
                                 : candidate.author_nicknames?.join(", ")}
                         </strong>
                     )}

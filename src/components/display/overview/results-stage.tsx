@@ -27,8 +27,8 @@ export function ResultsStage({ display }: { display: DisplayParty }) {
                         <strong>
                             {result.is_official
                                 ? (result.author_nicknames?.length ?? 0) > 0
-                                    ? `Official · ${result.author_nicknames!.join(", ")}`
-                                    : "Official"
+                                    ? `Original · ${result.author_nicknames!.join(", ")}`
+                                    : "Original"
                                 : result.author_nicknames?.join(", ")}
                         </strong>
                         <p>{result.caption}</p>

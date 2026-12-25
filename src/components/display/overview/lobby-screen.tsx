@@ -16,12 +16,12 @@ export function LobbyScreen({ display, header }: { display: DisplayParty; header
             {header}
             <section className="display-lobby-hero">
                 <div>
-                    <span className="broadcast-kicker">Lobby open</span>
-                    <h1>Join the party</h1>
-                    <p>Scan the QR code or enter this code on your phone.</p>
+                    <span className="broadcast-kicker">Lobby offen</span>
+                    <h1>Macht mit</h1>
+                    <p>Scannt den QR-Code oder gebt den Code am Handy ein.</p>
                 </div>
                 <JoinQr partyCode={party.party_code} />
-                <div className="display-party-code" aria-label={`Party code ${party.party_code}`}>
+                <div className="display-party-code" aria-label={`Lobby-Code ${party.party_code}`}>
                     {party.party_code}
                 </div>
             </section>
@@ -29,8 +29,8 @@ export function LobbyScreen({ display, header }: { display: DisplayParty; header
                 <div className="display-lobby-summary">
                     <UsersRound aria-hidden="true" />
                     <div>
-                        <span>{roster.length} Players</span>
-                        <strong>{readyCount} ready</strong>
+                        <span>{roster.length} Spieler</span>
+                        <strong>{readyCount} bereit</strong>
                     </div>
                 </div>
                 <div className="display-roster">
@@ -42,13 +42,13 @@ export function LobbyScreen({ display, header }: { display: DisplayParty; header
                                 aria-hidden="true"
                             />
                             <strong>{member.nickname}</strong>
-                            <span>{member.ready ? "Ready" : "Joining"}</span>
+                            <span>{member.ready ? "Bereit" : "Kommt dazu"}</span>
                         </div>
                     ))}
                     {hiddenRosterCount > 0 && (
                         <div className="display-member display-overflow">
                             <strong>+{hiddenRosterCount}</strong>
-                            <span>more Players</span>
+                            <span>weitere Spieler</span>
                         </div>
                     )}
                 </div>

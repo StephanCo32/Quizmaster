@@ -22,13 +22,10 @@ export function DisplayOverview(props: DisplayOverviewProps) {
                 <span>Quizmaster</span>
             </span>
             <span className="signal-chip">
-                <Radio size={16} /> Party {party.party_code}
+                <Radio size={16} /> Lobby {party.party_code}
             </span>
-            <ScreenControls
-                sound={sound}
-                labels={{ soundOn: "Sound on", soundOff: "Sound off", fullscreen: "Full screen" }}
-            />
-            <span className="display-live-state">{canWriteLobby(connectionState) ? "Live" : "Reconnecting"}</span>
+            <ScreenControls sound={sound} labels={{ soundOn: "Ton an", soundOff: "Ton aus", fullscreen: "Vollbild" }} />
+            <span className="display-live-state">{canWriteLobby(connectionState) ? "Live" : "Verbindet"}</span>
         </header>
     );
 
@@ -39,9 +36,11 @@ export function DisplayOverview(props: DisplayOverviewProps) {
                 {header}
                 <section className="display-lobby-hero">
                     <div>
-                        <span className="broadcast-kicker">{cancelled ? "Round cancelled" : "Between rounds"}</span>
-                        <h1>{cancelled ? "Nobody sent a caption." : "Waiting for the Host."}</h1>
-                        <p>The next step is coming up shortly.</p>
+                        <span className="broadcast-kicker">
+                            {cancelled ? "Runde ausgefallen" : "Zwischen den Runden"}
+                        </span>
+                        <h1>{cancelled ? "Niemand hat etwas geschickt." : "Warte auf den Host."}</h1>
+                        <p>Gleich geht es weiter.</p>
                     </div>
                 </section>
             </main>
@@ -63,17 +62,17 @@ export function DisplayOverview(props: DisplayOverviewProps) {
             {header}
             <section className="display-game-heading">
                 <div>
-                    <span className="broadcast-kicker">Picture-caption round</span>
+                    <span className="broadcast-kicker">Bilderrunde</span>
                     <h1>
                         {activeRound.phase === "voting"
                             ? activeRound.current_turn_nickname
-                                ? `${activeRound.current_turn_nickname}'s turn`
-                                : "Voting"
+                                ? `${activeRound.current_turn_nickname} ist dran`
+                                : "Abstimmung"
                             : activeRound.phase === "revealing"
-                              ? "Reveal"
+                              ? "Aufdecken"
                               : activeRound.phase === "results"
-                                ? "Results"
-                                : "Write a caption."}
+                                ? "Ergebnis"
+                                : "Schreibt eine Bildunterschrift."}
                     </h1>
                 </div>
                 {secondsRemaining !== null && (
@@ -85,7 +84,7 @@ export function DisplayOverview(props: DisplayOverviewProps) {
                         >
                             {secondsRemaining}
                         </strong>
-                        <span>seconds</span>
+                        <span>Sekunden</span>
                     </div>
                 )}
             </section>

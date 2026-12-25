@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type PlayerAction, type PlayerView } from "@/lib/zeit/game";
 import { useTicking, useTimeView } from "./use-time-view";
+import { useStayAwake } from "@/lib/ui/use-stay-awake";
 
 function storedToken(gameId: string) {
     const key = `zeit:${gameId}`;
@@ -13,6 +14,7 @@ function storedToken(gameId: string) {
 
 // seat: a Player from the Lobby, who needs no name to type.
 export function Buzzer({ gameId, seat }: { gameId: string; seat?: { token: string; name: string } }) {
+    useStayAwake(() => undefined);
     const [token, setToken] = useState(seat?.token ?? "");
     const lobbyPlayer = Boolean(seat);
     useEffect(() => {

@@ -7,7 +7,7 @@ const subscribe = () => () => undefined;
 
 // Scanning opens the join form with the code already filled in.
 export function JoinQr({ partyCode }: { partyCode: string }) {
-    return <QrCode path={`/join/${partyCode}`} label="QR code to join" caption="Scan to join" />;
+    return <QrCode path={`/join/${partyCode}`} label="QR-Code zum Beitreten" caption="Scannen zum Mitmachen" />;
 }
 
 export function QrCode({ path: target, label, caption }: { path: string; label: string; caption: string }) {

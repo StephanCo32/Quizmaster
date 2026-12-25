@@ -45,11 +45,11 @@ export function OpenLobbyButton({
                 disabled={busy || disabled}
                 onClick={() => void openLobby()}
             >
-                {busy ? "Opening..." : "Open Lobby"}
+                {busy ? "Wird geöffnet …" : "Lobby öffnen"}
             </button>
             {error && (
                 <div className="status-notice status-error" role="alert">
-                    The Lobby could not be opened. Refresh and try again.
+                    Die Lobby konnte nicht geöffnet werden. Lade neu und versuch es noch einmal.
                 </div>
             )}
         </>

@@ -10,13 +10,13 @@ export function CaptioningStage({ display, round }: { display: DisplayParty; rou
             <Image
                 className="display-round-image"
                 src={`/api/display/${party.party_code}/rounds/${round.round_id}/picture`}
-                alt="Picture caption round"
+                alt="Bild der Runde"
                 width={1280}
                 height={720}
                 unoptimized
             />
             <div className="display-response-count">
-                <span className="broadcast-kicker">Captions received</span>
+                <span className="broadcast-kicker">Bildunterschriften da</span>
                 <strong key={completion?.submission_count ?? 0}>
                     {completion?.submission_count ?? 0}
                     <small> / {completion?.eligible_count ?? 0}</small>

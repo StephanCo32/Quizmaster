@@ -49,24 +49,24 @@ export function HostSignIn({ nextPath = "/host", callbackFailed = false, initial
                     <span>Quizmaster</span>
                 </Link>
                 <span className="signal-chip">
-                    <Radio size={16} /> Host channel
+                    <Radio size={16} /> Host-Bereich
                 </span>
             </header>
             <section className="auth-grid">
                 <div className="auth-intro">
-                    <p className="broadcast-kicker">Control room access</p>
-                    <h1>Bring the room online.</h1>
-                    <p>Sign in with a one-time link to create Parties and run the show.</p>
+                    <p className="broadcast-kicker">Zur Spielleitung</p>
+                    <h1>Hol die Runde ran.</h1>
+                    <p>Melde dich mit einem Einmal-Link an, leg Lobbys an und leite die Spiele.</p>
                 </div>
                 <form className="broadcast-panel auth-panel" onSubmit={requestMagicLink}>
                     <div className="panel-heading">
                         <Mail aria-hidden="true" />
                         <div>
-                            <span>Secure access</span>
-                            <h2>{adminLogin ? "Admin sign-in" : "Email magic link"}</h2>
+                            <span>Anmeldung</span>
+                            <h2>{adminLogin ? "Admin-Anmeldung" : "Link per E-Mail"}</h2>
                         </div>
                     </div>
-                    <label htmlFor="host-email">Host email</label>
+                    <label htmlFor="host-email">Deine E-Mail</label>
                     <input
                         id="host-email"
                         name="email"
@@ -77,7 +77,7 @@ export function HostSignIn({ nextPath = "/host", callbackFailed = false, initial
                     />
                     {adminLogin && (
                         <>
-                            <label htmlFor="admin-secret">Content admin secret</label>
+                            <label htmlFor="admin-secret">Admin-Geheimwort</label>
                             <input
                                 id="admin-secret"
                                 name="secret"
@@ -95,12 +95,12 @@ export function HostSignIn({ nextPath = "/host", callbackFailed = false, initial
                     >
                         <Mail size={19} aria-hidden="true" />
                         {status === "sending"
-                            ? "Signing in..."
+                            ? "Wird angemeldet …"
                             : status === "sent"
-                              ? "Signed in"
+                              ? "Angemeldet"
                               : adminLogin
-                                ? "Sign in as content admin"
-                                : "Send Host magic link"}
+                                ? "Als Admin anmelden"
+                                : "Anmelde-Link schicken"}
                     </button>
                     <button
                         className="back-link"
@@ -108,21 +108,19 @@ export function HostSignIn({ nextPath = "/host", callbackFailed = false, initial
                         disabled={status === "sending" || status === "sent"}
                         onClick={() => setAdminLogin((current) => !current)}
                     >
-                        {adminLogin ? "Use Host login" : "Use content admin login"}
+                        {adminLogin ? "Normale Anmeldung" : "Als Admin anmelden"}
                     </button>
                     <div className={`status-notice status-${status}`} role="status" aria-live="polite">
                         {status === "idle" &&
                             (adminLogin
-                                ? "Enter the content admin secret to sign in on this device."
-                                : "The link signs in only this browser.")}
-                        {status === "sending" &&
-                            (adminLogin ? "Checking admin access..." : "Requesting a secure sign-in link...")}
+                                ? "Gib das Admin-Geheimwort ein, um dich auf diesem Gerät anzumelden."
+                                : "Öffne den Link in genau diesem Browser.")}
+                        {status === "sending" && (adminLogin ? "Zugang wird geprüft …" : "Link wird angefordert …")}
                         {status === "sent" &&
                             (adminLogin
-                                ? "Signed in. Opening the Host dashboard..."
-                                : "Check your inbox. You can close this tab after opening the link.")}
-                        {status === "error" &&
-                            "The link could not be issued or completed. Check the address and try again."}
+                                ? "Angemeldet. Die Startseite öffnet sich …"
+                                : "Schau in dein Postfach. Nach dem Öffnen des Links kannst du diesen Tab schließen.")}
+                        {status === "error" && "Das hat nicht geklappt. Prüfe die Adresse und versuch es noch einmal."}
                     </div>
                 </form>
             </section>

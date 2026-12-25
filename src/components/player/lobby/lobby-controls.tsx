@@ -12,7 +12,7 @@ export function LobbyControls({ lobby }: { lobby: PlayerLobbyState }) {
                 disabled={busy || !canWrite}
                 onClick={() => command({ ready: !member.ready })}
             >
-                <Check aria-hidden="true" /> {member.ready ? "Set not ready" : "I am ready"}
+                <Check aria-hidden="true" /> {member.ready ? "Doch nicht bereit" : "Ich bin bereit"}
             </button>
             <form
                 className="broadcast-panel nickname-form"
@@ -22,7 +22,7 @@ export function LobbyControls({ lobby }: { lobby: PlayerLobbyState }) {
                 }}
             >
                 <label>
-                    Nickname
+                    Dein Name
                     <input
                         required
                         minLength={1}
@@ -35,8 +35,8 @@ export function LobbyControls({ lobby }: { lobby: PlayerLobbyState }) {
                     className="icon-button"
                     type="submit"
                     disabled={busy || !canWrite}
-                    title="Change nickname"
-                    aria-label="Change nickname"
+                    title="Namen ändern"
+                    aria-label="Namen ändern"
                 >
                     <Pencil aria-hidden="true" />
                 </button>

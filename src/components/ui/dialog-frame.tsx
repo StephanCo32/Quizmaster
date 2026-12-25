@@ -24,8 +24,8 @@ export function DialogFrame({ title, children, onClose }: DialogFrameProps) {
                     <button
                         className="icon-button"
                         type="button"
-                        title="Close dialog"
-                        aria-label="Close dialog"
+                        title="Schließen"
+                        aria-label="Schließen"
                         onClick={onClose}
                     >
                         <X aria-hidden="true" />

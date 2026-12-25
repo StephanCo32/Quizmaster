@@ -7,10 +7,10 @@ export function CaptioningStep({ host }: { host: HostParty }) {
     return (
         <>
             <p>
-                {completion?.submission_count ?? 0} of {completion?.eligible_count ?? 0} captions submitted
+                {completion?.submission_count ?? 0} von {completion?.eligible_count ?? 0} Bildunterschriften sind da
             </p>
             {(completion?.missing_nicknames?.length ?? 0) > 0 && (
-                <p className="missing-captions">Waiting on: {completion!.missing_nicknames!.join(", ")}</p>
+                <p className="missing-captions">Es fehlen: {completion!.missing_nicknames!.join(", ")}</p>
             )}
             <div className="roster-list">
                 {submissions.map((submission) => (
@@ -22,7 +22,7 @@ export function CaptioningStep({ host }: { host: HostParty }) {
                         <button
                             className="icon-button"
                             type="button"
-                            title={`Remove ${submission.nickname}'s caption`}
+                            title={`Bildunterschrift von ${submission.nickname} entfernen`}
                             disabled={busy || !canWrite}
                             onClick={() =>
                                 void captionCommand({
@@ -42,17 +42,18 @@ export function CaptioningStep({ host }: { host: HostParty }) {
                 disabled={busy || !canWrite}
                 onClick={() =>
                     setConfirmation({
-                        title: "Close Captioning",
+                        title: "Schreiben beenden?",
                         message:
                             submissions.length === 0
-                                ? "Nobody has sent a caption yet. Closing now cancels this round."
-                                : "Close Captioning even if responses are missing?",
-                        confirmLabel: "Close Captioning",
+                                ? "Noch hat niemand etwas geschickt. Wenn du jetzt beendest, fällt die Runde aus."
+                                : "Beenden, obwohl noch Bildunterschriften fehlen?",
+                        confirmLabel: "Schreiben beenden",
+                        cancelLabel: "Abbrechen",
                         onConfirm: () => void captionCommand({ action: "close", confirmMissing: true }),
                     })
                 }
             >
-                Close Captioning
+                Schreiben beenden
             </button>
         </>
     );
