@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { formatTime, type PlayerAction, type PlayerView } from "@/lib/zeit/game";
+import { type PlayerAction, type PlayerView } from "@/lib/zeit/game";
 import { useTicking, useTimeView } from "./use-time-view";
 
 function storedToken(gameId: string) {
@@ -11,12 +11,15 @@ function storedToken(gameId: string) {
     return token;
 }
 
-export function Buzzer({ gameId }: { gameId: string }) {
-    const [token, setToken] = useState("");
+// seat: a Player from the Lobby, who needs no name to type.
+export function Buzzer({ gameId, seat }: { gameId: string; seat?: { token: string; name: string } }) {
+    const [token, setToken] = useState(seat?.token ?? "");
+    const lobbyPlayer = Boolean(seat);
     useEffect(() => {
+        if (lobbyPlayer) return;
         const timer = window.setTimeout(() => setToken(storedToken(gameId)), 0);
         return () => window.clearTimeout(timer);
-    }, [gameId]);
+    }, [gameId, lobbyPlayer]);
     const url = `/api/zeit/play/${gameId}`;
     const { view, request, serverNow, connection } = useTimeView<PlayerView>({
         gameId,
@@ -48,11 +51,19 @@ export function Buzzer({ gameId }: { gameId: string }) {
     );
 
     const you = view?.you;
+    // Somebody who came into the Lobby after the start sits down by themselves.
+    const sat = useRef(false);
+    const seatName = seat?.name;
+    useEffect(() => {
+        if (!seatName || !view || view.you || sat.current) return;
+        sat.current = true;
+        send({ type: "join", name: seatName });
+    }, [seatName, view, send]);
     const startsAt = view?.startsAt ?? null;
     const round = view?.round ?? 0;
     const now = useTicking(startsAt !== null, serverNow);
     // The finger on the buzzer, as this phone knows it.
-    const held = useRef<{ round: number; startsAt: number; limit: number } | null>(null);
+    const held = useRef<{ round: number; startsAt: number } | null>(null);
     const [pressed, setPressed] = useState(false);
     const [done, setDone] = useState(0);
     // The round this page has had a finger on the buzzer in.
@@ -63,29 +74,29 @@ export function Buzzer({ gameId }: { gameId: string }) {
         if (!hold) return;
         held.current = null;
         setPressed(false);
-        const ms = Math.round(Math.min(serverNow() - hold.startsAt, hold.limit));
+        const ms = Math.round(serverNow() - hold.startsAt);
         if (ms > 0) setDone(hold.round);
         send({ type: "release", round: hold.round, ms });
     }, [send, serverNow]);
 
     const canPress = Boolean(
-        startsAt !== null && now > 0 && now < startsAt && you && you.remainingMs > 0 && !you.released && done !== round,
+        startsAt !== null && now > 0 && now < startsAt && you && !you.empty && !you.released && done !== round,
     );
     function press() {
         if (!canPress || held.current || !you || startsAt === null) return;
-        held.current = { round, startsAt, limit: you.remainingMs };
+        held.current = { round, startsAt };
         setPressed(true);
         setTouched(round);
         navigator.vibrate?.(30);
         send({ type: "press", round });
     }
 
-    // An empty pool lets go by itself; so do a locked screen and a cancelled round.
+    // The server lets go of an empty pool; so do a locked screen and a cancelled round.
     useEffect(() => {
         const hold = held.current;
         const over = view && (view.startsAt !== hold?.startsAt || view.you?.released);
-        if (hold && (now - hold.startsAt >= hold.limit || over)) release();
-    }, [now, view, release]);
+        if (hold && over) release();
+    }, [view, release]);
     useEffect(() => {
         const hidden = () => document.visibilityState === "hidden" && release();
         document.addEventListener("visibilitychange", hidden);
@@ -143,11 +154,11 @@ export function Buzzer({ gameId }: { gameId: string }) {
                   : "Jetzt drücken und halten"
           : view.voided
             ? "Niemand hat gedrückt"
-            : you.lastMs === null
-              ? "Warte auf den Start"
-              : you.wonLast
-                ? `Runde gewonnen mit ${formatTime(you.lastMs)}`
-                : `Du hast ${formatTime(you.lastMs)} eingesetzt`;
+            : you.wonLast
+              ? "Runde gewonnen!"
+              : view.round > 1
+                ? "Runde vorbei"
+                : "Warte auf den Start";
 
     return (
         <main className="zeit-phone" lang="de">
@@ -155,10 +166,6 @@ export function Buzzer({ gameId }: { gameId: string }) {
                 <strong>{you.name}</strong>
                 <span>{you.wins === 1 ? "1 Runde gewonnen" : `${you.wins} Runden gewonnen`}</span>
             </header>
-            <p className="zeit-remaining">
-                <span>Deine Zeit</span>
-                <b>{formatTime(you.remainingMs)}</b>
-            </p>
             <button
                 type="button"
                 className="zeit-buzzer"

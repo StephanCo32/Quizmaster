@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-export function ZeitShell({ children }: { children: React.ReactNode }) {
+export function ZeitShell({ children, nav }: { children: React.ReactNode; nav?: React.ReactNode }) {
     return (
         <main className="broadcast-shell duel-admin zeit-admin" lang="de">
             <header className="broadcast-header">
@@ -9,6 +9,7 @@ export function ZeitShell({ children }: { children: React.ReactNode }) {
                     <span>Zeitauktion</span>
                 </Link>
                 <nav className="duel-nav">
+                    {nav}
                     <Link className="back-link" href="/host/zeit">
                         Spiele
                     </Link>

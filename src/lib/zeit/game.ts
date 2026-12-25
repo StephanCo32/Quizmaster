@@ -24,7 +24,7 @@ export type TimeState = {
     finished: boolean;
 };
 
-const name = z.string().trim().min(1).max(20);
+const name = z.string().trim().min(1).max(30);
 export const hostActionSchema = z.discriminatedUnion("type", [
     z.object({ type: z.literal("start"), round: z.number().int().min(1) }),
     z.object({ type: z.literal("cancel") }),
@@ -267,7 +267,7 @@ export function toTimeScreen(title: string, revision: number, state: TimeState, 
 }
 export type TimeScreen = ReturnType<typeof toTimeScreen>;
 
-// A phone learns about its own seat only.
+// A phone learns about its own seat only, and not how much time it has left or has used.
 export function toPlayerView(revision: number, state: TimeState, token: string, now: number) {
     const you = state.players.find((player) => player.token === token && token !== "");
     const last = state.history.at(-1);
@@ -282,11 +282,10 @@ export function toPlayerView(revision: number, state: TimeState, token: string, 
         you: you
             ? {
                   name: you.name,
-                  remainingMs: you.remainingMs,
+                  empty: you.remainingMs <= 0,
                   wins: you.wins,
                   holding: state.current?.holding.includes(you.id) ?? false,
                   released: Boolean(state.current && you.id in state.current.times),
-                  lastMs: state.current || !last ? null : (last.times[you.id] ?? 0),
                   wonLast: !state.current && last?.winnerId === you.id,
                   champion: state.finished && champions(state).includes(you.name),
               }

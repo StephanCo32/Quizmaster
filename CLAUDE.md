@@ -17,6 +17,7 @@ How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
 | `src/components/host/party-setup.tsx` | Host view: layout only. `party/use-host-party.ts` holds state and commands, one file per panel next to it |
 | `src/components/player/player-lobby.tsx` | Player's phone: same pattern, in `lobby/` |
 | `src/components/display/display-overview.tsx` | Shared screen: same pattern, in `overview/` |
+| `src/components/party-game/`, `src/lib/party-game/` | One Lobby for all games: the Host chooses, phones and TV follow |
 | `src/components/duel/` | Duell: host control, TV screen, question library |
 | `src/components/zeit/`, `src/lib/zeit/` | Zeitauktion: Host control, TV screen, buzzer phone; rules in `game.ts` |
 | `src/lib/duel/game.ts` | All Duell rules as pure functions; the tests sit next to it |

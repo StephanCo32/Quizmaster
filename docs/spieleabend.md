@@ -1,5 +1,16 @@
 # Spieleabend
 
+## Eine Lobby für alle Spiele
+
+1. Host: `/host`, „Create Party“. Die Lobby öffnet sich mit QR-Code; „Anzeige öffnen“ für den Fernseher.
+2. Alle scannen den QR-Code und geben einmal ihren Namen ein.
+3. Spiel wählen: Quizmaster, Duell um die Geld oder Zeitauktion. Handys und Fernseher wechseln mit.
+4. „Spiel wechseln“ (bei Quizmaster „Change game“) führt zurück zur Auswahl. Das letzte Duell und die
+   letzte Zeitauktion lassen sich weiterspielen.
+
+Duell und Zeitauktion gehen mit höchstens 8 Spielern. Neue Leute kommen nur dazu, solange der Beitritt
+offen ist und noch keine Quizmaster-Runde läuft.
+
 ## Vorbereitung
 
 1. Als Host unter `/host` anmelden (Magic Link).
@@ -93,7 +104,8 @@ längsten hält; jede und jeder bezahlt die eigene gehaltene Zeit. Am Ende zähl
 2. Alle scannen den QR-Code (auf der Anzeige oder beim Host) und geben ihren Namen ein. Ein neues Handy
    mit demselben Namen übernimmt den Platz.
 3. „Runde starten“: 5 Sekunden Countdown. Nur wer beim Start drückt, ist dabei; vorher loslassen kostet
-   nichts. Die Anzeige zeigt nur die laufende Zeit.
+   nichts. Die Anzeige zeigt nur die laufende Zeit. Auf dem Handy steht **keine** eigene Zeit: Restzeit
+   und Einsatz sieht nur der Host.
 4. Wenn alle losgelassen haben, stehen die längste Zeit und (abschaltbar) der Name da.
 
 Drückt niemand, zählt die Runde nicht. Gleiche Zeit: kein Rundensieger. Gleich viele Siege am Ende:

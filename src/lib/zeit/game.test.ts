@@ -135,14 +135,15 @@ describe("the game", () => {
         expect(toPlayerView(1, state, "new-phone", START).you?.name).toBe("3");
     });
 
-    it("tells a phone and the screen nothing about others during a round", () => {
+    it("tells a phone no times at all, and the screen nothing about others", () => {
         let state = host(table(), { type: "start", round: 1 });
         state = player(state, "Anna", { type: "press", round: 1 });
         state = player(state, "Ben", { type: "press", round: 1 });
         state = player(state, "Ben", { type: "release", round: 1, ms: 3000 }, CLOCK + 3000);
         const phone = JSON.stringify(toPlayerView(1, state, "Carla", CLOCK + 4000));
         const screen = JSON.stringify(toTimeScreen("t", 1, state, CLOCK + 4000));
-        for (const secret of ["times", "players", "Anna", "Ben", "token"]) expect(phone).not.toContain(secret);
+        for (const secret of ["times", "players", "Anna", "Ben", "token", "remainingMs", "600000"])
+            expect(phone).not.toContain(secret);
         expect(screen).not.toContain("3000");
         expect(screen).not.toContain("holding");
     });

@@ -8,7 +8,8 @@ import { formatTime, type TimeScreen } from "@/lib/zeit/game";
 import { Clock } from "./clock";
 import { useTicking, useTimeView } from "./use-time-view";
 
-export function ZeitScreen({ gameId, initial }: { gameId: string; initial: TimeScreen }) {
+export function ZeitScreen(props: { gameId: string; initial: TimeScreen; joinPath?: string }) {
+    const { gameId, initial, joinPath = `/zeit/${gameId}` } = props;
     const { view, serverNow } = useTimeView<TimeScreen>({ gameId, url: `/api/zeit/screen/${gameId}`, initial });
     const screen = view ?? initial;
     const now = useTicking(screen.startsAt !== null, serverNow);
@@ -40,11 +41,7 @@ export function ZeitScreen({ gameId, initial }: { gameId: string; initial: TimeS
                     <Clock startsAt={screen.startsAt} now={now} className="zeit-clock" />
                 ) : lobby ? (
                     <>
-                        <QrCode
-                            path={`/zeit/${gameId}`}
-                            label="QR-Code zum Mitspielen"
-                            caption="Scannen und mitspielen"
-                        />
+                        <QrCode path={joinPath} label="QR-Code zum Mitspielen" caption="Scannen und mitspielen" />
                         <ul className="zeit-names">
                             {screen.names.map((name) => (
                                 <li key={name}>{name}</li>

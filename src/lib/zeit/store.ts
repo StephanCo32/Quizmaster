@@ -47,7 +47,15 @@ export async function deleteTimeGame(hostId: string, gameId: string) {
 
 // Phones only reload for what they show; who holds is nobody else's business.
 const forPlayers = (state: TimeState) =>
-    JSON.stringify([state.current?.startsAt, state.history.length, state.players, state.voided, state.finished]);
+    JSON.stringify([
+        state.current?.startsAt,
+        state.history.length,
+        state.players,
+        state.voided,
+        state.finished,
+        // A phone whose pool ran out has to hear that its buzzer let go.
+        state.players.filter((player) => state.current?.times[player.id] === player.remainingMs).map((p) => p.id),
+    ]);
 
 // All buzzers act at once, so a change is applied again on the newest state until it goes through.
 export async function changeTimeGame(

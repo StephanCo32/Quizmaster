@@ -213,6 +213,14 @@ export type TimeGameRow = {
     created_at: string;
 };
 
+export type PartyGameRow = {
+    party_id: string;
+    kind: "quizmaster" | "duell" | "zeit" | null;
+    duel_game_id: string | null;
+    time_game_id: string | null;
+    revision: number;
+};
+
 export type Database = {
     public: {
         Tables: {
@@ -232,6 +240,24 @@ export type Database = {
                 Row: DuelGameRow;
                 Insert: Pick<DuelGameRow, "host_id" | "title" | "state">;
                 Update: Partial<Pick<DuelGameRow, "title" | "state" | "revision">>;
+                Relationships: [];
+            };
+            parties: {
+                Row: { id: string; host_id: string; code: string };
+                Insert: never;
+                Update: never;
+                Relationships: [];
+            };
+            party_members: {
+                Row: { player_id: string; party_id: string; nickname: string; access_status: string; created_at: string };
+                Insert: never;
+                Update: never;
+                Relationships: [];
+            };
+            party_games: {
+                Row: PartyGameRow;
+                Insert: PartyGameRow;
+                Update: Partial<PartyGameRow>;
                 Relationships: [];
             };
             time_games: {

@@ -2,7 +2,10 @@
 
 import { ArrowLeft, Radio, WifiOff } from "lucide-react";
 import Link from "next/link";
+import { ChangeGame } from "@/components/party-game/change-game";
+import { LobbyHub } from "@/components/party-game/lobby-hub";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import type { PartyGame } from "@/lib/party-game/types";
 import { NextStepPanel } from "./party/next-step-panel";
 import { RosterRail } from "./party/roster-rail";
 import { RoundEditDialog } from "./party/round-edit-dialog";
@@ -10,10 +13,14 @@ import { RoundsPanel } from "./party/rounds-panel";
 import { SessionPanel } from "./party/session-panel";
 import { useHostParty, type HostPartyProps } from "./party/use-host-party";
 
-export function PartySetup(props: HostPartyProps) {
+export function PartySetup({ game, ...props }: HostPartyProps & { game?: PartyGame }) {
     const host = useHostParty(props);
     const { party, busy, confirmation, setConfirmation, connectionState, lifecycleCommand } = host;
     const sessionPanel = <SessionPanel host={host} />;
+    // A Party that is already playing Quizmaster stays there; otherwise the Lobby asks which game.
+    const started = party.game_session_state === "live" || party.game_session_state === "finished";
+    if (game && game.kind !== "quizmaster" && !(game.kind === null && started))
+        return <LobbyHub host={host} game={game} />;
 
     return (
         <main className="broadcast-shell">
@@ -45,6 +52,7 @@ export function PartySetup(props: HostPartyProps) {
                     <Link className="back-link" href="/host">
                         <ArrowLeft size={18} /> All Parties
                     </Link>
+                    {game && <ChangeGame partyId={party.party_id} label="Change game" />}
                     <p className="broadcast-kicker">Party control</p>
                     <div className="party-code-header">
                         <h1>{party.party_code}</h1>

@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { FollowParty } from "@/components/party-game/follow-party";
 import { PlayerLobby } from "@/components/player/player-lobby";
+import { Buzzer } from "@/components/zeit/buzzer";
+import { getPartyByCode, getPartyGame, partyPlayer, seatToken } from "@/lib/party-game/store";
+import { screenKey } from "@/lib/party-game/types";
 import { getPlayerId } from "@/lib/player/identity";
 import { getPlayerPartySnapshot } from "@/lib/player/parties";
 
@@ -14,13 +18,43 @@ export default async function PlayerPartyPage({ params }: { params: Promise<{ pa
     if (!snapshot || snapshot.roster.length === 0) notFound();
     const { canonicalCode, roster, activeRound, submission, candidates } = snapshot;
     if (canonicalCode !== partyCode.toUpperCase()) redirect(`/play/${canonicalCode}`);
+    const partyId = await getPartyByCode(canonicalCode);
+    if (!partyId) notFound();
+    const game = await getPartyGame(partyId);
+    const follow = (
+        <FollowParty partyId={partyId} partyCode={canonicalCode} shown={screenKey(game)} revision={game.revision} />
+    );
+    // Somebody the Host removed stays on the Quizmaster page, which says so.
+    const player = game.kind === "duell" || game.kind === "zeit" ? await partyPlayer(partyId, playerId) : null;
+    if (player && game.kind === "zeit" && game.timeGameId)
+        return (
+            <>
+                {follow}
+                <Buzzer gameId={game.timeGameId} seat={{ token: seatToken(playerId), name: player.name }} />
+            </>
+        );
+    if (player && game.kind === "duell")
+        return (
+            <main className="zeit-phone" lang="de">
+                {follow}
+                <header>
+                    <strong>{player.name}</strong>
+                    <span>{canonicalCode}</span>
+                </header>
+                <h1>Duell um die Geld</h1>
+                <p className="zeit-status">Schau auf den Fernseher. Deine Einsätze sagst du laut an.</p>
+            </main>
+        );
     return (
-        <PlayerLobby
-            partyCode={canonicalCode}
-            initialRoster={roster}
-            initialActiveRound={activeRound}
-            initialSubmission={submission}
-            initialCandidates={candidates}
-        />
+        <>
+            {follow}
+            <PlayerLobby
+                partyCode={canonicalCode}
+                initialRoster={roster}
+                initialActiveRound={activeRound}
+                initialSubmission={submission}
+                initialCandidates={candidates}
+            />
+        </>
     );
 }

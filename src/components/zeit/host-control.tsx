@@ -12,7 +12,9 @@ import { useTicking, useTimeView } from "./use-time-view";
 type Player = HostView["players"][number];
 type Question = { title: string; message: string; label: string; action: HostAction };
 
-export function ZeitHostControl({ gameId, title, initial }: { gameId: string; title: string; initial: HostView }) {
+// fromLobby: the Players came in through the Lobby, so there is no code to scan here.
+export function ZeitHostControl(props: { gameId: string; title: string; initial: HostView; fromLobby: boolean }) {
+    const { gameId, title, initial, fromLobby } = props;
     const url = `/api/zeit/games/${gameId}`;
     const { view, request, serverNow } = useTimeView<HostView>({ gameId, url, initial });
     const game = view ?? initial;
@@ -145,7 +147,7 @@ export function ZeitHostControl({ gameId, title, initial }: { gameId: string; ti
                                     Runde {round} starten
                                 </button>
                             )}
-                            {lobby && (
+                            {lobby && !fromLobby && (
                                 <QrCode
                                     path={`/zeit/${gameId}`}
                                     label="QR-Code zum Mitspielen"

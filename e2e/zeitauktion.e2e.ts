@@ -31,7 +31,7 @@ test("eight Players play a Zeitauktion", async ({ browser }) => {
         await visit(phone, `/zeit/${gameId}`);
         await phone.getByLabel("Dein Name").fill(name);
         await phone.getByRole("button", { name: "Mitspielen" }).click();
-        await expect(phone.getByText("Deine Zeit")).toBeVisible();
+        await expect(buzzer(phone)).toBeVisible();
         phones.push(phone);
     }
     await expect(tv.getByText("Hannelore")).toBeVisible();
@@ -52,7 +52,9 @@ test("eight Players play a Zeitauktion", async ({ browser }) => {
         await phone.waitForTimeout(250);
     }
     await expect(phones[7].getByRole("status")).toContainText("Runde gewonnen");
-    await expect(phones[0].getByRole("status")).toContainText("eingesetzt");
+    await expect(phones[0].getByRole("status")).toHaveText("Runde vorbei");
+    // Nobody sees a time of their own.
+    for (const phone of phones) await expect(phone.locator("main")).not.toContainText(/\d:\d\d/);
     await expect(tv.getByText("Hannelore")).toBeVisible();
     await expectFitsScreen(tv);
     await expect(host.getByRole("button", { name: "Runde 2 starten" })).toBeInViewport();
@@ -81,7 +83,7 @@ test("eight Players play a Zeitauktion", async ({ browser }) => {
     await host.getByRole("button", { name: "Ändern: Anna" }).click();
     await host.getByLabel("Restzeit in Sekunden").fill("42");
     await host.getByRole("button", { name: "Speichern" }).click();
-    await expect(phones[0].getByText("0:42,0")).toBeVisible();
+    await expect(host.getByRole("row").filter({ hasText: "Anna" })).toContainText("0:42,0");
 
     await expectNoSidewaysScroll(host, ...phones);
     await host.setViewportSize({ width: 390, height: 844 });
@@ -108,7 +110,7 @@ test("a Zeitauktion survives a lost network, a cancelled round and a double clic
         await visit(phone, `/zeit/${gameId}`);
         await phone.getByLabel("Dein Name").fill(name);
         await phone.getByRole("button", { name: "Mitspielen" }).click();
-        await expect(phone.getByText("Deine Zeit")).toBeVisible();
+        await expect(buzzer(phone)).toBeVisible();
     }
     const row = (name: string) => host.getByRole("row").filter({ hasText: name });
 
@@ -134,7 +136,8 @@ test("a Zeitauktion survives a lost network, a cancelled round and a double clic
     await ben.waitForTimeout(500);
     await ben.mouse.up();
     await expect(ben.getByRole("status")).toContainText("Runde gewonnen");
-    await expect(anna.getByRole("status")).toContainText(/Du hast 0:0[12],\d eingesetzt/, { timeout: 20_000 });
+    await expect(anna.getByRole("status")).toHaveText("Runde vorbei", { timeout: 20_000 });
+    await expect(row("Anna")).toContainText(/9:5[89],\d/);
     // The failed requests of the outage are expected, crashes are not.
     expect(room.errors).toEqual([]);
 });
