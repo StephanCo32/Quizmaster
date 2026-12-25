@@ -2,25 +2,10 @@ import { UserRoundPlus, UserRoundX } from "lucide-react";
 import type { HostParty } from "./use-host-party";
 
 export function RosterRail({ host }: { host: HostParty }) {
-    const { party, roster, busy, busyMemberId, canWrite, setMemberAccess } = host;
+    const { roster, busy, busyMemberId, canWrite, setMemberAccess } = host;
 
     return (
         <aside className="dashboard-rail">
-            <span className="rail-label">Party telemetry</span>
-            <dl className="monitor-list">
-                <div>
-                    <dt>Party code</dt>
-                    <dd>{party.party_code}</dd>
-                </div>
-                <div>
-                    <dt>State</dt>
-                    <dd>{party.game_session_state}</dd>
-                </div>
-                <div>
-                    <dt>Revision</dt>
-                    <dd>{party.revision}</dd>
-                </div>
-            </dl>
             <span className="rail-label">Player roster</span>
             <div className="roster-list">
                 {roster

@@ -10,14 +10,16 @@ absichtliches Ausnutzen ist nicht nötig.
 
 | Ansicht | Gerät | Aufgabe | Pflicht? |
 | --- | --- | --- | --- |
-| **Host** | Handy | Spiel anlegen, steuern, korrigieren | ★ immer |
+| **Host** | Laptop | Spiel anlegen, steuern, korrigieren | ★ immer |
 | **Display** | Fernseher | Zeigt allen den Stand | ★ immer |
 | **Spieler** | eigenes Handy | Tippen, abstimmen, bereit melden | nur wenn Spieler selbst etwas eingeben |
 
-Quizmaster hat alle drei. Beim Duell führt der Host alles, die Spieler brauchen kein Handy.
+Quizmaster hat alle drei. Beim Duell führt der Host alles, die Spieler brauchen kein eigenes Gerät.
 
 **Host**
-- ★ Vollständig mit dem Handy bedienbar, ohne seitliches Scrollen.
+- ★ Zuerst für den **Laptop** gebaut: Was in einer Runde gebraucht wird, passt ohne Scrollen auf
+  1366×768, auch mit 8 Spielern. Die Breite wird genutzt (Steuerung neben den Spielern).
+- Auf dem Handy bleibt alles bedienbar, ohne seitliches Scrollen (Notfall und Vorbereitung).
 - ★ So einfach und intuitiv wie möglich. Der nächste Schritt steht oben.
 - ★ Das Display lässt sich direkt aus der Host-Ansicht öffnen, ohne dass der Host abgemeldet wird.
 - Vor allem, was sich nicht zurücknehmen lässt, kommt eine Nachfrage.
@@ -86,7 +88,7 @@ Quizmaster hat alle drei. Beim Duell führt der Host alles, die Spieler brauchen
 - [ ] ein Browser-Test ein ganzes Spiel mit 8 Spielern, Host und Display durchspielt
 - [ ] ein zweiter Test Netzausfall, Neuladen und Doppeltipps durchspielt
 - [ ] die Randfälle der Regeln Unit-Tests haben (niemand, nur einer, Gleichstand, All-in)
-- [ ] Host und Spieler bei 390 px und das Display bei 720p geprüft sind
+- [ ] der Host bei 1366×768 und 390 px, Spieler bei 390 px und das Display bei 720p geprüft sind
 - [ ] `npm run check` und `npm run test:e2e` grün sind
 - [ ] die Bedienung in `docs/spieleabend.md` beschrieben ist
 - [ ] eine Proberunde mit echten Geräten gelaufen ist
