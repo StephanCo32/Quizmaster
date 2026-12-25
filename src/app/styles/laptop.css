@@ -73,3 +73,11 @@
 .host-empty { color: var(--muted); }
 .host-manage { display: grid; gap: 8px; margin-top: 14px; }
 .broadcast-shell .host-manage .back-link { width: auto; margin: 0; }
+
+/* ---- Evening standing in the Lobby ---- */
+.evening-standing { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 16px; margin-bottom: 16px; }
+.evening-standing > span { font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+.evening-standing ol { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.evening-standing li { padding: 4px 12px; background: var(--raised); border-radius: 999px; }
+.evening-standing li:first-child { outline: 2px solid var(--accent); }
+.display-overview .evening-standing { margin: 0; font-size: clamp(16px, 2.6vh, 28px); }

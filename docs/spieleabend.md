@@ -90,10 +90,13 @@ Kostenlose Supabase-Projekte werden nach längerer Pause angehalten. Deshalb ruf
 ## Abendwertung
 
 `/host/abend` (auch als Knopf auf der Startseite) zählt alle Spiele der letzten 18 Stunden
-zusammen: Quizmaster-Räume und Duelle. Für jeden Gegner, den man in einem Spiel hinter sich lässt,
-gibt es einen Punkt. Wer in beiden Spielen mitmacht, sollte überall denselben Namen verwenden.
+zusammen: Quizmaster-Räume, Duelle und Zeitauktionen (dort zählen die gewonnenen Runden). Für jeden Gegner, den man in einem Spiel hinter sich lässt,
+gibt es einen Punkt. Wer in mehreren Spielen mitmacht, sollte überall denselben Namen verwenden.
 Leg dafür an jedem Abend eine neue Lobby an: Gezählt werden nur Räume, die in diesem Zeitraum
 erstellt wurden, und innerhalb einer Lobby laufen die Punkte von Runde zu Runde weiter.
+
+Den aktuellen Stand zeigen auch die Host-Lobby und das Wartebild der Anzeige („Abendstand“). Ist in der
+Zeitauktion „Rundensieger zeigen“ aus, zählt sie dort erst, wenn sie beendet ist.
 
 ## Zeitauktion
 

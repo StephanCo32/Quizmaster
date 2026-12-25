@@ -1,5 +1,6 @@
 import { UsersRound } from "lucide-react";
 import type { ReactNode } from "react";
+import { EveningStanding } from "@/components/party-game/evening-standing";
 import { JoinQr } from "@/components/ui/join-qr";
 import type { DisplayParty } from "./use-display-party";
 
@@ -25,6 +26,7 @@ export function LobbyScreen({ display, header }: { display: DisplayParty; header
                     {party.party_code}
                 </div>
             </section>
+            <EveningStanding partyCode={party.party_code} />
             <section className="display-lobby-roster">
                 <div className="display-lobby-summary">
                     <UsersRound aria-hidden="true" />
