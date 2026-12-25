@@ -9,8 +9,11 @@ test("a whole Duell run from a phone: wheel, reload, all-in, split pot, tie and 
     const host = await room.open("host", "phone", account.cookie);
 
     await visit(host, "/host/duell/fragen");
-    const csv = "Frage;Antwort;Kategorie\r\nWie viele Beine hat eine Spinne?;8;Natur\r\nWie viele Beine hat ein Käfer?;6;Natur\r\n";
-    await host.getByLabel("CSV importieren").setInputFiles({ name: "fragen.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+    const csv =
+        "Frage;Antwort;Kategorie\r\nWie viele Beine hat eine Spinne?;8;Natur\r\nWie viele Beine hat ein Käfer?;6;Natur\r\n";
+    await host
+        .getByLabel("CSV importieren")
+        .setInputFiles({ name: "fragen.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
     await expect(host.getByRole("status")).toContainText("2 Fragen importiert");
 
     await visit(host, "/host/duell");
@@ -22,7 +25,8 @@ test("a whole Duell run from a phone: wheel, reload, all-in, split pot, tie and 
     const tv = await room.open("tv", "tv");
     await visit(tv, `/display/duell/${gameUrl.split("/").pop()}`);
     await expect(tv.getByText("Live", { exact: true })).toBeVisible();
-    const seat = (name: string) => tv.locator(".duel-players li").filter({ has: tv.locator(".duel-name", { hasText: new RegExp(`^${name}$`) }) });
+    const seat = (name: string) =>
+        tv.locator(".duel-players li").filter({ has: tv.locator(".duel-name", { hasText: new RegExp(`^${name}$`) }) });
     const tile = (name: string) => host.getByRole("listitem", { name, exact: true });
 
     // A spin that was tapped by mistake can be taken back.
@@ -35,7 +39,9 @@ test("a whole Duell run from a phone: wheel, reload, all-in, split pot, tie and 
     await host.getByRole("button", { name: "Frage zeigen" }).click();
     await host.getByRole("button", { name: "Von allen einziehen" }).click();
     await tile("Anna").getByRole("button", { name: "All-in", exact: true }).click();
-    await tile("Ben").getByRole("button", { name: /All-in mit/ }).click();
+    await tile("Ben")
+        .getByRole("button", { name: /All-in mit/ })
+        .click();
     await tile("Benedikt-Maximilian").getByRole("button", { name: "Aufgeben" }).click();
     await expect(host.getByText("Gespeichert")).toBeVisible();
 
@@ -46,7 +52,9 @@ test("a whole Duell run from a phone: wheel, reload, all-in, split pot, tie and 
     host.once("dialog", (dialog) => void dialog.dismiss());
     await tile("Ben").getByRole("button", { name: "Setzen" }).click();
     await expect(tile("Ben").locator(".duel-tile-stake b")).toHaveText("10 €");
-    await tile("Ben").getByRole("button", { name: /All-in mit/ }).click();
+    await tile("Ben")
+        .getByRole("button", { name: /All-in mit/ })
+        .click();
     await tile("Benedikt-Maximilian").getByRole("button", { name: "Aufgeben" }).click();
     await expect(host.getByText("Gespeichert")).toBeVisible();
 
@@ -78,7 +86,8 @@ test("a whole Duell run from a phone: wheel, reload, all-in, split pot, tie and 
 
     await host.getByRole("button", { name: "Spiel beenden" }).click();
     await expect(tv.getByRole("heading", { name: "Anna & Ben" })).toBeVisible();
-    const places = () => tv.locator(".duel-finale li span").evaluateAll((spans) => spans.map((span) => span.getAttribute("data-place")));
+    const places = () =>
+        tv.locator(".duel-finale li span").evaluateAll((spans) => spans.map((span) => span.getAttribute("data-place")));
     await expect.poll(places).toEqual(["1", "1", "3"]);
     await expectFitsScreen(tv);
 

@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { eveningRanking } from "./evening";
 
-const game = (players: Record<string, number>) => ({ title: "Spiel", unit: "", players: Object.entries(players).map(([name, value]) => ({ name, value })) });
+const game = (players: Record<string, number>) => ({
+    title: "Spiel",
+    unit: "",
+    players: Object.entries(players).map(([name, value]) => ({ name, value })),
+});
 
 describe("eveningRanking", () => {
     it("counts beaten opponents across games and merges names regardless of case", () => {
@@ -14,6 +18,9 @@ describe("eveningRanking", () => {
     });
 
     it("gives a shared win to everybody on top", () => {
-        expect(eveningRanking([game({ Anna: 4, Ben: 4 })]).map((row) => [row.wins, row.beaten])).toEqual([[1, 0], [1, 0]]);
+        expect(eveningRanking([game({ Anna: 4, Ben: 4 })]).map((row) => [row.wins, row.beaten])).toEqual([
+            [1, 0],
+            [1, 0],
+        ]);
     });
 });

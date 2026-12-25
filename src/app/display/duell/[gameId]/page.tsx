@@ -8,7 +8,10 @@ import { getGame } from "@/lib/duel/store";
 export const metadata: Metadata = { title: "Duell um die Geld" };
 
 export default async function DuelDisplayPage({ params }: { params: Promise<{ gameId: string }> }) {
-    const id = z.string().uuid().safeParse((await params).gameId);
+    const id = z
+        .string()
+        .uuid()
+        .safeParse((await params).gameId);
     const game = id.success ? await getGame(id.data) : null;
     if (!game) notFound();
     return <DuelScreenView gameId={game.id} initialScreen={toDuelScreen(game.title, game.revision, game.state)} />;

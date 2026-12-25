@@ -14,9 +14,12 @@ test("Quizmaster survives phones that drop out, reload and double-tap", async ({
 
     const phones: Page[] = [];
     let wifi!: Awaited<ReturnType<typeof outage>>;
-    for (const name of NAMES) phones.push(await join(room, party.party_code, name, async (phone) => {
-        if (name === "Ben") wifi = await outage(phone);
-    }));
+    for (const name of NAMES)
+        phones.push(
+            await join(room, party.party_code, name, async (phone) => {
+                if (name === "Ben") wifi = await outage(phone);
+            }),
+        );
     const [anna, ben, carla, david] = phones;
     for (const phone of phones) await phone.getByRole("button", { name: /i am ready/i }).click();
     await expect(tv.getByText("4 ready")).toBeVisible();
@@ -63,14 +66,24 @@ test("Quizmaster survives phones that drop out, reload and double-tap", async ({
     await expect(tv.locator(".display-candidate")).toHaveCount(5, { timeout: 30_000 });
 
     await test.step("a reload in the middle of a turn keeps the turn", async () => {
-        await expect.poll(async () => (await Promise.all(phones.map((phone) => phone.getByRole("heading", { name: "Your turn!" }).isVisible()))).filter(Boolean).length).toBe(1);
+        await expect
+            .poll(
+                async () =>
+                    (
+                        await Promise.all(
+                            phones.map((phone) => phone.getByRole("heading", { name: "Your turn!" }).isVisible()),
+                        )
+                    ).filter(Boolean).length,
+            )
+            .toBe(1);
         for (const phone of phones) await phone.reload({ waitUntil: "networkidle" });
         await tv.reload({ waitUntil: "networkidle" });
         await expect(tv.locator(".display-candidate")).toHaveCount(5);
     });
 
     // Every ballot is a double tap.
-    for (let turn = 0; turn < phones.length; turn++) await voteOnce(tv, phones, (phone) => phone.getByRole("button", { name: /submit answer/i }).dblclick());
+    for (let turn = 0; turn < phones.length; turn++)
+        await voteOnce(tv, phones, (phone) => phone.getByRole("button", { name: /submit answer/i }).dblclick());
 
     await test.step("a ballot counts once however often it is tapped", async () => {
         await revealAll(host);
@@ -86,7 +99,12 @@ test("Quizmaster survives phones that drop out, reload and double-tap", async ({
         await visit(late, `/join/${party.party_code}`);
         await late.getByLabel("Nickname").fill("Late");
         await late.getByRole("button", { name: /join lobby/i }).click();
-        await expect(late.getByRole("alert").or(late.getByRole("heading", { name: /look at the screen|write a caption|next round/i })).first()).toBeVisible();
+        await expect(
+            late
+                .getByRole("alert")
+                .or(late.getByRole("heading", { name: /look at the screen|write a caption|next round/i }))
+                .first(),
+        ).toBeVisible();
     });
 
     expect(room.errors).toEqual([]);
@@ -102,14 +120,19 @@ test("a Host button still works when a Player acts at the same moment", async ({
     // Holds the Host's command back until the phone has moved the session on.
     const answers: number[] = [];
     host.on("response", (response) => {
-        if (response.url().endsWith("/lobby") && response.request().method() === "PATCH") answers.push(response.status());
+        if (response.url().endsWith("/lobby") && response.request().method() === "PATCH")
+            answers.push(response.status());
     });
-    await host.route("**/lobby", async (route) => {
-        await phone.getByRole("button", { name: /i am ready/i }).click();
-        await phone.waitForLoadState("networkidle");
-        await expect(phone.getByRole("button", { name: /i am ready/i })).toBeHidden();
-        await route.continue();
-    }, { times: 1 });
+    await host.route(
+        "**/lobby",
+        async (route) => {
+            await phone.getByRole("button", { name: /i am ready/i }).click();
+            await phone.waitForLoadState("networkidle");
+            await expect(phone.getByRole("button", { name: /i am ready/i })).toBeHidden();
+            await route.continue();
+        },
+        { times: 1 },
+    );
     await host.getByRole("button", { name: "Close joining" }).click();
 
     await expect(host.getByRole("button", { name: "Open joining" })).toBeVisible();

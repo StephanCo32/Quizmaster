@@ -26,11 +26,13 @@ test("eight Players play a whole Quizmaster evening", async ({ browser }) => {
 
     // Round one: everyone writes, everyone votes.
     for (const phone of phones) await expect(phone.getByLabel("Caption")).toBeVisible();
-    await Promise.all(phones.map(async (phone, index) => {
-        await phone.getByLabel("Caption").fill(captionBy(PLAYERS[index]));
-        await phone.getByRole("button", { name: /submit caption/i }).click();
-        await expect(phone.getByText("Saved ✓")).toBeVisible();
-    }));
+    await Promise.all(
+        phones.map(async (phone, index) => {
+            await phone.getByLabel("Caption").fill(captionBy(PLAYERS[index]));
+            await phone.getByRole("button", { name: /submit caption/i }).click();
+            await expect(phone.getByText("Saved ✓")).toBeVisible();
+        }),
+    );
     // With the last caption in, the countdown shortens and voting opens by itself.
     await expect(host.getByRole("button", { name: "Force-skip turn" })).toBeVisible({ timeout: 30_000 });
     await expect(tv.locator(".display-candidate")).toHaveCount(9);
@@ -43,6 +45,11 @@ test("eight Players play a whole Quizmaster evening", async ({ browser }) => {
     await expect(phones[0].locator("main")).not.toContainText(/\d+ points?/);
     await revealAll(host);
     await expectFitsScreen(tv);
+    // On the Host's laptop the next button needs no scrolling.
+    await host.setViewportSize({ width: 1366, height: 768 });
+    await host.evaluate(() => window.scrollTo(0, 0));
+    await expect(host.getByRole("button", { name: "Show results" })).toBeInViewport({ ratio: 1 });
+    await host.screenshot({ path: "test-results/laptop-reveal.png" });
     await host.getByRole("button", { name: "Show results" }).click();
     await expect(tv.getByRole("heading", { name: "Results" })).toBeVisible();
     await expectFitsScreen(tv);
@@ -59,10 +66,15 @@ test("eight Players play a whole Quizmaster evening", async ({ browser }) => {
     if (await confirm.isVisible()) await confirm.click();
     await expect(skip).toBeVisible();
     const showResults = host.getByRole("button", { name: "Show results" });
-    await expect.poll(async () => {
-        if (await skip.isVisible()) await skip.click({ timeout: 2000 }).catch(() => undefined);
-        return host.locator(".reveal-card").count();
-    }, { timeout: 60_000 }).toBeGreaterThan(0);
+    await expect
+        .poll(
+            async () => {
+                if (await skip.isVisible()) await skip.click({ timeout: 2000 }).catch(() => undefined);
+                return host.locator(".reveal-card").count();
+            },
+            { timeout: 60_000 },
+        )
+        .toBeGreaterThan(0);
     await revealAll(host);
     await showResults.click();
     await host.getByRole("button", { name: "Close round" }).click();

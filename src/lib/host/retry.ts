@@ -8,7 +8,14 @@ export function hostSituation({ party, rounds }: HostView) {
     return JSON.stringify([
         party.game_session_id,
         party.game_session_state,
-        rounds.map((round) => [round.round_id, round.state, round.phase, round.current_turn_nickname, round.paused_remaining_seconds !== null, round.turn_paused_remaining_seconds !== null]),
+        rounds.map((round) => [
+            round.round_id,
+            round.state,
+            round.phase,
+            round.current_turn_nickname,
+            round.paused_remaining_seconds !== null,
+            round.turn_paused_remaining_seconds !== null,
+        ]),
     ]);
 }
 

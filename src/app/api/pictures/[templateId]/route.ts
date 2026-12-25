@@ -10,6 +10,13 @@ export async function GET(_request: Request, context: { params: Promise<{ templa
         if (!source) return unavailable();
         const response = await fetch(source.picture_url, { redirect: "follow" });
         if (!response.ok || !response.headers.get("content-type")?.startsWith("image/")) return unavailable();
-        return new NextResponse(response.body, { headers: { "Content-Type": response.headers.get("content-type") ?? "image/*", "Cache-Control": "public, max-age=300" } });
-    } catch { return unavailable(); }
+        return new NextResponse(response.body, {
+            headers: {
+                "Content-Type": response.headers.get("content-type") ?? "image/*",
+                "Cache-Control": "public, max-age=300",
+            },
+        });
+    } catch {
+        return unavailable();
+    }
 }

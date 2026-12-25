@@ -5,7 +5,15 @@ export function Confetti() {
     return (
         <div className="confetti" aria-hidden="true">
             {Array.from({ length: 70 }, (_, index) => (
-                <i key={index} style={{ left: `${(index * 37) % 100}%`, background: COLORS[index % COLORS.length], animationDelay: `${((index * 53) % 40) / 10}s`, animationDuration: `${3 + ((index * 29) % 25) / 10}s` }} />
+                <i
+                    key={index}
+                    style={{
+                        left: `${(index * 37) % 100}%`,
+                        background: COLORS[index % COLORS.length],
+                        animationDelay: `${((index * 53) % 40) / 10}s`,
+                        animationDuration: `${3 + ((index * 29) % 25) / 10}s`,
+                    }}
+                />
             ))}
         </div>
     );

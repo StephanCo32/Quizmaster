@@ -7,6 +7,14 @@ export const metadata: Metadata = { title: "Picture-caption templates" };
 
 export default async function TemplatesPage() {
     const admin = await getContentAdmin();
-    if (!admin) return <main className="broadcast-shell"><section className="dashboard-stage"><h1>Not found</h1><p>This Host account does not have content-admin access.</p></section></main>;
+    if (!admin)
+        return (
+            <main className="broadcast-shell">
+                <section className="dashboard-stage">
+                    <h1>Not found</h1>
+                    <p>This Host account does not have content-admin access.</p>
+                </section>
+            </main>
+        );
     return <TemplateCatalog initialTemplates={await listPictureCaptionTemplates(admin.id)} />;
 }

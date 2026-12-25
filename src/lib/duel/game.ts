@@ -19,10 +19,20 @@ export const DEFAULT_CHIPS = CHIP_COLORS.map((chip) => (chip.value <= 100 ? chip
 
 // Smallest value first, as the chips lie on the table.
 export function chipsInPlay(values: number[] = DEFAULT_CHIPS) {
-    return CHIP_COLORS.map((chip, index) => ({ ...chip, value: values[index] ?? 0 })).filter((chip) => chip.value > 0).sort((a, b) => a.value - b.value);
+    return CHIP_COLORS.map((chip, index) => ({ ...chip, value: values[index] ?? 0 }))
+        .filter((chip) => chip.value > 0)
+        .sort((a, b) => a.value - b.value);
 }
 
-export type DuelPlayer = { id: string; name: string; color: string; money: number; stake: number; folded: boolean; guess?: string };
+export type DuelPlayer = {
+    id: string;
+    name: string;
+    color: string;
+    money: number;
+    stake: number;
+    folded: boolean;
+    guess?: string;
+};
 
 export type DuelRound = {
     questionId: string;
@@ -63,7 +73,11 @@ export const categorySelection = z.array(categoryName).min(1).max(100);
 export const chipValues = z.array(amount.max(1_000_000)).length(CHIP_COLORS.length);
 
 export const duelActionSchema = z.discriminatedUnion("type", [
-    z.object({ type: z.literal("select-question"), questionId: id, wheel: z.array(categoryName).min(1).max(100).optional() }),
+    z.object({
+        type: z.literal("select-question"),
+        questionId: id,
+        wheel: z.array(categoryName).min(1).max(100).optional(),
+    }),
     z.object({ type: z.literal("set-categories"), categories: categorySelection.nullable() }),
     z.object({ type: z.literal("set-chips"), chips: chipValues }),
     z.object({ type: z.literal("set-repeat"), repeat: z.boolean() }),
@@ -90,10 +104,22 @@ export type RoundQuestion = Pick<DuelRound, "questionId" | "prompt" | "answer" |
 
 export class DuelRuleError extends Error {}
 
-export function createDuelState(names: string[], startMoney: number, newId: () => string, settings: DuelSettings = {}): DuelState {
+export function createDuelState(
+    names: string[],
+    startMoney: number,
+    newId: () => string,
+    settings: DuelSettings = {},
+): DuelState {
     return {
         ...settings,
-        players: names.map((name, index) => ({ id: newId(), name, color: DUEL_COLORS[index % DUEL_COLORS.length], money: startMoney, stake: 0, folded: false })),
+        players: names.map((name, index) => ({
+            id: newId(),
+            name,
+            color: DUEL_COLORS[index % DUEL_COLORS.length],
+            money: startMoney,
+            stake: 0,
+            folded: false,
+        })),
         round: null,
         roundNumber: 0,
         pot: 0,
@@ -157,18 +183,34 @@ export function splitPot(players: DuelPlayer[], winnerIds: string[]) {
     const won = new Map<string, number>();
     let paidUpTo = 0;
     for (const level of limits) {
-        const layer = players.reduce((sum, player) => sum + Math.min(player.stake, level) - Math.min(player.stake, paidUpTo), 0);
+        const layer = players.reduce(
+            (sum, player) => sum + Math.min(player.stake, level) - Math.min(player.stake, paidUpTo),
+            0,
+        );
         const takers = winners.filter((player) => limit(player) >= level);
-        takers.forEach((player, index) => won.set(player.id, (won.get(player.id) ?? 0) + Math.floor(layer / takers.length) + (index < layer % takers.length ? 1 : 0)));
+        takers.forEach((player, index) =>
+            won.set(
+                player.id,
+                (won.get(player.id) ?? 0) + Math.floor(layer / takers.length) + (index < layer % takers.length ? 1 : 0),
+            ),
+        );
         paidUpTo = level;
     }
 
-    let next = players.map((player) => ({ ...player, money: player.money + (won.get(player.id) ?? 0), stake: player.stake - Math.min(player.stake, top) }));
+    let next = players.map((player) => ({
+        ...player,
+        money: player.money + (won.get(player.id) ?? 0),
+        stake: player.stake - Math.min(player.stake, top),
+    }));
     let rest = next.reduce((sum, player) => sum + player.stake, 0);
     const claimants = potContenders(next, true);
     if (rest > 0 && claimants.length < 2) {
         // Nobody to play for it against: it goes to the one left, or back to whoever put it in.
-        next = next.map((player) => ({ ...player, money: player.money + (claimants.length === 0 ? player.stake : player.id === claimants[0].id ? rest : 0), stake: 0 }));
+        next = next.map((player) => ({
+            ...player,
+            money: player.money + (claimants.length === 0 ? player.stake : player.id === claimants[0].id ? rest : 0),
+            stake: 0,
+        }));
         rest = 0;
     }
     return { players: rest > 0 ? next : clearedBets(next), pot: rest };
@@ -200,14 +242,17 @@ function step(state: DuelSnapshot, action: Move, question?: RoundQuestion): Duel
         case "select-question": {
             if (!question) throw new DuelRuleError("Frage nicht gefunden.");
             if (state.pot > 0) throw new DuelRuleError("Erst den Topf verteilen oder zurückgeben.");
-            if (action.wheel && !action.wheel.includes(question.category ?? "")) throw new DuelRuleError("Diese Frage passt nicht zur Kategorie.");
+            if (action.wheel && !action.wheel.includes(question.category ?? ""))
+                throw new DuelRuleError("Diese Frage passt nicht zur Kategorie.");
             return {
                 ...state,
                 players: clearedRound(state.players),
                 finished: false,
                 round: { ...question, wheel: action.wheel, hintsShown: 0, questionShown: false, answerShown: false },
                 roundNumber: state.round && !state.round.questionShown ? state.roundNumber : state.roundNumber + 1,
-                usedQuestionIds: state.usedQuestionIds.includes(question.questionId) ? state.usedQuestionIds : [...state.usedQuestionIds, question.questionId],
+                usedQuestionIds: state.usedQuestionIds.includes(question.questionId)
+                    ? state.usedQuestionIds
+                    : [...state.usedQuestionIds, question.questionId],
             };
         }
         case "show-question":
@@ -222,7 +267,10 @@ function step(state: DuelSnapshot, action: Move, question?: RoundQuestion): Duel
             return { ...state, round: { ...round, hintsShown: Math.max(0, round.hintsShown - 1) } };
         }
         case "show-answer":
-            return { ...state, round: { ...requireRound(state), questionShown: true, answerShown: true, timerEndsAt: null } };
+            return {
+                ...state,
+                round: { ...requireRound(state), questionShown: true, answerShown: true, timerEndsAt: null },
+            };
         case "bet": {
             // Betting more than a Player owns means all-in.
             let moved = 0;
@@ -244,24 +292,47 @@ function step(state: DuelSnapshot, action: Move, question?: RoundQuestion): Duel
             return { ...state, players, pot: state.pot + moved, finished: false };
         }
         case "fold":
-            return { ...state, players: withPlayer(state.players, action.playerId, (player) => ({ ...player, folded: action.folded })) };
+            return {
+                ...state,
+                players: withPlayer(state.players, action.playerId, (player) => ({ ...player, folded: action.folded })),
+            };
         case "award-pot": {
             if (state.pot === 0) throw new DuelRuleError("Der Topf ist leer.");
             const paid = splitPot(state.players, action.winnerIds);
             return { ...state, players: paid.players, pot: paid.pot, sidePot: paid.pot > 0 };
         }
         case "refund":
-            return { ...state, players: clearedBets(state.players.map((player) => ({ ...player, money: player.money + player.stake }))), pot: 0, sidePot: false };
+            return {
+                ...state,
+                players: clearedBets(
+                    state.players.map((player) => ({ ...player, money: player.money + player.stake })),
+                ),
+                pot: 0,
+                sidePot: false,
+            };
         case "end-round":
             if (state.pot > 0) throw new DuelRuleError("Erst den Topf verteilen oder zurückgeben.");
             return { ...state, players: clearedRound(state.players), round: null };
         case "set-money":
-            return { ...state, players: withPlayer(state.players, action.playerId, (player) => ({ ...player, money: action.money })) };
+            return {
+                ...state,
+                players: withPlayer(state.players, action.playerId, (player) => ({ ...player, money: action.money })),
+            };
         case "set-guess":
             requireRound(state);
-            return { ...state, players: withPlayer(state.players, action.playerId, (player) => ({ ...player, guess: action.guess })) };
+            return {
+                ...state,
+                players: withPlayer(state.players, action.playerId, (player) => ({ ...player, guess: action.guess })),
+            };
         case "start-timer":
-            return { ...state, round: { ...requireRound(state), questionShown: true, timerEndsAt: new Date(Date.now() + action.seconds * 1000).toISOString() } };
+            return {
+                ...state,
+                round: {
+                    ...requireRound(state),
+                    questionShown: true,
+                    timerEndsAt: new Date(Date.now() + action.seconds * 1000).toISOString(),
+                },
+            };
         case "stop-timer":
             return { ...state, round: { ...requireRound(state), timerEndsAt: null } };
         case "finish":
@@ -309,15 +380,23 @@ export function toDuelScreen(title: string, revision: number, state: DuelState):
         roundNumber: state.roundNumber,
         pot: state.pot,
         // Written answers are secret until the right one is out.
-        players: state.players.map((player) => ({ ...player, guess: round?.answerShown ? player.guess ?? "" : "" })),
+        players: state.players.map((player) => ({ ...player, guess: round?.answerShown ? (player.guess ?? "") : "" })),
         closestIds: round?.answerShown ? closestIds(state.players, round.answer) : [],
         // After a spin the category stays with the wheel until the question is shown.
         category: round && (round.questionShown || !round.wheel) ? round.category || null : null,
-        wheel: round?.wheel && !round.questionShown ? { key: round.questionId, segments: round.wheel, index: round.wheel.indexOf(round.category ?? "") } : null,
+        wheel:
+            round?.wheel && !round.questionShown
+                ? { key: round.questionId, segments: round.wheel, index: round.wheel.indexOf(round.category ?? "") }
+                : null,
         timerEndsAt: round?.timerEndsAt ?? null,
         finished: state.finished ?? false,
         question: round?.questionShown
-            ? { prompt: round.prompt, unit: round.unit, hints: round.hints.slice(0, round.hintsShown), answer: round.answerShown ? round.answer : null }
+            ? {
+                  prompt: round.prompt,
+                  unit: round.unit,
+                  hints: round.hints.slice(0, round.hintsShown),
+                  answer: round.answerShown ? round.answer : null,
+              }
             : null,
     };
 }

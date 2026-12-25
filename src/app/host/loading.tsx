@@ -4,7 +4,11 @@ export default function HostLoading() {
             <div className="state-block">
                 <span className="broadcast-kicker">Host channel</span>
                 <h1>Loading control room...</h1>
-                <div className="loading-bars" aria-hidden="true"><span /><span /><span /></div>
+                <div className="loading-bars" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                </div>
             </div>
         </main>
     );

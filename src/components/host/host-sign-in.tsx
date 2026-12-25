@@ -10,11 +10,7 @@ type HostSignInProps = {
     initialStatus?: "idle" | "sending" | "sent" | "error";
 };
 
-export function HostSignIn({
-    nextPath = "/host",
-    callbackFailed = false,
-    initialStatus = "idle",
-}: HostSignInProps) {
+export function HostSignIn({ nextPath = "/host", callbackFailed = false, initialStatus = "idle" }: HostSignInProps) {
     const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
         callbackFailed ? "error" : initialStatus,
     );
@@ -52,7 +48,9 @@ export function HostSignIn({
                     <span className="broadcast-mark">Q</span>
                     <span>Quizmaster</span>
                 </Link>
-                <span className="signal-chip"><Radio size={16} /> Host channel</span>
+                <span className="signal-chip">
+                    <Radio size={16} /> Host channel
+                </span>
             </header>
             <section className="auth-grid">
                 <div className="auth-intro">
@@ -77,20 +75,54 @@ export function HostSignIn({
                         required
                         disabled={status === "sending" || status === "sent"}
                     />
-                    {adminLogin && <>
-                        <label htmlFor="admin-secret">Content admin secret</label>
-                        <input id="admin-secret" name="secret" type="password" autoComplete="current-password" required disabled={status === "sending" || status === "sent"} />
-                    </>}
-                    <button className="broadcast-action" type="submit" disabled={status === "sending" || status === "sent"}>
+                    {adminLogin && (
+                        <>
+                            <label htmlFor="admin-secret">Content admin secret</label>
+                            <input
+                                id="admin-secret"
+                                name="secret"
+                                type="password"
+                                autoComplete="current-password"
+                                required
+                                disabled={status === "sending" || status === "sent"}
+                            />
+                        </>
+                    )}
+                    <button
+                        className="broadcast-action"
+                        type="submit"
+                        disabled={status === "sending" || status === "sent"}
+                    >
                         <Mail size={19} aria-hidden="true" />
-                        {status === "sending" ? "Signing in..." : status === "sent" ? "Signed in" : adminLogin ? "Sign in as content admin" : "Send Host magic link"}
+                        {status === "sending"
+                            ? "Signing in..."
+                            : status === "sent"
+                              ? "Signed in"
+                              : adminLogin
+                                ? "Sign in as content admin"
+                                : "Send Host magic link"}
                     </button>
-                    <button className="back-link" type="button" disabled={status === "sending" || status === "sent"} onClick={() => setAdminLogin((current) => !current)}>{adminLogin ? "Use Host login" : "Use content admin login"}</button>
+                    <button
+                        className="back-link"
+                        type="button"
+                        disabled={status === "sending" || status === "sent"}
+                        onClick={() => setAdminLogin((current) => !current)}
+                    >
+                        {adminLogin ? "Use Host login" : "Use content admin login"}
+                    </button>
                     <div className={`status-notice status-${status}`} role="status" aria-live="polite">
-                        {status === "idle" && (adminLogin ? "Enter the content admin secret to sign in on this device." : "The link signs in only this browser.")}
-                        {status === "sending" && (adminLogin ? "Checking admin access..." : "Requesting a secure sign-in link...")}
-                        {status === "sent" && (adminLogin ? "Signed in. Opening the Host dashboard..." : "Check your inbox. You can close this tab after opening the link.")}
-                        {status === "error" && "The link could not be issued or completed. Check the address and try again."}
+                        {status === "idle" &&
+                            (adminLogin
+                                ? "Enter the content admin secret to sign in on this device."
+                                : "The link signs in only this browser.")}
+                        {status === "sending" &&
+                            (adminLogin ? "Checking admin access..." : "Requesting a secure sign-in link...")}
+                        {status === "sent" &&
+                            (adminLogin
+                                ? "Signed in. Opening the Host dashboard..."
+                                : "Check your inbox. You can close this tab after opening the link.")}
+                        {status === "error" &&
+                            "The link could not be issued or completed. Check the address and try again."}
                     </div>
                 </form>
             </section>

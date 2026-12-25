@@ -1,5 +1,6 @@
 {
   "regions": ["fra1"],
+  "crons": [{ "path": "/api/health", "schedule": "23 4 * * *" }],
   "git": {
     "deploymentEnabled": false
   }

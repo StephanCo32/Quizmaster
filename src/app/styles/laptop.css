@@ -1,0 +1,69 @@
+/* ---- Host on a laptop: what the evening needs fits on one screen, without scrolling. ---- */
+
+/* The label sits above the step, at every width. */
+.live-panel > .rail-label { display: block; }
+.live-panel > * + * { margin-top: 14px; }
+.live-panel > button { display: flex; width: fit-content; }
+/* Many votes wrap into rows instead of squeezing the caption away. */
+.live-panel .reveal-card-voters { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 76px; }
+
+@media (min-width: 1100px) {
+    /* Duell: the question on the left, all eight seats on the right. */
+    .duel-admin .broadcast-header { height: 52px; }
+    .duel-admin-body { padding: 10px 16px 24px; }
+    .duel-admin .duel-title-row h1 { margin: 0 0 8px; font-size: 24px; }
+    .duel-control { grid-template-columns: minmax(300px, 350px) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 14px; align-items: start; }
+    .duel-control > * { grid-column: 1; min-width: 0; }
+    .duel-control > .duel-board { grid-column: 2; grid-row: 1 / -1; gap: 10px; padding: 12px; }
+    .duel-control > .duel-form { padding: 16px; gap: 10px; }
+    .duel-control .duel-live-question h2 { font-size: 19px; }
+    .duel-board-pot strong { font-size: 30px; }
+    .duel-board .duel-ante label { display: flex; align-items: center; gap: 8px; }
+    .duel-admin .duel-board .duel-ante input { width: 80px; padding-block: 6px; }
+    .duel-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+    .duel-tile { gap: 6px; padding: 8px 10px 10px; }
+    .duel-tile-line { gap: 6px; }
+    .duel-tile-head strong { font-size: 17px; }
+    .duel-money-button { min-height: 32px; padding: 4px 10px; font-size: 15px; }
+    .duel-tile-stake { padding: 3px 10px; }
+    .duel-tile-stake b { font-size: 22px; }
+    .duel-admin .duel-tile input { min-height: 34px; padding: 5px 8px; }
+    .duel-admin .duel-tile button.back-link, .duel-admin .duel-tile button.broadcast-action { min-height: 34px; padding: 5px 9px; font-size: 13px; line-height: 1.2; }
+    .duel-call { gap: 6px; }
+    .duel-chips { flex-wrap: nowrap; gap: 2px; }
+    .duel-chips .duel-token { width: 34px; height: 34px; font-size: 12px; border-width: 3px; }
+    .duel-custom { gap: 4px; }
+    /* Heading and "pay out" share a line, the names fill the next one. */
+    .duel-payout { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 10px 12px; }
+    .duel-payout > * { grid-column: 1 / -1; }
+    .duel-payout > h2 { grid-column: 1; grid-row: 1; margin: 0; font-size: 18px; }
+    .duel-payout > .broadcast-action { grid-column: 2; grid-row: 1; }
+    .duel-payout .duel-buttons { justify-self: stretch; flex-wrap: nowrap; gap: 6px; }
+    .duel-admin .duel-payout button.duel-winner { flex: 1 1 0; min-width: 0; margin: 0; padding-inline: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Once the answer is out, choosing the winner comes first. */
+    .duel-board > .duel-payout-now { order: -1; }
+
+    /* Quizmaster: in the Lobby the next step stands beside the QR code. */
+    .setup-stage { padding-block: 14px 24px; }
+    .setup-stage > .back-link { margin-bottom: 8px; }
+    .setup-stage .party-code-header { margin: 0; }
+    .setup-stage .party-code-header h1 { margin: 0; font-size: 40px; }
+    .setup-stage .broadcast-kicker { margin: 0; }
+    .setup-stage > .setup-panel { margin-top: 14px; }
+    .setup-stage > .live-panel { padding: 16px 24px; }
+    /* The button that moves the Reveal on stands above the cards, however long the captions are. */
+    .live-panel:has(> .reveal-grid) { display: flex; flex-direction: column; }
+    .live-panel:has(> .reveal-grid) > .rail-label { order: -2; }
+    .live-panel > .reveal-grid + button { order: -1; }
+    .live-panel .reveal-grid { gap: 8px; }
+    .live-panel .reveal-card { padding-block: 8px; }
+
+    /* Duell: starting a new game stays in reach while names and chips are filled in above. */
+    .duel-columns > form > button[type="submit"] { position: sticky; bottom: 12px; z-index: 2; box-shadow: 0 6px 24px rgb(0 0 0 / 0.6); }
+    .setup-stage:has(.join-qr):has(.live-panel) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: row dense; column-gap: 20px; align-content: start; align-items: start; }
+    .setup-stage:has(.join-qr):has(.live-panel) > * { grid-column: 1 / -1; }
+    .setup-stage:has(.join-qr):has(.live-panel) > .live-panel { grid-column: 1; }
+    .setup-stage:has(.join-qr):has(.live-panel) > .session-panel { grid-column: 2; }
+    .setup-stage ~ .dashboard-rail .roster-row { padding-block: 6px; }
+    .setup-stage ~ .dashboard-rail .roster-list { gap: 6px; }
+}

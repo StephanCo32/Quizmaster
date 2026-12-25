@@ -4,8 +4,22 @@ import { useState } from "react";
 import { CHIP_COLORS, type DuelAction } from "@/lib/duel/game";
 
 // The white chip needs its own edge colour; the usual white dashes would not show on it.
-export function ChipIcon({ fill, ink, edge, label }: { fill: string; ink: string; edge?: string; label: string | number }) {
-    return <span className="duel-token" style={{ backgroundColor: fill, color: ink, borderColor: edge }}>{label}</span>;
+export function ChipIcon({
+    fill,
+    ink,
+    edge,
+    label,
+}: {
+    fill: string;
+    ink: string;
+    edge?: string;
+    label: string | number;
+}) {
+    return (
+        <span className="duel-token" style={{ backgroundColor: fill, color: ink, borderColor: edge }}>
+            {label}
+        </span>
+    );
 }
 
 export function ChipValues({ values, onChange }: { values: number[]; onChange: (values: number[]) => void }) {
@@ -30,9 +44,34 @@ export function ChipValues({ values, onChange }: { values: number[]; onChange: (
                         <div key={chip.name} className={used ? undefined : "duel-chip-off"}>
                             <label>
                                 <ChipIcon fill={chip.fill} ink={chip.ink} edge={chip.edge} label="" />
-                                <span><input type="checkbox" aria-label={`${chip.name} benutzen`} checked={used} onChange={(event) => set(index, event.target.checked ? String(chip.value) : "0")} /> {chip.name}</span>
+                                <span>
+                                    <input
+                                        type="checkbox"
+                                        aria-label={`${chip.name} benutzen`}
+                                        checked={used}
+                                        onChange={(event) =>
+                                            set(index, event.target.checked ? String(chip.value) : "0")
+                                        }
+                                    />{" "}
+                                    {chip.name}
+                                </span>
                             </label>
-                            <input type="number" min={1} max={1000000} inputMode="numeric" aria-label={`Wert ${chip.name}`} disabled={!used} value={used ? drafts[index] : ""} onChange={(event) => set(index, event.target.value)} onBlur={() => { if (drafts[index] === "") setDrafts(drafts.map((draft, at) => (at === index ? String(values[index]) : draft))); }} />
+                            <input
+                                type="number"
+                                min={1}
+                                max={1000000}
+                                inputMode="numeric"
+                                aria-label={`Wert ${chip.name}`}
+                                disabled={!used}
+                                value={used ? drafts[index] : ""}
+                                onChange={(event) => set(index, event.target.value)}
+                                onBlur={() => {
+                                    if (drafts[index] === "")
+                                        setDrafts(
+                                            drafts.map((draft, at) => (at === index ? String(values[index]) : draft)),
+                                        );
+                                }}
+                            />
                         </div>
                     );
                 })}
@@ -42,7 +81,15 @@ export function ChipValues({ values, onChange }: { values: number[]; onChange: (
 }
 
 // No selection stored means that every category takes part.
-export function CategoryChoice({ names, selected, onChange }: { names: string[]; selected: string[] | undefined; onChange: (selected: string[] | undefined) => void }) {
+export function CategoryChoice({
+    names,
+    selected,
+    onChange,
+}: {
+    names: string[];
+    selected: string[] | undefined;
+    onChange: (selected: string[] | undefined) => void;
+}) {
     if (names.length === 0) return null;
     const active = names.filter((name) => !selected || selected.includes(name));
     function toggle(name: string) {
@@ -54,7 +101,17 @@ export function CategoryChoice({ names, selected, onChange }: { names: string[];
         <fieldset className="duel-fieldset">
             <legend>Kategorien in diesem Spiel</legend>
             <div className="duel-buttons">
-                {names.map((name) => <button className="back-link duel-toggle" type="button" key={name} aria-pressed={active.includes(name)} onClick={() => toggle(name)}>{name}</button>)}
+                {names.map((name) => (
+                    <button
+                        className="back-link duel-toggle"
+                        type="button"
+                        key={name}
+                        aria-pressed={active.includes(name)}
+                        onClick={() => toggle(name)}
+                    >
+                        {name}
+                    </button>
+                ))}
             </div>
         </fieldset>
     );
@@ -69,12 +126,28 @@ export function RepeatChoice({ repeat, onChange }: { repeat: boolean; onChange: 
     );
 }
 
-export function GameSettings({ names, categories, chips, repeat, act }: { names: string[]; categories: string[] | undefined; chips: number[]; repeat: boolean; act: (action: DuelAction) => void }) {
+export function GameSettings({
+    names,
+    categories,
+    chips,
+    repeat,
+    act,
+}: {
+    names: string[];
+    categories: string[] | undefined;
+    chips: number[];
+    repeat: boolean;
+    act: (action: DuelAction) => void;
+}) {
     return (
         <details className="broadcast-panel duel-form">
             <summary>Kategorien, Chips und alte Fragen</summary>
             <RepeatChoice repeat={repeat} onChange={(next) => act({ type: "set-repeat", repeat: next })} />
-            <CategoryChoice names={names} selected={categories} onChange={(next) => act({ type: "set-categories", categories: next ?? null })} />
+            <CategoryChoice
+                names={names}
+                selected={categories}
+                onChange={(next) => act({ type: "set-categories", categories: next ?? null })}
+            />
             <ChipValues values={chips} onChange={(next) => act({ type: "set-chips", chips: next })} />
         </details>
     );

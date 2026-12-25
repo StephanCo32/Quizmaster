@@ -40,7 +40,8 @@ export function useGameSounds(secondsLeft: number | null, celebrate: boolean, st
     }, [secondsLeft]); // eslint-disable-line react-hooks/exhaustive-deps
 
     useEffect(() => {
-        if (enabled && celebrate && !wasShown.current) [523, 659, 784].forEach((frequency, index) => tone(frequency, 0.5, index * 0.12));
+        if (enabled && celebrate && !wasShown.current)
+            [523, 659, 784].forEach((frequency, index) => tone(frequency, 0.5, index * 0.12));
         wasShown.current = celebrate;
     }, [celebrate]); // eslint-disable-line react-hooks/exhaustive-deps
 

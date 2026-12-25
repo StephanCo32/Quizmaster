@@ -19,5 +19,11 @@ export default async function HostPage({
     }
 
     const [parties, contentAdmin] = await Promise.all([listHostParties(host.id), getContentAdmin()]);
-    return <HostDashboard hostEmail={host.email ?? "Authenticated Host"} parties={parties} isContentAdmin={Boolean(contentAdmin)} />;
+    return (
+        <HostDashboard
+            hostEmail={host.email ?? "Authenticated Host"}
+            parties={parties}
+            isContentAdmin={Boolean(contentAdmin)}
+        />
+    );
 }

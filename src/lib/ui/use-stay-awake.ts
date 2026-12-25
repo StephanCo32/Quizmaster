@@ -11,10 +11,13 @@ export function useStayAwake(onWake: () => void) {
         let disposed = false;
         const acquire = () => {
             // Refused on low battery and unavailable without HTTPS; the game works either way.
-            navigator.wakeLock?.request("screen").then((next) => {
-                if (disposed) void next.release();
-                else lock = next;
-            }).catch(() => undefined);
+            navigator.wakeLock
+                ?.request("screen")
+                .then((next) => {
+                    if (disposed) void next.release();
+                    else lock = next;
+                })
+                .catch(() => undefined);
         };
         const visible = () => {
             if (document.visibilityState !== "visible") return;

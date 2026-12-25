@@ -50,22 +50,46 @@ export function HostDashboard({
 
     async function deleteParty(party: PartyProjection) {
         setDeletingPartyId(party.party_id);
-        const response = await send(`/api/host/parties/${party.party_id}/lifecycle`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ action: "delete", commandId: crypto.randomUUID(), expectedRevision: party.revision }) });
+        const response = await send(`/api/host/parties/${party.party_id}/lifecycle`, {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+                action: "delete",
+                commandId: crypto.randomUUID(),
+                expectedRevision: party.revision,
+            }),
+        });
         setDeletingPartyId(null);
-        if (!response.ok) { setCreateStatus("error"); return; }
+        if (!response.ok) {
+            setCreateStatus("error");
+            return;
+        }
         router.refresh();
     }
 
     return (
         <main className="broadcast-shell">
-            {partyToDelete && <ConfirmDialog title="Delete Party" message={`Permanently delete Party ${partyToDelete.party_code} and all of its Game history?`} confirmLabel="Delete Party" onClose={() => setPartyToDelete(null)} onConfirm={() => { setPartyToDelete(null); void deleteParty(partyToDelete); }} />}
+            {partyToDelete && (
+                <ConfirmDialog
+                    title="Delete Party"
+                    message={`Permanently delete Party ${partyToDelete.party_code} and all of its Game history?`}
+                    confirmLabel="Delete Party"
+                    onClose={() => setPartyToDelete(null)}
+                    onConfirm={() => {
+                        setPartyToDelete(null);
+                        void deleteParty(partyToDelete);
+                    }}
+                />
+            )}
             <header className="broadcast-header">
                 <Link className="broadcast-brand" href="/host">
                     <span className="broadcast-mark">Q</span>
                     <span>Quizmaster</span>
                 </Link>
                 <div className="host-identity">
-                    <span className="signal-chip"><Radio size={16} /> Host online</span>
+                    <span className="signal-chip">
+                        <Radio size={16} /> Host online
+                    </span>
                     <span>{hostEmail}</span>
                     <form action="/api/auth/sign-out" method="post">
                         <button className="icon-button" type="submit" title="Sign out" aria-label="Sign out">
@@ -83,10 +107,23 @@ export function HostDashboard({
                             <p>Choose a room or bring a new one online.</p>
                         </div>
                         <div className="dashboard-actions">
-                            <Link className="broadcast-action" href="/host/duell">Duell um die Geld</Link>
-                            <Link className="broadcast-action" href="/host/abend">Abendwertung</Link>
-                            {isContentAdmin && <Link className="broadcast-action" href="/host/templates"><LibraryBig aria-hidden="true" /> Manage templates</Link>}
-                            <button className="broadcast-action" type="button" onClick={createParty} disabled={createStatus === "creating" || connectionState === "disconnected"}>
+                            <Link className="broadcast-action" href="/host/duell">
+                                Duell um die Geld
+                            </Link>
+                            <Link className="broadcast-action" href="/host/abend">
+                                Abendwertung
+                            </Link>
+                            {isContentAdmin && (
+                                <Link className="broadcast-action" href="/host/templates">
+                                    <LibraryBig aria-hidden="true" /> Manage templates
+                                </Link>
+                            )}
+                            <button
+                                className="broadcast-action"
+                                type="button"
+                                onClick={createParty}
+                                disabled={createStatus === "creating" || connectionState === "disconnected"}
+                            >
                                 <CirclePlus aria-hidden="true" />
                                 {createStatus === "creating" ? "Creating..." : "Create Party"}
                             </button>
@@ -109,10 +146,25 @@ export function HostDashboard({
                                 <div className="party-row" key={party.party_id}>
                                     <span className="party-index">{String(index + 1).padStart(2, "0")}</span>
                                     <div>
-                                        <Link className="party-code-link" href={`/host/parties/${party.party_id}`}>Party {party.party_code}</Link>
-                                        <span>{party.game_session_state} · Revision {party.revision}</span>
+                                        <Link className="party-code-link" href={`/host/parties/${party.party_id}`}>
+                                            Party {party.party_code}
+                                        </Link>
+                                        <span>
+                                            {party.game_session_state} · Revision {party.revision}
+                                        </span>
                                     </div>
-                                    {party.game_session_state === "finished" && <button className="icon-button" type="button" disabled={deletingPartyId === party.party_id} onClick={() => setPartyToDelete(party)} title={`Delete Party ${party.party_code}`} aria-label={`Delete Party ${party.party_code}`}><Trash2 aria-hidden="true" /></button>}
+                                    {party.game_session_state === "finished" && (
+                                        <button
+                                            className="icon-button"
+                                            type="button"
+                                            disabled={deletingPartyId === party.party_id}
+                                            onClick={() => setPartyToDelete(party)}
+                                            title={`Delete Party ${party.party_code}`}
+                                            aria-label={`Delete Party ${party.party_code}`}
+                                        >
+                                            <Trash2 aria-hidden="true" />
+                                        </button>
+                                    )}
                                 </div>
                             ))}
                         </div>
@@ -126,15 +178,28 @@ export function HostDashboard({
                         </div>
                     )}
                     <dl className="monitor-list">
-                        <div><dt>Owned Parties</dt><dd>{parties.length}</dd></div>
-                        <div><dt>Data authority</dt><dd>Server</dd></div>
-                        <div><dt>Region</dt><dd>FRA1</dd></div>
+                        <div>
+                            <dt>Owned Parties</dt>
+                            <dd>{parties.length}</dd>
+                        </div>
+                        <div>
+                            <dt>Data authority</dt>
+                            <dd>Server</dd>
+                        </div>
+                        <div>
+                            <dt>Region</dt>
+                            <dd>FRA1</dd>
+                        </div>
                     </dl>
                     <div className={`connection-card connection-${connectionState}`}>
                         <span className="connection-light" aria-hidden="true" />
                         <div>
                             <strong>{connectionState === "connected" ? "Connected" : "Disconnected"}</strong>
-                            <span>{connectionState === "connected" ? "Host projection current" : "Showing last committed state"}</span>
+                            <span>
+                                {connectionState === "connected"
+                                    ? "Host projection current"
+                                    : "Showing last committed state"}
+                            </span>
                         </div>
                     </div>
                 </aside>

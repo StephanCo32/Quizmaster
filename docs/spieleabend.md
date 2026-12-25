@@ -71,6 +71,11 @@ Die Spieler brauchen nur Stift, Zettel oder Tafel und Spielgeld. Kein Handy.
 
 Vertippt? „Rückgängig“ nimmt Schritt für Schritt zurück. Ein Klick auf den Kontostand korrigiert ihn.
 
+## Datenbank wachhalten
+
+Kostenlose Supabase-Projekte werden nach längerer Pause angehalten. Deshalb ruft Vercel einmal am Tag
+`/api/health` auf, was eine kleine Abfrage an die Datenbank schickt (`crons` in `vercel.json`).
+
 ## Abendwertung
 
 `/host/abend` (auch als Knopf auf der Party-Übersicht) zählt alle Spiele der letzten 18 Stunden

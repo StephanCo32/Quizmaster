@@ -10,7 +10,9 @@ export default function HostError({ reset }: { reset: () => void }) {
                 <span className="broadcast-kicker">Signal interrupted</span>
                 <h1>Control room unavailable.</h1>
                 <p>Your last committed Party state is safe. Reconnect and request the current projection.</p>
-                <button className="broadcast-action" type="button" onClick={reset}><RefreshCw /> Reconnect</button>
+                <button className="broadcast-action" type="button" onClick={reset}>
+                    <RefreshCw /> Reconnect
+                </button>
             </div>
         </main>
     );

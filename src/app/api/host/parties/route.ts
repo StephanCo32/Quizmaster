@@ -27,7 +27,12 @@ export async function POST(request: Request) {
         });
 
         // Nobody wants a Party without a Lobby. If this fails, the Party page still offers the button.
-        await openPartyLobby({ hostId: host.id, partyId: party.party_id, commandId: crypto.randomUUID(), expectedRevision: party.revision }).catch(() => undefined);
+        await openPartyLobby({
+            hostId: host.id,
+            partyId: party.party_id,
+            commandId: crypto.randomUUID(),
+            expectedRevision: party.revision,
+        }).catch(() => undefined);
 
         return Response.json(party, { status: 201 });
     } catch (error) {

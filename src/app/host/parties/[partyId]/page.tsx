@@ -6,11 +6,7 @@ import { getHost } from "@/lib/host/session";
 
 export const metadata: Metadata = { title: "Party control" };
 
-export default async function HostPartyPage({
-    params,
-}: {
-    params: Promise<{ partyId: string }>;
-}) {
+export default async function HostPartyPage({ params }: { params: Promise<{ partyId: string }> }) {
     const { partyId } = await params;
     const host = await getHost();
 
@@ -24,5 +20,16 @@ export default async function HostPartyPage({
     }
 
     const { party, roster, rounds, templates, submissions, completion, ballots, revealCandidates } = snapshot;
-    return <PartySetup party={party} roster={roster} rounds={rounds} templates={templates} initialSubmissions={submissions} initialCompletion={completion} initialBallots={ballots} initialRevealCandidates={revealCandidates} />;
+    return (
+        <PartySetup
+            party={party}
+            roster={roster}
+            rounds={rounds}
+            templates={templates}
+            initialSubmissions={submissions}
+            initialCompletion={completion}
+            initialBallots={ballots}
+            initialRevealCandidates={revealCandidates}
+        />
+    );
 }

@@ -8,7 +8,28 @@ export default async function DisplayPartyPage({ params }: { params: Promise<{ p
     if (!displaySessionId) notFound();
     const snapshot = await getDisplayPartySnapshot(displaySessionId, partyCode);
     if (!snapshot) notFound();
-    const { canonicalCode, party, roster, activeRound, completion, candidates, revealCandidates, results, bestCaptions } = snapshot;
+    const {
+        canonicalCode,
+        party,
+        roster,
+        activeRound,
+        completion,
+        candidates,
+        revealCandidates,
+        results,
+        bestCaptions,
+    } = snapshot;
     if (canonicalCode !== partyCode.toUpperCase()) redirect(`/display/${canonicalCode}`);
-    return <DisplayOverview initialParty={party} initialRoster={roster} initialActiveRound={activeRound} initialCompletion={completion} initialCandidates={candidates} initialRevealCandidates={revealCandidates} initialResults={results} initialBestCaptions={bestCaptions} />;
+    return (
+        <DisplayOverview
+            initialParty={party}
+            initialRoster={roster}
+            initialActiveRound={activeRound}
+            initialCompletion={completion}
+            initialCandidates={candidates}
+            initialRevealCandidates={revealCandidates}
+            initialResults={results}
+            initialBestCaptions={bestCaptions}
+        />
+    );
 }

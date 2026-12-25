@@ -1,15 +1,31 @@
 import { describe, expect, it } from "vitest";
 import { hostSituation, sendHostCommand, type HostView } from "./retry";
 
-const view = (revision: number, turn: string | null = "Anna") => ({
-    party: { game_session_id: "s", game_session_state: "live", revision },
-    rounds: [{ round_id: "r", state: "active", phase: "voting", current_turn_nickname: turn, paused_remaining_seconds: null, turn_paused_remaining_seconds: null }],
-}) as unknown as HostView;
+const view = (revision: number, turn: string | null = "Anna") =>
+    ({
+        party: { game_session_id: "s", game_session_state: "live", revision },
+        rounds: [
+            {
+                round_id: "r",
+                state: "active",
+                phase: "voting",
+                current_turn_nickname: turn,
+                paused_remaining_seconds: null,
+                turn_paused_remaining_seconds: null,
+            },
+        ],
+    }) as unknown as HostView;
 
 // Answers with the given statuses in turn and remembers the revisions it was asked with.
 function server(...statuses: number[]) {
     const revisions: number[] = [];
-    return { revisions, attempt: async (revision: number) => { revisions.push(revision); return new Response(null, { status: statuses[revisions.length - 1] ?? 200 }); } };
+    return {
+        revisions,
+        attempt: async (revision: number) => {
+            revisions.push(revision);
+            return new Response(null, { status: statuses[revisions.length - 1] ?? 200 });
+        },
+    };
 }
 
 const sameAs = (seen: HostView) => (now: HostView) => hostSituation(now) === hostSituation(seen);
@@ -39,10 +55,24 @@ describe("sendHostCommand", () => {
     it("stops after three retries, and leaves other answers alone", async () => {
         const busy = server(409, 409, 409, 409, 409);
         let revision = 1;
-        expect((await sendHostCommand(busy.attempt, 1, async () => view(++revision), () => true)).status).toBe(409);
+        expect(
+            (
+                await sendHostCommand(
+                    busy.attempt,
+                    1,
+                    async () => view(++revision),
+                    () => true,
+                )
+            ).status,
+        ).toBe(409);
         expect(busy.revisions).toHaveLength(4);
         const broken = server(503);
-        await sendHostCommand(broken.attempt, 1, async () => view(2), () => true);
+        await sendHostCommand(
+            broken.attempt,
+            1,
+            async () => view(2),
+            () => true,
+        );
         expect(broken.revisions).toHaveLength(1);
     });
 });

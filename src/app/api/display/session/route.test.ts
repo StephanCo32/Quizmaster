@@ -6,7 +6,10 @@ const { authorizeDisplaySession, getHost, signOut } = vi.hoisted(() => ({
     signOut: vi.fn(),
 }));
 
-vi.mock("@/lib/display/sessions", () => ({ authorizeDisplaySession, displaySessionCookieName: "quizmaster_display_session" }));
+vi.mock("@/lib/display/sessions", () => ({
+    authorizeDisplaySession,
+    displaySessionCookieName: "quizmaster_display_session",
+}));
 vi.mock("@/lib/host/session", () => ({ getHost }));
 vi.mock("@/lib/supabase/server", () => ({
     createSupabaseServerClient: vi.fn().mockResolvedValue({ auth: { signOut } }),
@@ -23,11 +26,16 @@ describe("POST /api/display/session", () => {
     });
 
     it("exchanges Host authority for an opaque Display session and signs out locally", async () => {
-        const response = await POST(new Request("http://localhost/api/display/session", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ partyId: "11111111-1111-4111-8111-111111111111", commandId: "22222222-2222-4222-8222-222222222222" }),
-        }));
+        const response = await POST(
+            new Request("http://localhost/api/display/session", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({
+                    partyId: "11111111-1111-4111-8111-111111111111",
+                    commandId: "22222222-2222-4222-8222-222222222222",
+                }),
+            }),
+        );
 
         expect(response.status).toBe(200);
         expect(await response.json()).toEqual({ partyCode: "ABC123" });
@@ -38,11 +46,17 @@ describe("POST /api/display/session", () => {
     });
 
     it("keeps the Host signed in for a display opened from the Host view", async () => {
-        const response = await POST(new Request("http://localhost/api/display/session", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ partyId: "11111111-1111-4111-8111-111111111111", commandId: "22222222-2222-4222-8222-222222222222", keepHost: true }),
-        }));
+        const response = await POST(
+            new Request("http://localhost/api/display/session", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({
+                    partyId: "11111111-1111-4111-8111-111111111111",
+                    commandId: "22222222-2222-4222-8222-222222222222",
+                    keepHost: true,
+                }),
+            }),
+        );
 
         expect(response.status).toBe(200);
         expect(signOut).not.toHaveBeenCalled();
@@ -52,11 +66,16 @@ describe("POST /api/display/session", () => {
     it("does not reveal whether a Party is available without a Host session", async () => {
         getHost.mockResolvedValue(null);
 
-        const response = await POST(new Request("http://localhost/api/display/session", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ partyId: "11111111-1111-4111-8111-111111111111", commandId: "22222222-2222-4222-8222-222222222222" }),
-        }));
+        const response = await POST(
+            new Request("http://localhost/api/display/session", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({
+                    partyId: "11111111-1111-4111-8111-111111111111",
+                    commandId: "22222222-2222-4222-8222-222222222222",
+                }),
+            }),
+        );
 
         expect(response.status).toBe(404);
         expect(authorizeDisplaySession).not.toHaveBeenCalled();

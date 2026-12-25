@@ -10,7 +10,12 @@ export async function getDisplaySessionId() {
     return (await cookies()).get(displaySessionCookieName)?.value ?? null;
 }
 
-export async function authorizeDisplaySession(command: { hostId: string; partyId: string; commandId: string; displaySessionId: string }) {
+export async function authorizeDisplaySession(command: {
+    hostId: string;
+    partyId: string;
+    commandId: string;
+    displaySessionId: string;
+}) {
     const { data, error } = await createSupabaseAdminClient().rpc("authorize_display_session", {
         p_host_id: command.hostId,
         p_party_id: command.partyId,
@@ -24,17 +29,28 @@ export async function authorizeDisplaySession(command: { hostId: string; partyId
 }
 
 export async function revokeDisplaySession(hostId: string, partyId: string) {
-    const { error } = await createSupabaseAdminClient().rpc("revoke_display_session", { p_host_id: hostId, p_party_id: partyId });
+    const { error } = await createSupabaseAdminClient().rpc("revoke_display_session", {
+        p_host_id: hostId,
+        p_party_id: partyId,
+    });
     if (error) throw new Error("display_revocation_failed", { cause: error });
 }
 
-export async function getDisplayPartySnapshot(displaySessionId: string, partyCode: string): Promise<DisplayPartySnapshot | null> {
-    const { data, error } = await createSupabaseAdminClient().rpc("display_party_snapshot", { p_display_session_id: displaySessionId, p_party_code: partyCode });
+export async function getDisplayPartySnapshot(
+    displaySessionId: string,
+    partyCode: string,
+): Promise<DisplayPartySnapshot | null> {
+    const { data, error } = await createSupabaseAdminClient().rpc("display_party_snapshot", {
+        p_display_session_id: displaySessionId,
+        p_party_code: partyCode,
+    });
     if (error) throw new Error("display_projection_unavailable", { cause: error });
     if (!data) return null;
     const snapshot = await announceAdvancedRound(data);
     if (snapshot.party?.game_session_state !== "finished") return snapshot;
     // Decoration only: the closing screen works without it.
-    const best = await createSupabaseAdminClient().rpc("session_best_captions", { p_game_session_id: snapshot.party.game_session_id });
+    const best = await createSupabaseAdminClient().rpc("session_best_captions", {
+        p_game_session_id: snapshot.party.game_session_id,
+    });
     return { ...snapshot, bestCaptions: best.data ?? [] };
 }

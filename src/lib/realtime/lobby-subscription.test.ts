@@ -5,20 +5,46 @@ function harness(revision = 3, isPlayer = false) {
     let broadcast: ((message: { payload?: unknown }) => void) | undefined;
     let status: ((status: string) => void) | undefined;
     const channel = {
-        on: vi.fn((_type, _filter, callback) => { broadcast = callback; return channel; }),
-        subscribe: vi.fn((callback) => { status = callback; return channel; }),
+        on: vi.fn((_type, _filter, callback) => {
+            broadcast = callback;
+            return channel;
+        }),
+        subscribe: vi.fn((callback) => {
+            status = callback;
+            return channel;
+        }),
     };
     const client = { channel: vi.fn(() => channel), removeChannel: vi.fn().mockResolvedValue("ok") };
     const refetch = vi.fn<() => Promise<void>>().mockResolvedValue();
     const states: LobbyConnectionState[] = [];
-    const unsubscribe = subscribeToLobby({ client, gameSessionId: "session-1", isPlayer, getRevision: () => revision, refetch, onConnectionState: (state) => states.push(state) });
-    return { broadcast: (payload: unknown) => broadcast?.({ payload }), client, refetch, states, status: (value: string) => status?.(value), setRevision: (value: number) => { revision = value; }, unsubscribe };
+    const unsubscribe = subscribeToLobby({
+        client,
+        gameSessionId: "session-1",
+        isPlayer,
+        getRevision: () => revision,
+        refetch,
+        onConnectionState: (state) => states.push(state),
+    });
+    return {
+        broadcast: (payload: unknown) => broadcast?.({ payload }),
+        client,
+        refetch,
+        states,
+        status: (value: string) => status?.(value),
+        setRevision: (value: number) => {
+            revision = value;
+        },
+        unsubscribe,
+    };
 }
 
 describe("Lobby subscription", () => {
     afterEach(() => vi.useRealTimers());
 
-    it.each([[true, 0], [false, 1]])("skips events that do not affect phones (Player: %s)", async (isPlayer, refetches) => {
+    it.each([
+        [true, 0],
+        [false, 1],
+    ])("skips events that do not affect phones (Player: %s)", async (isPlayer, refetches) => {
         vi.useFakeTimers();
         const subscription = harness(3, isPlayer);
         subscription.broadcast({ gameSessionId: "session-1", revision: 4, affectsPlayers: false });
@@ -35,7 +61,8 @@ describe("Lobby subscription", () => {
             { gameSessionId: "session-2", revision: 4 },
             { gameSessionId: "session-1", revision: 1.5 },
             { unexpected: "payload" },
-        ]) subscription.broadcast(payload);
+        ])
+            subscription.broadcast(payload);
         await vi.advanceTimersByTimeAsync(1000);
         expect(subscription.refetch).not.toHaveBeenCalled();
         subscription.broadcast({ gameSessionId: "session-1", revision: 4 });
@@ -72,7 +99,9 @@ describe("Lobby subscription", () => {
     it("does not spin on failed requests or synchronous errors", async () => {
         vi.useFakeTimers();
         const subscription = harness();
-        subscription.refetch.mockImplementation(() => { throw new Error("unavailable"); });
+        subscription.refetch.mockImplementation(() => {
+            throw new Error("unavailable");
+        });
         subscription.broadcast({ gameSessionId: "session-1", revision: 4 });
         await vi.advanceTimersByTimeAsync(30000);
         expect(subscription.refetch).toHaveBeenCalledOnce();
@@ -98,7 +127,12 @@ describe("Lobby subscription", () => {
         vi.useFakeTimers();
         const subscription = harness();
         let finish: (() => void) | undefined;
-        subscription.refetch.mockImplementationOnce(() => new Promise<void>((resolve) => { finish = resolve; }));
+        subscription.refetch.mockImplementationOnce(
+            () =>
+                new Promise<void>((resolve) => {
+                    finish = resolve;
+                }),
+        );
         subscription.broadcast({ gameSessionId: "session-1", revision: 4 });
         await vi.advanceTimersByTimeAsync(1000);
         expect(subscription.refetch).toHaveBeenCalledOnce();
@@ -130,7 +164,9 @@ describe("Lobby subscription", () => {
         subscription.status("CHANNEL_ERROR");
         subscription.status("SUBSCRIBED");
 
-        await vi.waitFor(() => expect(subscription.states).toEqual(["connected", "disconnected", "reconnecting", "connected"]));
+        await vi.waitFor(() =>
+            expect(subscription.states).toEqual(["connected", "disconnected", "reconnecting", "connected"]),
+        );
         expect(subscription.refetch).toHaveBeenCalledOnce();
     });
 
@@ -143,12 +179,7 @@ describe("Lobby subscription", () => {
         subscription.status("SUBSCRIBED");
 
         await vi.waitFor(() =>
-            expect(subscription.states).toEqual([
-                "connected",
-                "disconnected",
-                "reconnecting",
-                "disconnected",
-            ]),
+            expect(subscription.states).toEqual(["connected", "disconnected", "reconnecting", "disconnected"]),
         );
         expect(canWriteLobby(subscription.states.at(-1)!)).toBe(false);
     });

@@ -30,11 +30,13 @@ describe("POST /api/play/join", () => {
     it("publishes the committed Game session revision", async () => {
         joinParty.mockResolvedValue({ member_id: "member-1", game_session_id: "session-1", session_revision: 2 });
 
-        const response = await POST(new Request("http://localhost/api/play/join", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify(command),
-        }));
+        const response = await POST(
+            new Request("http://localhost/api/play/join", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify(command),
+            }),
+        );
 
         expect(response.status).toBe(200);
         expect(publishLobbyInvalidation).toHaveBeenCalledWith({ gameSessionId: "session-1", revision: 2 });
@@ -43,11 +45,13 @@ describe("POST /api/play/join", () => {
     it("does not publish a rejected command", async () => {
         joinParty.mockRejectedValue(new Error("stale_revision"));
 
-        const response = await POST(new Request("http://localhost/api/play/join", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify(command),
-        }));
+        const response = await POST(
+            new Request("http://localhost/api/play/join", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify(command),
+            }),
+        );
 
         expect(response.status).toBe(409);
         expect(publishLobbyInvalidation).not.toHaveBeenCalled();
@@ -56,11 +60,13 @@ describe("POST /api/play/join", () => {
     it.each(["joining_closed", "player_removed", "party_not_found"])("does not disclose %s", async (reason) => {
         joinParty.mockRejectedValue(new Error(reason));
 
-        const response = await POST(new Request("http://localhost/api/play/join", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify(command),
-        }));
+        const response = await POST(
+            new Request("http://localhost/api/play/join", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify(command),
+            }),
+        );
 
         expect(response.status).toBe(404);
         await expect(response.json()).resolves.toEqual({ error: "not_found" });

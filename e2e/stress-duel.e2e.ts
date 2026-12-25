@@ -8,9 +8,17 @@ test("Duell survives a dead network, a second admin tab and double taps", async 
     const room = createRoom(browser);
     const host = await room.open("host", "desk", account.cookie);
 
-    const question = { prompt: "Wie hoch ist der Eiffelturm?", answer: "330", unit: "m", category: "", hints: ["Über 100 m."] };
+    const question = {
+        prompt: "Wie hoch ist der Eiffelturm?",
+        answer: "330",
+        unit: "m",
+        category: "",
+        hints: ["Über 100 m."],
+    };
     expect((await host.request.post("/api/duel/questions", { data: { questions: [question] } })).ok()).toBe(true);
-    const created = await host.request.post("/api/duel/games", { data: { title: "Stress", names: ["Anna", "Ben", "Carla"], startMoney: 1000 } });
+    const created = await host.request.post("/api/duel/games", {
+        data: { title: "Stress", names: ["Anna", "Ben", "Carla"], startMoney: 1000 },
+    });
     expect(created.ok()).toBe(true);
     const { gameId } = await created.json();
 
@@ -56,7 +64,10 @@ test("Duell survives a dead network, a second admin tab and double taps", async 
         await visit(second, `/host/duell/${gameId}`);
         await host.getByRole("button", { name: "Antwort aufdecken" }).click();
         await expect(tv.locator(".duel-answer")).toContainText("330");
-        await second.getByRole("listitem", { name: "Anna", exact: true }).getByRole("button", { name: "+10", exact: true }).click();
+        await second
+            .getByRole("listitem", { name: "Anna", exact: true })
+            .getByRole("button", { name: "+10", exact: true })
+            .click();
         await expect(second.getByText(/hat sich geändert/)).toBeVisible();
         await expect(money("Anna")).toHaveText("890 €");
     });

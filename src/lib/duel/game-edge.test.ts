@@ -1,7 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { amountToCall, applyDuelAction, closestIds, createDuelState, isOut, parseNumber, potGains, renamedSelection, repeatedName, toDuelScreen, type DuelAction, type DuelState, type RoundQuestion } from "./game";
+import {
+    amountToCall,
+    applyDuelAction,
+    closestIds,
+    createDuelState,
+    isOut,
+    parseNumber,
+    potGains,
+    renamedSelection,
+    repeatedName,
+    toDuelScreen,
+    type DuelAction,
+    type DuelState,
+    type RoundQuestion,
+} from "./game";
 
-const question: RoundQuestion = { questionId: "q1", prompt: "Wie kalt?", answer: "42", unit: "", hints: ["a", "b"], category: "Natur" };
+const question: RoundQuestion = {
+    questionId: "q1",
+    prompt: "Wie kalt?",
+    answer: "42",
+    unit: "",
+    hints: ["a", "b"],
+    category: "Natur",
+};
 
 function game(names = ["Ada", "Bea", "Cid"], money = 100) {
     let next = 0;
@@ -9,7 +30,10 @@ function game(names = ["Ada", "Bea", "Cid"], money = 100) {
 }
 
 function play(state: DuelState, ...actions: DuelAction[]) {
-    return actions.reduce((current, action) => applyDuelAction(current, action, action.type === "select-question" ? question : undefined), state);
+    return actions.reduce(
+        (current, action) => applyDuelAction(current, action, action.type === "select-question" ? question : undefined),
+        state,
+    );
 }
 
 const select: DuelAction = { type: "select-question", questionId: "q1" };
@@ -19,20 +43,46 @@ const total = (state: DuelState) => state.pot + state.players.reduce((sum, playe
 
 describe("reading numbers", () => {
     it.each([
-        ["8.849", 8849], ["1.000.000", 1_000_000], ["1 000 000", 1_000_000], ["1\u00a0000", 1000], ["1’000", 1000],
-        ["1,5", 1.5], ["3.5", 3.5], ["0.125", 0.125], ["0,125", 0.125], ["1.234,5", 1234.5],
-        ["-89,2", -89.2], ["−89,2", -89.2], ["–40", -40], ["ca. 300 Meter", 300], ["etwa 5-10", 5], ["007", 7],
+        ["8.849", 8849],
+        ["1.000.000", 1_000_000],
+        ["1 000 000", 1_000_000],
+        ["1\u00a0000", 1000],
+        ["1’000", 1000],
+        ["1,5", 1.5],
+        ["3.5", 3.5],
+        ["0.125", 0.125],
+        ["0,125", 0.125],
+        ["1.234,5", 1234.5],
+        ["-89,2", -89.2],
+        ["−89,2", -89.2],
+        ["–40", -40],
+        ["ca. 300 Meter", 300],
+        ["etwa 5-10", 5],
+        ["007", 7],
     ])("reads %j", (text, value) => expect(parseNumber(text)).toBe(value));
 
-    it.each(["", "  ", "keine Ahnung", "-", "…"])("finds nothing in %j", (text) => expect(parseNumber(text)).toBeNull());
+    it.each(["", "  ", "keine Ahnung", "-", "…"])("finds nothing in %j", (text) =>
+        expect(parseNumber(text)).toBeNull(),
+    );
 
     it("compares negative answers the right way round", () => {
-        const players = play(game(), select, { type: "set-guess", playerId: "p1", guess: "-80" }, { type: "set-guess", playerId: "p2", guess: "80" }).players;
+        const players = play(
+            game(),
+            select,
+            { type: "set-guess", playerId: "p1", guess: "-80" },
+            { type: "set-guess", playerId: "p2", guess: "80" },
+        ).players;
         expect(closestIds(players, "−89,2")).toEqual(["p1"]);
     });
 
     it("ignores folded and unreadable guesses and keeps ties", () => {
-        let state = play(game(), select, { type: "set-guess", playerId: "p1", guess: "40" }, { type: "set-guess", playerId: "p2", guess: "44" }, { type: "set-guess", playerId: "p3", guess: "42" });
+        let state = play(
+            game(),
+            select,
+            { type: "set-guess", playerId: "p1", guess: "40" },
+            { type: "set-guess", playerId: "p2", guess: "44" },
+            { type: "set-guess", playerId: "p3", guess: "42" },
+        );
         state = play(state, { type: "fold", playerId: "p3", folded: true });
         expect(closestIds(state.players, "42")).toEqual(["p1", "p2"]);
         expect(closestIds(state.players, "Blau")).toEqual([]);
@@ -41,7 +91,12 @@ describe("reading numbers", () => {
 
 describe("betting", () => {
     it("does not make folded Players pay the base stake", () => {
-        const state = play(game(), select, { type: "fold", playerId: "p2", folded: true }, { type: "ante", amount: 10 });
+        const state = play(
+            game(),
+            select,
+            { type: "fold", playerId: "p2", folded: true },
+            { type: "ante", amount: 10 },
+        );
         expect(money(state)).toEqual([90, 100, 90]);
         expect(state.pot).toBe(20);
     });
@@ -52,7 +107,10 @@ describe("betting", () => {
     });
 
     it("takes what is left when the base stake is higher", () => {
-        const state = play(game(), { type: "set-money", playerId: "p1", money: 3 }, select, { type: "ante", amount: 10 });
+        const state = play(game(), { type: "set-money", playerId: "p1", money: 3 }, select, {
+            type: "ante",
+            amount: 10,
+        });
         expect(state.players[0]).toMatchObject({ money: 0, stake: 3 });
         expect(state.pot).toBe(23);
         expect(isOut(state.players[0])).toBe(false);
@@ -79,14 +137,24 @@ describe("betting", () => {
         expect(state.finished).toBe(false);
         expect(play(game(), { type: "finish", finished: true }, { type: "ante", amount: 5 }).finished).toBe(false);
         // Correcting a balance on the finale screen leaves it up.
-        expect(play(game(), { type: "finish", finished: true }, { type: "set-money", playerId: "p1", money: 5 }).finished).toBe(true);
+        expect(
+            play(game(), { type: "finish", finished: true }, { type: "set-money", playerId: "p1", money: 5 }).finished,
+        ).toBe(true);
     });
 });
 
 describe("paying out", () => {
-    it.each([[2, [56, 55]], [3, [41, 40, 40]]])("splits an uneven pot among %i winners without losing a euro", (count, expected) => {
+    it.each([
+        [2, [56, 55]],
+        [3, [41, 40, 40]],
+    ])("splits an uneven pot among %i winners without losing a euro", (count, expected) => {
         const ids = ["p1", "p2", "p3"].slice(0, count as number);
-        const state = play(game(["Ada", "Bea", "Cid", "Dan"], 100), select, bet("p4", 100), ...(count === 2 ? [bet("p1", 6), bet("p2", 5)] : [bet("p1", 7), bet("p2", 7), bet("p3", 7)]));
+        const state = play(
+            game(["Ada", "Bea", "Cid", "Dan"], 100),
+            select,
+            bet("p4", 100),
+            ...(count === 2 ? [bet("p1", 6), bet("p2", 5)] : [bet("p1", 7), bet("p2", 7), bet("p3", 7)]),
+        );
         const paid = play(state, { type: "award-pot", winnerIds: ids });
         expect(total(paid)).toBe(400);
         const won = ids.map((id, index) => paid.players[index].money - state.players[index].money);
@@ -95,7 +163,12 @@ describe("paying out", () => {
     });
 
     it("pays a winner named twice only once", () => {
-        const state = play(game(), select, { type: "ante", amount: 10 }, { type: "award-pot", winnerIds: ["p1", "p1"] });
+        const state = play(
+            game(),
+            select,
+            { type: "ante", amount: 10 },
+            { type: "award-pot", winnerIds: ["p1", "p1"] },
+        );
         expect(money(state)).toEqual([120, 90, 90]);
     });
 
@@ -114,11 +187,19 @@ describe("paying out", () => {
 describe("rounds and undo", () => {
     it("locks question changes while money is in the pot", () => {
         const state = play(game(), select, bet("p1", 5));
-        for (const action of [select, { type: "end-round" }, { type: "finish", finished: true }] as DuelAction[]) expect(() => play(state, action)).toThrow("Topf");
+        for (const action of [select, { type: "end-round" }, { type: "finish", finished: true }] as DuelAction[])
+            expect(() => play(state, action)).toThrow("Topf");
     });
 
     it("needs a running question for hints, answer, guesses and the timer", () => {
-        const actions: DuelAction[] = [{ type: "show-question" }, { type: "show-hint" }, { type: "show-answer" }, { type: "set-guess", playerId: "p1", guess: "1" }, { type: "start-timer", seconds: 30 }, { type: "stop-timer" }];
+        const actions: DuelAction[] = [
+            { type: "show-question" },
+            { type: "show-hint" },
+            { type: "show-answer" },
+            { type: "set-guess", playerId: "p1", guess: "1" },
+            { type: "start-timer", seconds: 30 },
+            { type: "stop-timer" },
+        ];
         for (const action of actions) expect(() => play(game(), action)).toThrow("keine Frage");
     });
 

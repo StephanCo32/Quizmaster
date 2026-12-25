@@ -13,9 +13,7 @@ export function parseEnvironment(environment: Record<string, unknown>) {
     const result = environmentSchema.safeParse(environment);
 
     if (!result.success) {
-        const invalidVariables = [
-            ...new Set(result.error.issues.map((issue) => issue.path.join("."))),
-        ];
+        const invalidVariables = [...new Set(result.error.issues.map((issue) => issue.path.join(".")))];
 
         throw new Error(`Invalid environment variables: ${invalidVariables.join(", ")}`);
     }

@@ -33,7 +33,9 @@ export async function POST(request: Request) {
         const { createSupabaseAdminClient } = await import("@/lib/supabase/admin");
         const admin = createSupabaseAdminClient();
         const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-        const user = data?.users.find((candidate) => candidate.email?.toLowerCase() === parsed.data.email.toLowerCase());
+        const user = data?.users.find(
+            (candidate) => candidate.email?.toLowerCase() === parsed.data.email.toLowerCase(),
+        );
         if (error || !user) return Response.json({ error: "invalid_admin_credentials" }, { status: 403 });
         const { data: isAdmin, error: roleError } = await admin.rpc("content_admin_check", { p_user_id: user.id });
         if (roleError || !isAdmin) return Response.json({ error: "invalid_admin_credentials" }, { status: 403 });

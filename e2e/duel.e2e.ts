@@ -13,8 +13,11 @@ test("eight Players play a Duell um die Geld", async ({ browser }) => {
     const host = await room.open("host", "desk", account.cookie);
 
     await visit(host, "/host/duell/fragen");
-    const csv = "Frage;Antwort;Einheit;Hinweis 1;Hinweis 2\r\nWie viele Knochen hat ein erwachsener Mensch?;206;Knochen;Ein Baby hat mehr.;Über 100.\r\n";
-    await host.getByLabel("CSV importieren").setInputFiles({ name: "fragen.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+    const csv =
+        "Frage;Antwort;Einheit;Hinweis 1;Hinweis 2\r\nWie viele Knochen hat ein erwachsener Mensch?;206;Knochen;Ein Baby hat mehr.;Über 100.\r\n";
+    await host
+        .getByLabel("CSV importieren")
+        .setInputFiles({ name: "fragen.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
     await expect(host.getByRole("status")).toContainText("1 Frage importiert");
 
     await visit(host, "/host/duell");
@@ -48,7 +51,11 @@ test("eight Players play a Duell um die Geld", async ({ browser }) => {
     await tile("Ben").getByRole("button", { name: "Doch dabei" }).click();
     await expect(seat("Ben")).not.toContainText("Ausgestiegen");
 
-    for (const [name, guess] of [["Anna", "200"], ["Carla", "207"], ["Emre", "300"]]) {
+    for (const [name, guess] of [
+        ["Anna", "200"],
+        ["Carla", "207"],
+        ["Emre", "300"],
+    ]) {
         const field = host.getByLabel(`Schätzung ${name}`);
         await field.fill(guess);
         await field.press("Enter");
@@ -67,7 +74,9 @@ test("eight Players play a Duell um die Geld", async ({ browser }) => {
 
     // The Admin can set any balance, also to bring a Player back.
     host.once("dialog", (dialog) => void dialog.accept("0"));
-    await tile("David").getByRole("button", { name: /geld ändern/i }).click();
+    await tile("David")
+        .getByRole("button", { name: /geld ändern/i })
+        .click();
     await expect(seat("David")).toContainText("Ausgeschieden");
     host.once("dialog", (dialog) => void dialog.accept("500"));
     await tile("David").getByRole("button", { name: "Wieder einsteigen" }).click();
@@ -95,8 +104,11 @@ test("own categories, the wheel and own chip values", async ({ browser }) => {
     await host.getByLabel("Neue Kategorie").fill("Leerfach");
     await host.getByRole("button", { name: "Anlegen" }).click();
     await expect(host.getByRole("button", { name: "Kategorie löschen: Leerfach" })).toBeVisible();
-    const csv = "Frage;Antwort;Kategorie;Erklärung\r\nWie viele Beine hat eine Spinne?;8;Natur;Spinnen sind keine Insekten.\r\nWie viele Spieler hat ein Fußballteam?;11;Sport;Elf inklusive Torwart.\r\nWie viele Ringe hat die Olympiaflagge?;5;Sport;Elf steht hier nicht, es sind fünf Ringe.\r\n";
-    await host.getByLabel("CSV importieren").setInputFiles({ name: "fragen.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+    const csv =
+        "Frage;Antwort;Kategorie;Erklärung\r\nWie viele Beine hat eine Spinne?;8;Natur;Spinnen sind keine Insekten.\r\nWie viele Spieler hat ein Fußballteam?;11;Sport;Elf inklusive Torwart.\r\nWie viele Ringe hat die Olympiaflagge?;5;Sport;Elf steht hier nicht, es sind fünf Ringe.\r\n";
+    await host
+        .getByLabel("CSV importieren")
+        .setInputFiles({ name: "fragen.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
     await expect(host.getByRole("status")).toContainText("3 Fragen importiert");
 
     await visit(host, "/host/duell");
@@ -125,7 +137,9 @@ test("own categories, the wheel and own chip values", async ({ browser }) => {
     await host.getByRole("button", { name: "Frage zeigen" }).click();
     await expect(tv.getByText(chosen === "Natur" ? "Insekten" : "Elf")).toHaveCount(0);
     await expect(tv.locator(".duel-category")).toHaveText(new RegExp(chosen, "i"));
-    await expect(tv.getByRole("heading", { name: chosen === "Natur" ? /Spinne/ : /Fußballteam|Olympiaflagge/ })).toBeVisible();
+    await expect(
+        tv.getByRole("heading", { name: chosen === "Natur" ? /Spinne/ : /Fußballteam|Olympiaflagge/ }),
+    ).toBeVisible();
 
     const anna = host.getByRole("listitem", { name: "Anna", exact: true });
     await anna.getByRole("button", { name: "+200", exact: true }).click();
@@ -142,7 +156,9 @@ test("a played question stays away from the next game unless the Admin allows it
 
     await visit(host, "/host/duell/fragen");
     const csv = "Frage;Antwort\r\nWie viele Beine hat eine Spinne?;8\r\n";
-    await host.getByLabel("CSV importieren").setInputFiles({ name: "fragen.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
+    await host
+        .getByLabel("CSV importieren")
+        .setInputFiles({ name: "fragen.csv", mimeType: "text/csv", buffer: Buffer.from(csv) });
     await expect(host.getByRole("status")).toContainText("1 Frage importiert");
 
     const start = async () => {

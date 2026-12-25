@@ -54,18 +54,19 @@ describe("POST /api/auth/magic-link", () => {
         expect(signInWithOtp).toHaveBeenCalledWith({
             email: "host@example.com",
             options: {
-                emailRedirectTo:
-                    "https://quizmaster-ebon-beta.vercel.app/auth/callback?next=%2Fhost",
+                emailRedirectTo: "https://quizmaster-ebon-beta.vercel.app/auth/callback?next=%2Fhost",
             },
         });
     });
 
     it("rejects an admin login with an invalid secret", async () => {
-        const response = await POST(new Request("https://quizmaster.test/api/auth/magic-link", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ email: "admin@example.com", admin: true, secret: "wrong-secret" }),
-        }));
+        const response = await POST(
+            new Request("https://quizmaster.test/api/auth/magic-link", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ email: "admin@example.com", admin: true, secret: "wrong-secret" }),
+            }),
+        );
 
         expect(response.status).toBe(403);
         await expect(response.json()).resolves.toEqual({ error: "invalid_admin_credentials" });
@@ -79,11 +80,13 @@ describe("POST /api/auth/magic-link", () => {
         });
         contentAdminCheck.mockResolvedValue({ data: true, error: null });
 
-        const response = await POST(new Request("https://quizmaster.test/api/auth/magic-link", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ email: "admin@example.com", admin: true, secret: "correct-secret" }),
-        }));
+        const response = await POST(
+            new Request("https://quizmaster.test/api/auth/magic-link", {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({ email: "admin@example.com", admin: true, secret: "correct-secret" }),
+            }),
+        );
 
         expect(response.status).toBe(200);
         await expect(response.json()).resolves.toEqual({ status: "signed_in" });

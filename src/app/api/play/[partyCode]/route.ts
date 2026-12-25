@@ -15,9 +15,10 @@ export async function GET(_request: Request, context: { params: Promise<{ partyC
     try {
         const snapshot = await getPlayerPartySnapshot(playerId, partyCode);
         return snapshot ? NextResponse.json(snapshot) : NextResponse.json({ error: "not_found" }, { status: 404 });
+    } catch {
+        // Not to be taken for "you are not in this Party": the phone keeps trying.
+        return NextResponse.json({ error: "unavailable" }, { status: 503 });
     }
-    // Not to be taken for "you are not in this Party": the phone keeps trying.
-    catch { return NextResponse.json({ error: "unavailable" }, { status: 503 }); }
 }
 
 export async function PATCH(request: Request, _context: { params: Promise<{ partyCode: string }> }) {
@@ -30,17 +31,35 @@ export async function PATCH(request: Request, _context: { params: Promise<{ part
     const ready = readySchema.safeParse(body);
     try {
         const member = nickname.success
-            ? await changeNickname({ playerId, memberId: body.memberId, commandId: nickname.data.commandId, nickname: nickname.data.nickname, expectedRevision: nickname.data.expectedRevision })
+            ? await changeNickname({
+                  playerId,
+                  memberId: body.memberId,
+                  commandId: nickname.data.commandId,
+                  nickname: nickname.data.nickname,
+                  expectedRevision: nickname.data.expectedRevision,
+              })
             : ready.success
-                ? await setReady({ playerId, memberId: body.memberId, commandId: ready.data.commandId, ready: ready.data.ready, expectedRevision: ready.data.expectedRevision })
-                : null;
+              ? await setReady({
+                    playerId,
+                    memberId: body.memberId,
+                    commandId: ready.data.commandId,
+                    ready: ready.data.ready,
+                    expectedRevision: ready.data.expectedRevision,
+                })
+              : null;
         if (member) {
-            await publishLobbyInvalidation({ gameSessionId: member.game_session_id, revision: member.session_revision });
+            await publishLobbyInvalidation({
+                gameSessionId: member.game_session_id,
+                revision: member.session_revision,
+            });
             return NextResponse.json({ member });
         }
         return NextResponse.json({ error: "invalid_request" }, { status: 400 });
     } catch (error) {
         const message = error instanceof Error ? error.message : "unavailable";
-        return NextResponse.json({ error: message === "nickname_taken" ? message : message === "stale_revision" ? message : "unavailable" }, { status: message === "nickname_taken" || message === "stale_revision" ? 409 : 503 });
+        return NextResponse.json(
+            { error: message === "nickname_taken" ? message : message === "stale_revision" ? message : "unavailable" },
+            { status: message === "nickname_taken" || message === "stale_revision" ? 409 : 503 },
+        );
     }
 }
