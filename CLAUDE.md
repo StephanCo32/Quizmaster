@@ -5,6 +5,7 @@ Two party games for friends in one room: **Quizmaster** (picture captions, Engli
 
 Words and rules of the domain: [CONTEXT.md](CONTEXT.md). Decisions: [docs/adr/](docs/adr/).
 How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
+**Before building a new game**, meet the conditions in [docs/neue-spiele.md](docs/neue-spiele.md).
 
 ## Where things are
 
