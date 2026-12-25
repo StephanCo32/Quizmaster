@@ -18,6 +18,9 @@ export function DuelAdminShell({ children }: { children: React.ReactNode }) {
                     <Link className="back-link" href="/host/abend">
                         Abendwertung
                     </Link>
+                    <Link className="back-link" href="/host/zeit">
+                        Zeitauktion
+                    </Link>
                     <Link className="back-link" href="/host">
                         Quizmaster
                     </Link>

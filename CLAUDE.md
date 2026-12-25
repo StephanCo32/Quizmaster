@@ -1,7 +1,8 @@
 # Quizmaster: working notes
 
-Two party games for friends in one room: **Quizmaster** (picture captions, English UI) and
-**Duell um die Geld** (estimating and betting, German UI). Smooth play matters more than hardening.
+Three party games for friends in one room: **Quizmaster** (picture captions, English UI),
+**Duell um die Geld** (estimating and betting, German UI) and **Zeitauktion** (holding a buzzer against a
+time budget, German UI). Smooth play matters more than hardening.
 
 Words and rules of the domain: [CONTEXT.md](CONTEXT.md). Decisions: [docs/adr/](docs/adr/).
 How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
@@ -17,6 +18,7 @@ How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
 | `src/components/player/player-lobby.tsx` | Player's phone: same pattern, in `lobby/` |
 | `src/components/display/display-overview.tsx` | Shared screen: same pattern, in `overview/` |
 | `src/components/duel/` | Duell: host control, TV screen, question library |
+| `src/components/zeit/`, `src/lib/zeit/` | Zeitauktion: Host control, TV screen, buzzer phone; rules in `game.ts` |
 | `src/lib/duel/game.ts` | All Duell rules as pure functions; the tests sit next to it |
 | `src/lib/realtime/` | How pages notice changes and refetch |
 | `src/app/styles/` | CSS, imported in order by `globals.css`; later files win |
@@ -24,13 +26,15 @@ How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
 | `supabase/tests/` | pgTAP tests for that logic |
 | `e2e/` | Playwright, both games on real browsers ([docs/e2e.md](docs/e2e.md)) |
 
-## How the two games keep state
+## How the games keep state
 
 - **Quizmaster:** the database is the authority. Commands are SQL functions that take a `commandId`
   and the expected session revision. To change a function, add a migration with the whole new body;
   the latest migration that defines it is the current one.
 - **Duell:** one JSON document per game (`duel_games.state`). The host's phone applies an action
   from `game.ts` at once, the server applies the same action and checks the revision.
+- **Zeitauktion:** one JSON document per game (`time_games.state`). Only the server applies actions, and
+  applies them again if another buzzer was faster. Phones measure their own holding time.
 
 ## Checking a change
 

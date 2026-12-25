@@ -1,4 +1,5 @@
 import type { DuelState } from "@/lib/duel/game";
+import type { TimeState } from "@/lib/zeit/game";
 export type PartyProjection = {
     party_id: string;
     party_code: string;
@@ -203,6 +204,15 @@ export type DuelGameRow = {
     created_at: string;
 };
 
+export type TimeGameRow = {
+    id: string;
+    host_id: string;
+    title: string;
+    state: TimeState;
+    revision: number;
+    created_at: string;
+};
+
 export type Database = {
     public: {
         Tables: {
@@ -222,6 +232,12 @@ export type Database = {
                 Row: DuelGameRow;
                 Insert: Pick<DuelGameRow, "host_id" | "title" | "state">;
                 Update: Partial<Pick<DuelGameRow, "title" | "state" | "revision">>;
+                Relationships: [];
+            };
+            time_games: {
+                Row: TimeGameRow;
+                Insert: Pick<TimeGameRow, "host_id" | "title" | "state">;
+                Update: Partial<Pick<TimeGameRow, "title" | "state" | "revision">>;
                 Relationships: [];
             };
         };

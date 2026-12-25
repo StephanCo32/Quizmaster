@@ -1,0 +1,49 @@
+/* ---- Zeitauktion ---- */
+.zeit-phone { display: flex; flex-direction: column; align-items: center; gap: 2svh; min-height: 100svh; padding: 3svh 20px; color: var(--paper); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.zeit-phone header { display: flex; justify-content: space-between; gap: 12px; width: 100%; max-width: 420px; font-size: 18px; }
+.zeit-phone header strong { overflow-wrap: anywhere; }
+.zeit-phone form { display: grid; gap: 16px; width: 100%; max-width: 420px; margin-top: 8svh; }
+.zeit-phone label { display: grid; gap: 6px; font-weight: 700; }
+.zeit-phone input { min-height: 48px; padding: 8px 14px; color: var(--paper); background: var(--raised); border: 1px solid var(--line); border-radius: var(--radius-s); font-size: 18px; }
+.zeit-phone .broadcast-action { border-radius: 999px; font-weight: 800; }
+.zeit-remaining { display: grid; justify-items: center; margin: 0; }
+.zeit-remaining span { color: var(--muted); }
+.zeit-remaining b { font-family: var(--font-display); font-size: 52px; font-variant-numeric: tabular-nums; }
+.zeit-buzzer { width: min(78vw, 46svh); aspect-ratio: 1; margin: auto 0; border: 10px solid var(--raised); border-radius: 50%; color: #3a0a10; background: radial-gradient(circle at 35% 30%, #ff9a9a, #e5484d 60%, #a92a31); box-shadow: 0 18px 0 #63161c, 0 24px 40px rgb(0 0 0 / 0.5); font-family: var(--font-display); font-size: 32px; touch-action: none; cursor: pointer; }
+.zeit-buzzer[aria-pressed="true"] { transform: translateY(14px); box-shadow: 0 4px 0 #63161c, 0 0 60px var(--accent); background: radial-gradient(circle at 35% 30%, #ffe3a1, var(--accent) 60%, #d99a1e); }
+.zeit-buzzer:disabled { filter: grayscale(0.85) brightness(0.6); cursor: default; }
+.zeit-status { min-height: 3em; margin: 0; text-align: center; font-size: 20px; font-weight: 700; }
+
+.zeit-screen { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100svh; padding: 2.5vh 2.5vw; overflow: hidden; color: var(--paper); background: radial-gradient(120% 90% at 50% 0%, #3a1d75, var(--bg) 70%); }
+.zeit-screen header { display: flex; align-items: center; justify-content: space-between; gap: 2vw; font-size: clamp(18px, 2vw, 34px); }
+.zeit-stage { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; min-height: 0; text-align: center; }
+.zeit-stage h1 { margin: 0; font-size: 6vh; }
+.zeit-clock { margin: 0; font-family: var(--font-display); font-size: min(19vw, 40vh); line-height: 1; font-variant-numeric: tabular-nums; }
+.zeit-winner { margin: 0; color: var(--accent); font-family: var(--font-display); font-size: min(6vw, 11vh); overflow-wrap: anywhere; }
+.zeit-stage .join-qr { margin: 0; }
+.zeit-stage .join-qr svg { width: 46vh; height: 46vh; }
+.zeit-names { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2vw; margin: 0; padding: 0; list-style: none; font-size: clamp(18px, 2.2vw, 38px); }
+.zeit-names li { padding: 0.3em 0.9em; background: rgb(255 255 255 / 0.1); border-radius: 999px; }
+
+.zeit-control { display: grid; gap: 14px; align-items: start; }
+.zeit-host-clock { margin: 0; font-family: var(--font-display); font-size: 52px; text-align: center; font-variant-numeric: tabular-nums; }
+.zeit-start { min-height: 64px; font-size: 20px; }
+.zeit-round .join-qr { margin: 0 auto; }
+.zeit-round .join-qr svg { width: 190px; height: 190px; }
+.zeit-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.zeit-table th, .zeit-table td { padding: 6px 8px; text-align: left; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+.zeit-table thead th { color: var(--muted); font-size: 13px; }
+.zeit-table td:last-child { display: flex; justify-content: flex-end; gap: 6px; }
+.zeit-admin .zeit-table .back-link { margin: 0; }
+.zeit-table tr.zeit-holding { background: rgb(255 201 92 / 0.18); }
+.zeit-add { display: flex; gap: 10px; }
+.zeit-add input { flex: 1; min-width: 0; }
+.zeit-admin .zeit-add .back-link { margin: 0; }
+@media (min-width: 900px) { .zeit-control { grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); } }
+@media (max-width: 700px) {
+    .zeit-table thead { display: none; }
+    .zeit-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 0 8px; border-bottom: 1px solid var(--line); }
+    .zeit-table th, .zeit-table td { border: 0; }
+    .zeit-table td:nth-child(3)::after { content: " R"; color: var(--muted); }
+    .zeit-table td:last-child { grid-column: 2 / -1; }
+}

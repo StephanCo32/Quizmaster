@@ -83,3 +83,19 @@ zusammen: Quizmaster-Räume und Duelle. Für jeden Gegner, den man in einem Spie
 gibt es einen Punkt. Wer in beiden Spielen mitmacht, sollte überall denselben Namen verwenden.
 Leg dafür an jedem Abend eine neue Party an: Gezählt werden nur Räume, die in diesem Zeitraum
 erstellt wurden, und innerhalb einer Party laufen die Punkte von Runde zu Runde weiter.
+
+## Zeitauktion
+
+Alle haben gleich viel Zeit (Standard: 10 Minuten) für 16 Runden. Pro Runde gewinnt, wer den Buzzer am
+längsten hält; jede und jeder bezahlt die eigene gehaltene Zeit. Am Ende zählen die gewonnenen Runden.
+
+1. Host: `/host/zeit`, Spiel anlegen, „Anzeige öffnen“.
+2. Alle scannen den QR-Code (auf der Anzeige oder beim Host) und geben ihren Namen ein. Ein neues Handy
+   mit demselben Namen übernimmt den Platz.
+3. „Runde starten“: 5 Sekunden Countdown. Nur wer beim Start drückt, ist dabei; vorher loslassen kostet
+   nichts. Die Anzeige zeigt nur die laufende Zeit.
+4. Wenn alle losgelassen haben, stehen die längste Zeit und (abschaltbar) der Name da.
+
+Drückt niemand, zählt die Runde nicht. Gleiche Zeit: kein Rundensieger. Gleich viele Siege am Ende:
+gemeinsamer Sieg. Der Host kann eine laufende Runde abbrechen, ein hängendes Handy „Loslassen“, die letzte
+Runde zurücknehmen und Restzeit oder Siege von Hand ändern.
