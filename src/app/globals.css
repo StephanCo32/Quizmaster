@@ -1711,3 +1711,6 @@ h1, h2, h3, .display-party-code, .broadcast-brand { font-family: var(--font-disp
 @keyframes turn-glow { 50% { box-shadow: 0 0 0 3px var(--gold), 0 0 36px 2px var(--gold); } }
 
 .roster-row-removed > div { opacity: 0.6; }
+/* The Player's own colour is unreadable on the gold of the chosen letter. */
+.vote-letter[aria-pressed="true"] span { color: inherit !important; }
+.dashboard-rail .roster-list + .rail-label { display: block; margin-top: 18px; }
