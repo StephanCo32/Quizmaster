@@ -22,11 +22,11 @@ test("the test players join a Lobby and play along", async ({ browser }) => {
     };
     let bots = start();
     try {
-        await expect(tv.getByText("8 Players")).toBeVisible();
+        await expect(tv.getByText("8 Spieler")).toBeVisible();
 
         // Quizmaster: they all write and all vote.
         await addRounds(host, templates.slice(0, 1));
-        await host.getByRole("button", { name: /start captioning/i }).click();
+        await host.getByRole("button", { name: /schreiben starten/i }).click();
         await expect(tv.locator(".display-candidate")).toHaveCount(9, { timeout: 60_000 });
         await tv.screenshot({ path: "test-results/test-players-voting.png" });
         await expectFitsScreen(tv);

@@ -105,8 +105,8 @@ export function usePlayerLobby({
                 response.status === 0
                     ? NO_CONNECTION
                     : response.status === 409
-                      ? "The Lobby changed. Refresh and try again."
-                      : "Your change could not be saved.",
+                      ? "Die Lobby hat sich geändert. Lade neu und versuch es noch einmal."
+                      : "Deine Änderung wurde nicht gespeichert.",
             );
             setBusy(false);
             return;
@@ -162,14 +162,14 @@ export function usePlayerLobby({
                 response.status === 0
                     ? NO_CONNECTION
                     : payload?.error === "not_your_turn"
-                      ? "It is not your turn yet."
+                      ? "Du bist noch nicht dran."
                       : payload?.error === "turn_expired"
-                        ? "Your turn ran out. Waiting for the next turn."
+                        ? "Deine Zeit ist abgelaufen."
                         : payload?.error === "ballot_already_cast"
-                          ? "You already cast a ballot for this round."
+                          ? "Du hast in dieser Runde schon abgestimmt."
                           : payload?.error === "voting_paused"
-                            ? "Voting is paused."
-                            : "Your ballot could not be saved.",
+                            ? "Die Abstimmung ist angehalten."
+                            : "Deine Stimme wurde nicht gespeichert.",
             );
             await refresh().catch(() => undefined);
         } else {
@@ -198,8 +198,8 @@ export function usePlayerLobby({
                 response.status === 0
                     ? NO_CONNECTION
                     : response.status === 400
-                      ? "Use one to three non-empty lines within the caption limit."
-                      : "Captioning changed. Refresh and try again.",
+                      ? "Ein bis drei Zeilen innerhalb der Höchstlänge, bitte."
+                      : "Die Runde hat sich geändert. Lade neu und versuch es noch einmal.",
             );
         else await refresh().catch(() => undefined);
         setBusy(false);

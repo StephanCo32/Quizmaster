@@ -1,8 +1,9 @@
 # Quizmaster: working notes
 
-Three party games for friends in one room: **Quizmaster** (picture captions, English UI),
-**Duell um die Geld** (estimating and betting, German UI) and **Zeitauktion** (holding a buzzer against a
-time budget, German UI). Smooth play matters more than hardening.
+Three party games for friends in one room: **Quizmaster** (picture captions),
+**Duell um die Geld** (estimating and betting) and **Zeitauktion** (holding a buzzer against a
+time budget). The whole UI is German; the code and CONTEXT.md use the English domain words (a Party is
+"Lobby" on screen). Smooth play matters more than hardening.
 
 Words and rules of the domain: [CONTEXT.md](CONTEXT.md). Decisions: [docs/adr/](docs/adr/).
 How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).

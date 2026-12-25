@@ -18,7 +18,7 @@ test("one Lobby, three games: phones and TV follow the Host's choice", async ({ 
     const title = await host.getByText(/^Lobby [A-Z0-9]{6}$/).innerText();
     const party = { party_id, party_code: title.split(" ")[1] };
     // The Lobby opens by itself.
-    await expect(host.getByRole("img", { name: /QR code to join/ })).toBeVisible();
+    await expect(host.getByRole("img", { name: /QR-Code zum Beitreten/ })).toBeVisible();
 
     const tv = await room.open("tv", "tv", account.cookie);
     const paired = await tv.request.post("/api/display/session", {
@@ -68,9 +68,9 @@ test("one Lobby, three games: phones and TV follow the Host's choice", async ({ 
     await host.getByRole("button", { name: "Spiel wechseln" }).click();
     await expect(host.getByRole("button", { name: "Letzte Zeitauktion weiterspielen" })).toBeVisible();
     await host.getByRole("button", { name: "Quizmaster wählen" }).click();
-    await expect(host.getByRole("button", { name: "Change game" })).toBeVisible();
-    await expect(tv.getByRole("heading", { name: "Join the party" })).toBeVisible();
-    await expect(phones[1].getByRole("button", { name: /ready/i }).first()).toBeVisible();
+    await expect(host.getByRole("button", { name: "Spiel wechseln" })).toBeVisible();
+    await expect(tv.getByRole("heading", { name: "Macht mit" })).toBeVisible();
+    await expect(phones[1].getByRole("button", { name: /bereit/i }).first()).toBeVisible();
 
     await expectNoSidewaysScroll(host, ...phones);
 

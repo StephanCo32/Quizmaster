@@ -4,7 +4,7 @@ import { HostSignIn } from "@/components/host/host-sign-in";
 import { listHostParties } from "@/lib/host/parties";
 import { getHost } from "@/lib/host/session";
 
-export const metadata: Metadata = { title: "Display" };
+export const metadata: Metadata = { title: "Fernseher" };
 
 export default async function DisplayPage() {
     const host = await getHost();

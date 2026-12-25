@@ -5,18 +5,20 @@ export function FinishedStep({ host }: { host: HostParty }) {
 
     return (
         <>
-            <p>Finished. Scores can be corrected before the next Game session.</p>
+            <p>Fertig. Vor dem nächsten Spiel kannst du die Punkte korrigieren.</p>
             <div className="roster-list">
                 {roster
                     .filter((member) => member.access_status === "joined")
                     .map((member) => (
                         <div className="roster-row" key={`score-${member.member_id}`}>
                             <strong>{member.nickname}</strong>
-                            <span>{member.score} points</span>
+                            <span>
+                                {member.score} {member.score === 1 ? "Punkt" : "Punkte"}
+                            </span>
                             <button
                                 className="icon-button"
                                 type="button"
-                                title={`Subtract one point from ${member.nickname}`}
+                                title={`${member.nickname}: einen Punkt abziehen`}
                                 disabled={busy || !canWrite}
                                 onClick={() =>
                                     void lifecycleCommand({
@@ -31,7 +33,7 @@ export function FinishedStep({ host }: { host: HostParty }) {
                             <button
                                 className="icon-button"
                                 type="button"
-                                title={`Add one point to ${member.nickname}`}
+                                title={`${member.nickname}: einen Punkt geben`}
                                 disabled={busy || !canWrite}
                                 onClick={() =>
                                     void lifecycleCommand({
@@ -52,7 +54,7 @@ export function FinishedStep({ host }: { host: HostParty }) {
                 disabled={busy || !canWrite}
                 onClick={() => void lifecycleCommand({ action: "successor" })}
             >
-                Start next Game session
+                Nächstes Spiel starten
             </button>
         </>
     );

@@ -5,11 +5,11 @@ export default function NotFound() {
     return (
         <main className="broadcast-shell state-screen">
             <div className="state-block">
-                <span className="broadcast-kicker">Nothing here</span>
-                <h1>This link leads nowhere.</h1>
-                <p>Check the Party code on the shared screen and enter it again.</p>
+                <span className="broadcast-kicker">Nichts da</span>
+                <h1>Dieser Link führt ins Leere.</h1>
+                <p>Schau nach dem Lobby-Code auf dem Fernseher und gib ihn noch einmal ein.</p>
                 <Link className="broadcast-action" href="/">
-                    Enter a Party code
+                    Lobby-Code eingeben
                 </Link>
             </div>
         </main>

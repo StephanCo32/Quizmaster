@@ -5,7 +5,7 @@ import { getHostPartySnapshot } from "@/lib/host/parties";
 import { getHost } from "@/lib/host/session";
 import { getPartyGame } from "@/lib/party-game/store";
 
-export const metadata: Metadata = { title: "Party control" };
+export const metadata: Metadata = { title: "Lobby" };
 
 export default async function HostPartyPage({ params }: { params: Promise<{ partyId: string }> }) {
     const { partyId } = await params;

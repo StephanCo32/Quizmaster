@@ -6,7 +6,7 @@ export function RosterRail({ host }: { host: HostParty }) {
 
     return (
         <aside className="dashboard-rail">
-            <span className="rail-label">Player roster</span>
+            <span className="rail-label">Spieler</span>
             <div className="roster-list">
                 {roster
                     .filter((member) => member.member_id && member.access_status === "joined")
@@ -20,7 +20,8 @@ export function RosterRail({ host }: { host: HostParty }) {
                             <div>
                                 <strong>{member.nickname}</strong>
                                 <span>
-                                    {member.ready ? "Ready" : "Waiting"} · Score {member.score}
+                                    {member.ready ? "Bereit" : "Wartet"} · {member.score}{" "}
+                                    {member.score === 1 ? "Punkt" : "Punkte"}
                                 </span>
                             </div>
                             <button
@@ -28,8 +29,8 @@ export function RosterRail({ host }: { host: HostParty }) {
                                 type="button"
                                 disabled={busy || busyMemberId === member.member_id || !canWrite}
                                 onClick={() => void setMemberAccess(member)}
-                                title={`Remove ${member.nickname}`}
-                                aria-label={`Remove ${member.nickname}`}
+                                title={`${member.nickname} entfernen`}
+                                aria-label={`${member.nickname} entfernen`}
                             >
                                 <UserRoundX aria-hidden="true" />
                             </button>
@@ -38,7 +39,7 @@ export function RosterRail({ host }: { host: HostParty }) {
             </div>
             {roster.some((member) => member.access_status === "removed") && (
                 <>
-                    <span className="rail-label">Removed</span>
+                    <span className="rail-label">Entfernt</span>
                     <div className="roster-list">
                         {roster
                             .filter((member) => member.access_status === "removed")
@@ -46,15 +47,17 @@ export function RosterRail({ host }: { host: HostParty }) {
                                 <div className="roster-row roster-row-removed" key={member.member_id}>
                                     <div>
                                         <strong>{member.nickname}</strong>
-                                        <span>Score {member.score}</span>
+                                        <span>
+                                            {member.score} {member.score === 1 ? "Punkt" : "Punkte"}
+                                        </span>
                                     </div>
                                     <button
                                         className="icon-button"
                                         type="button"
                                         disabled={busy || busyMemberId === member.member_id || !canWrite}
                                         onClick={() => void setMemberAccess(member)}
-                                        title={`Let ${member.nickname} back in`}
-                                        aria-label={`Let ${member.nickname} back in`}
+                                        title={`${member.nickname} wieder reinlassen`}
+                                        aria-label={`${member.nickname} wieder reinlassen`}
                                     >
                                         <UserRoundPlus aria-hidden="true" />
                                     </button>

@@ -3,7 +3,7 @@ import { TemplateCatalog } from "@/components/host/template-catalog";
 import { listPictureCaptionTemplates } from "@/lib/admin/templates";
 import { getContentAdmin } from "@/lib/host/session";
 
-export const metadata: Metadata = { title: "Picture-caption templates" };
+export const metadata: Metadata = { title: "Quizmaster-Bilder" };
 
 export default async function TemplatesPage() {
     const admin = await getContentAdmin();
@@ -11,8 +11,8 @@ export default async function TemplatesPage() {
         return (
             <main className="broadcast-shell">
                 <section className="dashboard-stage">
-                    <h1>Not found</h1>
-                    <p>This Host account does not have content-admin access.</p>
+                    <h1>Nicht gefunden</h1>
+                    <p>Dieses Konto hat keinen Admin-Zugang.</p>
                 </section>
             </main>
         );

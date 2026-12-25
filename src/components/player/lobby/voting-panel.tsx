@@ -22,7 +22,7 @@ export function VotingPanel({ lobby }: { lobby: PlayerLobbyState }) {
                             onClick={() => setSelectedCandidateId(candidate.candidate_id)}
                         >
                             <strong>{candidate.letter}</strong>
-                            {candidate.is_own && <span style={{ color: candidate.own_color }}>yours</span>}
+                            {candidate.is_own && <span style={{ color: candidate.own_color }}>deine</span>}
                         </button>
                     );
                 })}
@@ -35,18 +35,18 @@ export function VotingPanel({ lobby }: { lobby: PlayerLobbyState }) {
                     onClick={() => void castBallot()}
                 >
                     {selectedCandidateId
-                        ? `Submit answer ${candidates.find((candidate) => candidate.candidate_id === selectedCandidateId)?.letter ?? ""}`
-                        : "Choose a letter first"}
+                        ? `Antwort ${candidates.find((candidate) => candidate.candidate_id === selectedCandidateId)?.letter ?? ""} abschicken`
+                        : "Erst einen Buchstaben wählen"}
                 </button>
             )}
             {!activeRound.is_my_turn && !hasVoted && (
                 <p>
                     {selectedCandidateId
-                        ? "Picked. Send it when your turn comes."
-                        : "You can already pick a letter while you wait."}
+                        ? "Gemerkt. Schick ab, wenn du dran bist."
+                        : "Du kannst schon einen Buchstaben wählen, während du wartest."}
                 </p>
             )}
-            {hasVoted && <p>Ballot submitted. Waiting for the result.</p>}
+            {hasVoted && <p>Deine Stimme ist drin. Warte auf das Ergebnis.</p>}
         </section>
     );
 }

@@ -28,8 +28,8 @@ export function PlayerLobby(props: PlayerLobbyProps) {
         return (
             <main className="broadcast-shell state-screen">
                 <section className="state-block">
-                    <h1>Player not found</h1>
-                    <p>Join this Party again to establish your Browser identity.</p>
+                    <h1>Spieler nicht gefunden</h1>
+                    <p>Tritt der Lobby noch einmal bei.</p>
                 </section>
             </main>
         );
@@ -37,14 +37,14 @@ export function PlayerLobby(props: PlayerLobbyProps) {
         return (
             <main className="broadcast-shell state-screen">
                 <section className="state-block" role="status">
-                    <h1>You are out of this Party</h1>
-                    <p>Ask the Host to let you back in. This screen comes back by itself.</p>
+                    <h1>Du bist nicht mehr in der Lobby</h1>
+                    <p>Bitte den Host, dich wieder reinzulassen. Diese Seite kommt von selbst zurück.</p>
                     <button
                         className="broadcast-action"
                         type="button"
                         onClick={() => void refresh().catch(() => undefined)}
                     >
-                        Try again
+                        Noch einmal versuchen
                     </button>
                 </section>
             </main>
@@ -58,24 +58,24 @@ export function PlayerLobby(props: PlayerLobbyProps) {
     const secret = activeRound?.phase === "revealing";
     const heading =
         activeRound?.phase === "captioning"
-            ? "Write a caption"
+            ? "Schreib eine Bildunterschrift"
             : activeRound?.phase === "voting"
               ? activeRound.is_my_turn && !hasVoted
-                  ? "Your turn!"
+                  ? "Du bist dran!"
                   : hasVoted
-                    ? "Vote is in"
-                    : "Waiting for your turn"
+                    ? "Stimme ist drin"
+                    : "Warte, bis du dran bist"
               : activeRound
-                ? "Look at the screen"
+                ? "Schau auf den Fernseher"
                 : member.session_state === "finished"
-                  ? "Game over"
+                  ? "Spiel vorbei"
                   : member.session_state === "live"
                     ? cancelled
-                        ? "Round cancelled"
-                        : "Next round soon"
+                        ? "Runde ausgefallen"
+                        : "Gleich geht es weiter"
                     : member.ready
-                      ? "You are ready"
-                      : "Ready up";
+                      ? "Du bist bereit"
+                      : "Mach dich bereit";
 
     return (
         <main className="broadcast-shell">
@@ -94,12 +94,12 @@ export function PlayerLobby(props: PlayerLobbyProps) {
                         <span
                             className="player-color"
                             style={{ backgroundColor: member.color }}
-                            aria-label="Your assigned Player color"
+                            aria-label="Deine Spielerfarbe"
                         />
                         <strong>{member.nickname}</strong>
                         {!secret && (
                             <span key={member.score} className="player-score">
-                                {member.score} {member.score === 1 ? "point" : "points"}
+                                {member.score} {member.score === 1 ? "Punkt" : "Punkte"}
                             </span>
                         )}
                     </div>
@@ -114,8 +114,8 @@ export function PlayerLobby(props: PlayerLobbyProps) {
                                         : "round-countdown"
                                 }
                             >
-                                {paused ? "Paused · " : ""}
-                                {secondsRemaining}s
+                                {paused ? "Pause · " : ""}
+                                {secondsRemaining} s
                             </p>
                         )}
                     </div>
@@ -123,10 +123,10 @@ export function PlayerLobby(props: PlayerLobbyProps) {
                         <div className="status-notice status-error" role="status">
                             <WifiOff aria-hidden="true" />{" "}
                             {connectionState === "reconnecting"
-                                ? "Reconnecting..."
+                                ? "Verbindung wird wiederhergestellt …"
                                 : connectionState === "connecting"
-                                  ? "Connecting..."
-                                  : "Disconnected. Reload if this stays."}
+                                  ? "Verbinden …"
+                                  : "Keine Verbindung. Lade neu, wenn das so bleibt."}
                         </div>
                     )}
                     {error && (
@@ -136,23 +136,23 @@ export function PlayerLobby(props: PlayerLobbyProps) {
                     )}
                     {cancelled && (
                         <p className="status-notice" role="status">
-                            Nobody sent a caption, so this round was skipped.
+                            Niemand hat etwas geschickt, die Runde wurde übersprungen.
                         </p>
                     )}
                     {activeRound?.phase === "captioning" && <CaptionForm lobby={lobby} />}
                     {activeRound?.phase === "voting" && <VotingPanel lobby={lobby} />}
                     {member.session_state === "finished" && (
                         <section className="broadcast-panel">
-                            <p>Scores are settled. If the Host starts another round, this screen follows.</p>
+                            <p>Die Punkte stehen fest. Wenn der Host weiterspielt, folgt diese Seite von selbst.</p>
                         </section>
                     )}
                     {inLobby && <LobbyControls lobby={lobby} />}
                     <button
                         className="back-link refresh-button"
                         type="button"
-                        onClick={() => void refresh().catch(() => setError("Could not refresh."))}
+                        onClick={() => void refresh().catch(() => setError("Neu laden hat nicht geklappt."))}
                     >
-                        <RefreshCw size={18} /> Refresh
+                        <RefreshCw size={18} /> Neu laden
                     </button>
                 </section>
                 <PlayerRoster roster={roster} inLobby={inLobby} secret={secret} />

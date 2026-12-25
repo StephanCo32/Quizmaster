@@ -14,7 +14,7 @@ export function PlayerRoster({
 
     return (
         <aside className="dashboard-rail">
-            <span className="rail-label">{inLobby ? "Player roster" : "Scoreboard"}</span>
+            <span className="rail-label">{inLobby ? "Spieler" : "Punktestand"}</span>
             <div className="roster-list">
                 {ranking.map((item) => (
                     <div className="roster-row" key={item.member_id}>
@@ -24,11 +24,11 @@ export function PlayerRoster({
                             <span key={`${item.score}:${item.ready}`} className="player-score">
                                 {inLobby
                                     ? item.ready
-                                        ? "Ready"
-                                        : "Waiting"
+                                        ? "Bereit"
+                                        : "Wartet"
                                     : secret
                                       ? "…"
-                                      : `${item.score} ${item.score === 1 ? "point" : "points"}`}
+                                      : `${item.score} ${item.score === 1 ? "Punkt" : "Punkte"}`}
                             </span>
                         </div>
                     </div>

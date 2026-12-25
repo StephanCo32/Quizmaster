@@ -11,26 +11,26 @@ export function SessionPanel({ host }: { host: HostParty }) {
             <div className="panel-heading">
                 <SlidersHorizontal aria-hidden="true" />
                 <div>
-                    <span>Current Game session</span>
+                    <span>Aktuelles Spiel</span>
                     <h2>
                         {party.game_session_state === "live"
-                            ? "Live"
+                            ? "Läuft"
                             : party.game_session_state === "lobby"
                               ? "Lobby"
                               : party.game_session_state === "finished"
-                                ? "Finished"
-                                : "Setup"}
+                                ? "Beendet"
+                                : "Vorbereitung"}
                     </h2>
                 </div>
             </div>
             <p>
                 {party.game_session_state === "setup"
-                    ? "This Party is ready for players to enter."
+                    ? "Die Lobby ist bereit."
                     : party.game_session_state === "lobby"
-                      ? "Players can now join this Lobby from their phones. For the shared screen, press Open display, or open /display on the TV."
+                      ? "Alle können jetzt mit dem Handy beitreten. Für den Fernseher „Anzeige öffnen“ drücken oder dort /display aufrufen."
                       : party.game_session_state === "live"
-                        ? "The game is running."
-                        : "The game is over."}
+                        ? "Das Spiel läuft."
+                        : "Das Spiel ist vorbei."}
             </p>
             {party.game_session_state === "lobby" && joiningOpen && <JoinQr partyCode={party.party_code} />}
             <div className="session-actions">
@@ -49,7 +49,7 @@ export function SessionPanel({ host }: { host: HostParty }) {
                         disabled={busy || !canWrite}
                         onClick={() => void command({ action: "set-joining", joiningOpen: !joiningOpen })}
                     >
-                        {joiningOpen ? "Close joining" : "Open joining"}
+                        {joiningOpen ? "Beitritt schließen" : "Beitritt öffnen"}
                     </button>
                 )}
                 <button
@@ -57,9 +57,9 @@ export function SessionPanel({ host }: { host: HostParty }) {
                     type="button"
                     disabled={!canWrite}
                     onClick={() => void openDisplay()}
-                    title="Opens the shared screen in a new tab. A display on another device is disconnected."
+                    title="Öffnet den Fernseher-Bildschirm in einem neuen Tab. Ein anderes Gerät wird dabei getrennt."
                 >
-                    <MonitorUp aria-hidden="true" /> Open display
+                    <MonitorUp aria-hidden="true" /> Anzeige öffnen
                 </button>
                 <button
                     className="back-link"
@@ -67,7 +67,7 @@ export function SessionPanel({ host }: { host: HostParty }) {
                     disabled={busy || !canWrite}
                     onClick={() => void rotateCode()}
                 >
-                    <KeyRound aria-hidden="true" /> Rotate Party code
+                    <KeyRound aria-hidden="true" /> Neuer Lobby-Code
                 </button>
             </div>
             {error && (

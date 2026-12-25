@@ -14,8 +14,8 @@ type ConfirmDialogProps = {
 export function ConfirmDialog({
     title,
     message,
-    confirmLabel = "Yes",
-    cancelLabel = "Cancel",
+    confirmLabel = "Ja",
+    cancelLabel = "Abbrechen",
     onConfirm,
     onClose,
 }: ConfirmDialogProps) {

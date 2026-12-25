@@ -26,7 +26,7 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
         }
         const statusResponse = await send(`/api/play/status/${code}`);
         if (!statusResponse.ok) {
-            setError(statusResponse.status === 0 ? NO_CONNECTION : "That Party could not be found.");
+            setError(statusResponse.status === 0 ? NO_CONNECTION : "Diese Lobby gibt es nicht.");
             setBusy(false);
             return;
         }
@@ -34,7 +34,7 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
             status: { session_revision: number; joining_open: boolean; session_state: string };
         };
         if (status.session_state !== "lobby" || !status.joining_open) {
-            setError("This Party is not accepting new Players.");
+            setError("Diese Lobby nimmt gerade niemanden auf.");
             setBusy(false);
             return;
         }
@@ -53,8 +53,8 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
                 response.status === 0
                     ? NO_CONNECTION
                     : response.status === 409
-                      ? "That nickname is already in use, or the Lobby changed. Try again."
-                      : "Could not join this Party.",
+                      ? "Der Name ist vergeben oder die Lobby hat sich geändert. Versuch es noch einmal."
+                      : "Beitreten hat nicht geklappt.",
             );
             setBusy(false);
             return;
@@ -70,21 +70,21 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
                     <span>Quizmaster</span>
                 </span>
                 <span className="signal-chip">
-                    <Radio size={16} /> Player join
+                    <Radio size={16} /> Mitspielen
                 </span>
             </header>
             <div className="auth-grid">
                 <section className="auth-intro">
-                    <p className="broadcast-kicker">Enter the room</p>
-                    <h1>Join a Party</h1>
-                    <p>Use the code on the shared screen, choose your name, and take your place in the Lobby.</p>
+                    <p className="broadcast-kicker">Rein in die Runde</p>
+                    <h1>Mitspielen</h1>
+                    <p>Gib den Code vom Fernseher ein, wähle deinen Namen und nimm Platz in der Lobby.</p>
                     <Link className="back-link" href="/host">
-                        Host sign-in
+                        Host-Anmeldung
                     </Link>
                 </section>
                 <form className="broadcast-panel auth-panel" onSubmit={submit}>
                     <label>
-                        Party code
+                        Lobby-Code
                         <input
                             required
                             minLength={6}
@@ -95,7 +95,7 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
                         />
                     </label>
                     <label>
-                        Nickname
+                        Dein Name
                         <input
                             required
                             minLength={1}
@@ -110,7 +110,7 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
                         </div>
                     )}
                     <button className="broadcast-action" disabled={busy} type="submit">
-                        {busy ? "Joining..." : "Join Lobby"}
+                        {busy ? "Trete bei …" : "Beitreten"}
                         <ArrowRight aria-hidden="true" />
                     </button>
                 </form>

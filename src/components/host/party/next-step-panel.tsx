@@ -18,7 +18,7 @@ function PauseButton({ host }: { host: HostParty }) {
             onClick={() => void roundCommand({ paused: running }, "session/pause")}
         >
             {running ? <Pause aria-hidden="true" /> : <Play aria-hidden="true" />}{" "}
-            {running ? "Pause timer" : "Resume timer"}
+            {running ? "Zeit anhalten" : "Zeit weiterlaufen"}
         </button>
     );
 }
@@ -32,16 +32,16 @@ export function NextStepPanel({ host }: { host: HostParty }) {
 
     return (
         <div className="broadcast-panel setup-panel live-panel">
-            <span className="rail-label">Next step</span>
+            <span className="rail-label">Nächster Schritt</span>
             {cancelled && (
                 <p className="status-notice" role="status">
-                    Nobody sent a caption, so the round was cancelled.
+                    Niemand hat etwas geschickt, die Runde ist ausgefallen.
                 </p>
             )}
             {party.game_session_state === "lobby" &&
                 roster.some((member) => member.access_status === "joined" && !member.ready) && (
                     <p className="missing-captions">
-                        Not ready yet:{" "}
+                        Noch nicht bereit:{" "}
                         {roster
                             .filter((member) => member.access_status === "joined" && !member.ready)
                             .map((member) => member.nickname)
@@ -52,8 +52,8 @@ export function NextStepPanel({ host }: { host: HostParty }) {
                 (joinedPlayerCount === 0 || !rounds.some((round) => round.state === "pending")) && (
                     <p>
                         {joinedPlayerCount === 0
-                            ? "Waiting for Players to join."
-                            : "Add a round from the template catalog below."}
+                            ? "Warte auf Spieler."
+                            : "Füge unten aus den Bildern eine Runde hinzu."}
                     </p>
                 )}
             {party.game_session_state === "lobby" && (
@@ -69,7 +69,7 @@ export function NextStepPanel({ host }: { host: HostParty }) {
                     }
                     onClick={() => void roundCommand({}, "session/start")}
                 >
-                    Start captioning
+                    Schreiben starten
                 </button>
             )}
             {live &&
@@ -88,7 +88,7 @@ export function NextStepPanel({ host }: { host: HostParty }) {
                             disabled={busy || !canWrite}
                             onClick={() => void roundCommand({ action: "start-reveal" }, "results")}
                         >
-                            Start Reveal
+                            Aufdecken starten
                         </button>
                     )}
                     {!rounds.some((round) => round.awaiting_reveal) &&
@@ -99,7 +99,7 @@ export function NextStepPanel({ host }: { host: HostParty }) {
                                 disabled={busy || !canWrite}
                                 onClick={() => void roundCommand({}, "session/start-next")}
                             >
-                                Start next round
+                                Nächste Runde starten
                             </button>
                         )}
                     <button
@@ -108,7 +108,7 @@ export function NextStepPanel({ host }: { host: HostParty }) {
                         disabled={busy || !canWrite}
                         onClick={() => void lifecycleCommand({ action: "finish" })}
                     >
-                        Finish Game session
+                        Spiel beenden
                     </button>
                 </div>
             )}

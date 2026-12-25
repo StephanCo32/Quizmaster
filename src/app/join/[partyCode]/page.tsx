@@ -4,7 +4,7 @@ import { PlayerJoin } from "@/components/player/player-join";
 import { getPlayerId } from "@/lib/player/identity";
 import { getPartyLobbyStatus, getPlayerPartyCanonicalCode } from "@/lib/player/parties";
 
-export const metadata: Metadata = { title: "Join Party" };
+export const metadata: Metadata = { title: "Mitspielen" };
 
 export default async function JoinPartyPage({ params }: { params: Promise<{ partyCode: string }> }) {
     const { partyCode } = await params;

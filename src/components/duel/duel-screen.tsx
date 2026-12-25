@@ -7,6 +7,7 @@ import { useCountdown } from "@/lib/ui/use-countdown";
 import { useGameSounds } from "@/lib/ui/use-game-sounds";
 import { Confetti } from "@/components/ui/confetti";
 import { ScreenControls } from "@/components/ui/screen-controls";
+import { useStayAwake } from "@/lib/ui/use-stay-awake";
 
 // Long questions and many hints must never push the answer off the screen.
 function useFitToStage(content: unknown) {
@@ -80,6 +81,7 @@ function Wheel({ segments, index }: { segments: string[]; index: number }) {
 }
 
 export function DuelScreenView({ gameId, initialScreen }: { gameId: string; initialScreen: DuelScreen }) {
+    useStayAwake(() => undefined);
     const [screen, setScreen] = useState(initialScreen);
 
     async function refresh() {

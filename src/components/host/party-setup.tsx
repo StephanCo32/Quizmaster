@@ -29,6 +29,7 @@ export function PartySetup({ game, ...props }: HostPartyProps & { game?: PartyGa
                     title={confirmation.title}
                     message={confirmation.message}
                     confirmLabel={confirmation.confirmLabel}
+                    cancelLabel={confirmation.cancelLabel ?? "Abbrechen"}
                     onClose={() => setConfirmation(null)}
                     onConfirm={() => {
                         const confirm = confirmation.onConfirm;
@@ -44,16 +45,16 @@ export function PartySetup({ game, ...props }: HostPartyProps & { game?: PartyGa
                     <span>Quizmaster</span>
                 </Link>
                 <span className="signal-chip">
-                    <Radio size={16} /> Host control
+                    <Radio size={16} /> Spielleitung
                 </span>
             </header>
             <div className="dashboard-grid">
                 <section className="dashboard-stage setup-stage">
                     <Link className="back-link" href="/host">
-                        <ArrowLeft size={18} /> All Parties
+                        <ArrowLeft size={18} /> Alle Lobbys
                     </Link>
-                    {game && <ChangeGame partyId={party.party_id} label="Change game" />}
-                    <p className="broadcast-kicker">Party control</p>
+                    {game && <ChangeGame partyId={party.party_id} label="Spiel wechseln" />}
+                    <p className="broadcast-kicker">Lobby</p>
                     <div className="party-code-header">
                         <h1>{party.party_code}</h1>
                         {party.game_session_state !== "finished" && (
@@ -63,14 +64,15 @@ export function PartySetup({ game, ...props }: HostPartyProps & { game?: PartyGa
                                 disabled={busy}
                                 onClick={() =>
                                     setConfirmation({
-                                        title: "Close Party",
-                                        message: "Close this Party now? Any active round will end immediately.",
-                                        confirmLabel: "Close Party",
+                                        title: "Lobby schließen?",
+                                        message: "Diese Lobby jetzt schließen? Eine laufende Runde endet sofort.",
+                                        confirmLabel: "Lobby schließen",
+                                        cancelLabel: "Abbrechen",
                                         onConfirm: () => void lifecycleCommand({ action: "close" }),
                                     })
                                 }
                             >
-                                Close Party
+                                Lobby schließen
                             </button>
                         )}
                     </div>
@@ -78,10 +80,10 @@ export function PartySetup({ game, ...props }: HostPartyProps & { game?: PartyGa
                         <div className="status-notice status-error" role="status">
                             <WifiOff aria-hidden="true" />{" "}
                             {connectionState === "reconnecting"
-                                ? "Reconnecting and refreshing the committed Lobby..."
+                                ? "Verbindung wird wiederhergestellt …"
                                 : connectionState === "connecting"
-                                  ? "Connecting to the Lobby; Host writes are paused."
-                                  : "Disconnected. Showing the last committed Lobby; Host writes are paused."}
+                                  ? "Verbinden … Eingaben sind solange gesperrt."
+                                  : "Keine Verbindung. Du siehst den letzten Stand, Eingaben sind gesperrt."}
                         </div>
                     )}
                     {/* While the game runs, the next step is what the Host needs: it goes first. */}

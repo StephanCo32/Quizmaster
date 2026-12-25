@@ -21,7 +21,7 @@ export function RevealStep({ host }: { host: HostParty }) {
                         <span className="reveal-card-caption">
                             <p>{candidate.caption}</p>
                             <span className="reveal-card-status">
-                                {candidate.revealed ? "Shown to the room" : "Tap to show the room"}
+                                {candidate.revealed ? "Aufgedeckt" : "Antippen zum Aufdecken"}
                             </span>
                         </span>
                         {(candidate.voter_nicknames?.length ?? 0) > 0 && (
@@ -41,8 +41,8 @@ export function RevealStep({ host }: { host: HostParty }) {
                         <strong className="reveal-card-author">
                             {candidate.is_official
                                 ? (candidate.author_nicknames?.length ?? 0) > 0
-                                    ? `Official · ${candidate.author_nicknames!.join(", ")}`
-                                    : "Official"
+                                    ? `Original · ${candidate.author_nicknames!.join(", ")}`
+                                    : "Original"
                                 : candidate.author_nicknames?.join(", ")}
                         </strong>
                     </button>
@@ -60,10 +60,10 @@ export function RevealStep({ host }: { host: HostParty }) {
                 onClick={() => void finishPhase()}
             >
                 {rounds.some((round) => round.phase === "revealing")
-                    ? "Show results"
+                    ? "Ergebnis zeigen"
                     : rounds.some((round) => round.state === "pending")
-                      ? "Next round"
-                      : "Close round"}
+                      ? "Nächste Runde"
+                      : "Runde abschließen"}
             </button>
         </>
     );

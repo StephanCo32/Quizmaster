@@ -7,12 +7,12 @@ export const metadata: Metadata = {
         default: "Quizmaster",
         template: "%s | Quizmaster",
     },
-    description: "Real-time party games for people in the same room.",
+    description: "Partyspiele für Leute, die im selben Raum sitzen.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
     return (
-        <html lang="en">
+        <html lang="de">
             <body>{children}</body>
         </html>
     );

@@ -7,7 +7,7 @@ export function CaptionForm({ lobby }: { lobby: PlayerLobbyState }) {
     return (
         <form className="broadcast-panel nickname-form caption-form" onSubmit={submitCaption}>
             <label>
-                Caption
+                Bildunterschrift
                 <textarea
                     required
                     maxLength={activeRound.caption_grapheme_limit}
@@ -18,7 +18,8 @@ export function CaptionForm({ lobby }: { lobby: PlayerLobbyState }) {
             </label>
             <span className="caption-meta">
                 {caption.length} / {activeRound.caption_grapheme_limit}
-                {savedCaption !== null && (savedCaption === caption.trim() ? " · Saved ✓" : " · Not saved yet")}
+                {savedCaption !== null &&
+                    (savedCaption === caption.trim() ? " · Gespeichert ✓" : " · Noch nicht gespeichert")}
             </span>
             <button
                 className="broadcast-action"
@@ -27,7 +28,7 @@ export function CaptionForm({ lobby }: { lobby: PlayerLobbyState }) {
                     busy || !canWrite || activeRound.captioning_deadline === null || savedCaption === caption.trim()
                 }
             >
-                {savedCaption !== null ? "Update caption" : "Submit caption"}
+                {savedCaption !== null ? "Ändern" : "Abschicken"}
             </button>
         </form>
     );

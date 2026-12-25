@@ -10,27 +10,27 @@ test("a removed Player is told so and can be let back in", async ({ browser }) =
     const { host, party } = await openParty(room, account);
     const anna = await join(room, party.party_code, "Anna");
 
-    await host.getByRole("button", { name: "Remove Anna" }).click();
+    await host.getByRole("button", { name: "Anna entfernen" }).click();
     await host.locator(".dialog-actions .broadcast-action").click();
-    await expect(anna.getByRole("heading", { name: "You are out of this Party" })).toBeVisible();
+    await expect(anna.getByRole("heading", { name: "Du bist nicht mehr in der Lobby" })).toBeVisible();
 
     const playUrl = anna.url();
 
     // The open game page comes back by itself.
     const second = await join(room, party.party_code, "Ben");
-    await host.getByRole("button", { name: "Remove Ben" }).click();
+    await host.getByRole("button", { name: "Ben entfernen" }).click();
     await host.locator(".dialog-actions .broadcast-action").click();
-    await expect(second.getByRole("heading", { name: "You are out of this Party" })).toBeVisible();
-    await host.getByRole("button", { name: "Let Ben back in" }).click();
-    await expect(second.getByRole("heading", { name: "Ready up" })).toBeVisible();
+    await expect(second.getByRole("heading", { name: "Du bist nicht mehr in der Lobby" })).toBeVisible();
+    await host.getByRole("button", { name: "Ben wieder reinlassen" }).click();
+    await expect(second.getByRole("heading", { name: "Mach dich bereit" })).toBeVisible();
 
-    await host.getByRole("button", { name: "Let Anna back in" }).click();
+    await host.getByRole("button", { name: "Anna wieder reinlassen" }).click();
     await visit(anna, playUrl);
-    await expect(anna.getByRole("heading", { name: "Ready up" })).toBeVisible();
-    await expect(host.getByRole("button", { name: "Remove Anna" })).toBeVisible();
+    await expect(anna.getByRole("heading", { name: "Mach dich bereit" })).toBeVisible();
+    await expect(host.getByRole("button", { name: "Anna entfernen" })).toBeVisible();
 
     // A mistyped code leads back to the code entry, not into a dead end.
     await visit(anna, "/join/ZZZZZZ");
-    await anna.getByRole("link", { name: "Enter a Party code" }).click();
-    await expect(anna.getByRole("button", { name: /join lobby/i })).toBeVisible();
+    await anna.getByRole("link", { name: "Lobby-Code eingeben" }).click();
+    await expect(anna.getByRole("button", { name: /beitreten/i })).toBeVisible();
 });

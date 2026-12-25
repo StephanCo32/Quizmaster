@@ -8,7 +8,7 @@ import { screenKey } from "@/lib/party-game/types";
 import { getPlayerId } from "@/lib/player/identity";
 import { getPlayerPartySnapshot } from "@/lib/player/parties";
 
-export const metadata: Metadata = { title: "Player Lobby" };
+export const metadata: Metadata = { title: "Lobby" };
 
 export default async function PlayerPartyPage({ params }: { params: Promise<{ partyCode: string }> }) {
     const { partyCode } = await params;

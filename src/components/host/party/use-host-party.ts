@@ -19,7 +19,7 @@ import type {
 import { send } from "@/lib/ui/send";
 import { useCancelledRound } from "@/lib/ui/use-cancelled-round";
 
-const CHANGED = "Something changed just now. Check the screen and press again.";
+const CHANGED = "Gerade hat sich etwas geändert. Schau kurz hin und drück noch einmal.";
 
 function pickRandom(items: string[], count: number) {
     return [...items].sort(() => Math.random() - 0.5).slice(0, count);
@@ -64,6 +64,7 @@ export function useHostParty({
         title: string;
         message: string;
         confirmLabel: string;
+        cancelLabel?: string;
         onConfirm: () => void;
     } | null>(null);
     const [editingRound, setEditingRound] = useState<PictureCaptionRound | null>(null);
@@ -127,7 +128,7 @@ export function useHostParty({
         setError(null);
         const response = await post("lobby", body, { method: "PATCH" });
         if (!response.ok) {
-            setError(response.status === 409 ? CHANGED : "The Host command could not be saved.");
+            setError(response.status === 409 ? CHANGED : "Das konnte nicht gespeichert werden.");
             await refresh().catch(() => undefined);
             setBusy(false);
             return null;
@@ -142,9 +143,10 @@ export function useHostParty({
         const restoring = member.access_status === "removed";
         if (!restoring) {
             setConfirmation({
-                title: "Remove Player",
-                message: `Remove ${member.nickname} from this Party?`,
-                confirmLabel: "Remove Player",
+                title: "Spieler entfernen?",
+                message: `${member.nickname} aus der Lobby entfernen?`,
+                confirmLabel: "Entfernen",
+                cancelLabel: "Abbrechen",
                 onConfirm: async () => {
                     setBusyMemberId(member.member_id);
                     await command({ action: "set-member-access", memberId: member.member_id, accessStatus: "removed" });
@@ -167,7 +169,7 @@ export function useHostParty({
         setError(null);
         const tab = window.open("", "quizmaster-display");
         if (!tab) {
-            setError("The browser blocked the new tab. Allow pop-ups for this page.");
+            setError("Der Browser hat den neuen Tab blockiert. Erlaube Pop-ups für diese Seite.");
             return;
         }
         const response = await send("/api/display/session", {
@@ -177,7 +179,7 @@ export function useHostParty({
         });
         if (!response.ok) {
             tab.close();
-            setError("The display could not be opened.");
+            setError("Der Fernseher-Bildschirm konnte nicht geöffnet werden.");
             return;
         }
         const { partyCode } = (await response.json()) as { partyCode: string };
@@ -186,9 +188,10 @@ export function useHostParty({
 
     async function rotateCode() {
         setConfirmation({
-            title: "Rotate Party code",
-            message: "Rotate this Party code? New callers will need the new code.",
-            confirmLabel: "Rotate code",
+            title: "Neuer Lobby-Code?",
+            message: "Neu Beitretende brauchen dann den neuen Code.",
+            confirmLabel: "Neuen Code erzeugen",
+            cancelLabel: "Abbrechen",
             onConfirm: () => void command({ action: "rotate-code" }),
         });
     }
@@ -201,10 +204,10 @@ export function useHostParty({
             const payload = (await response.json().catch(() => null)) as { error?: string } | null;
             setError(
                 payload?.error === "official_caption_required"
-                    ? "That template is missing an official caption. Add one from the content desk first."
+                    ? "Diesem Bild fehlt die Original-Bildunterschrift. Ergänze sie zuerst unter den Quizmaster-Bildern."
                     : response.status === 409
                       ? CHANGED
-                      : "The round command could not be saved.",
+                      : "Das konnte nicht gespeichert werden.",
             );
         }
         await refresh().catch(() => undefined);
@@ -220,7 +223,7 @@ export function useHostParty({
         const step = async (path: string, body: Record<string, unknown>, options?: Parameters<typeof post>[2]) => {
             const response = await post(path, body, options);
             if (!response.ok)
-                throw new Error(response.status === 409 ? CHANGED : "The round command could not be saved.");
+                throw new Error(response.status === 409 ? CHANGED : "Das konnte nicht gespeichert werden.");
             return (await response.json()) as { sessionRevision?: number };
         };
         try {
@@ -258,7 +261,7 @@ export function useHostParty({
                 },
             );
             if (!response.ok) {
-                setError(response.status === 409 ? CHANGED : "The round command could not be saved.");
+                setError(response.status === 409 ? CHANGED : "Das konnte nicht gespeichert werden.");
                 break;
             }
             expectedRevision = ((await response.json()) as { sessionRevision?: number }).sessionRevision;
@@ -288,7 +291,7 @@ export function useHostParty({
         setBusy(true);
         setError(null);
         const response = await post("lifecycle", body);
-        if (!response.ok) setError(response.status === 409 ? CHANGED : "The lifecycle command could not be saved.");
+        if (!response.ok) setError(response.status === 409 ? CHANGED : "Das konnte nicht gespeichert werden.");
         else if (body.action === "close") router.push("/host");
         if (!response.ok || body.action !== "close") await refresh().catch(() => undefined);
         setBusy(false);

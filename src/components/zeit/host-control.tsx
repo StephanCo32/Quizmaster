@@ -8,12 +8,14 @@ import { QrCode } from "@/components/ui/join-qr";
 import { formatTime, GRACE_MS, MAX_PLAYERS, type HostAction, type HostView } from "@/lib/zeit/game";
 import { Clock } from "./clock";
 import { useTicking, useTimeView } from "./use-time-view";
+import { useStayAwake } from "@/lib/ui/use-stay-awake";
 
 type Player = HostView["players"][number];
 type Question = { title: string; message: string; label: string; action: HostAction };
 
 // fromLobby: the Players came in through the Lobby, so there is no code to scan here.
 export function ZeitHostControl(props: { gameId: string; title: string; initial: HostView; fromLobby: boolean }) {
+    useStayAwake(() => undefined);
     const { gameId, title, initial, fromLobby } = props;
     const url = `/api/zeit/games/${gameId}`;
     const { view, request, serverNow } = useTimeView<HostView>({ gameId, url, initial });
