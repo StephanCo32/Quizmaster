@@ -30,6 +30,11 @@ offen ist und noch keine Quizmaster-Runde läuft.
 4. Fernseher oder Beamer bereitstellen. Für Ton einmal auf der Anzeige „Ton an“
    klicken (Browser erlauben Ton erst nach einem Klick).
 
+**Auf dem Startbildschirm (freiwillig):** Die Seite öffnet sich dann ohne Browserleisten, was vor
+allem beim Buzzern hilft. iPhone: in Safari „Teilen“ → „Zum Home-Bildschirm“. Android: in Chrome im
+Menü „Zum Startbildschirm hinzufügen“ bzw. „App installieren“. Danach über das Symbol öffnen und
+**dort** beitreten; eine Anmeldung im Browser gilt dort nicht (beim iPhone sicher getrennt).
+
 ## Bildunterschriften (Quizmaster)
 
 1. In der Lobby „Quizmaster wählen“.
