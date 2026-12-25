@@ -1,4 +1,5 @@
 import { parseEnvironment } from "../../../lib/env";
+import { createSupabaseAdminClient } from "../../../lib/supabase/admin";
 
 export const dynamic = "force-dynamic";
 
@@ -18,9 +19,13 @@ export async function GET() {
         );
 
         if (response.ok) {
-            return Response.json({ status: "ok", services: { supabase: "ok" } });
+            // A real read: a daily call of this route (vercel.json) keeps a free Supabase project from pausing.
+            const { error } = await createSupabaseAdminClient().from("duel_categories").select("name").limit(1);
+            if (!error) return Response.json({ status: "ok", services: { supabase: "ok" } });
+            failureReason = "database_read_failed";
+        } else {
+            failureReason = `http_${response.status}`;
         }
-        failureReason = `http_${response.status}`;
     } catch {
         // The public health response intentionally omits provider error details.
     }
