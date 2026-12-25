@@ -1,0 +1,53 @@
+# Quizmaster: working notes
+
+Two party games for friends in one room: **Quizmaster** (picture captions, English UI) and
+**Duell um die Geld** (estimating and betting, German UI). Smooth play matters more than hardening.
+
+Words and rules of the domain: [CONTEXT.md](CONTEXT.md). Decisions: [docs/adr/](docs/adr/).
+How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
+
+## Where things are
+
+| Path | What is in it |
+| --- | --- |
+| `src/app/**/page.tsx` | Loads data on the server, hands it to one component |
+| `src/app/api/` | Route handlers; they check who asks, then call `src/lib` |
+| `src/components/host/party-setup.tsx` | Host view: layout only. `party/use-host-party.ts` holds state and commands, one file per panel next to it |
+| `src/components/player/player-lobby.tsx` | Player's phone: same pattern, in `lobby/` |
+| `src/components/display/display-overview.tsx` | Shared screen: same pattern, in `overview/` |
+| `src/components/duel/` | Duell: host control, TV screen, question library |
+| `src/lib/duel/game.ts` | All Duell rules as pure functions; the tests sit next to it |
+| `src/lib/realtime/` | How pages notice changes and refetch |
+| `src/app/styles/` | CSS, imported in order by `globals.css`; later files win |
+| `supabase/migrations/` | Schema and the Quizmaster round logic (SQL functions) |
+| `supabase/tests/` | pgTAP tests for that logic |
+| `e2e/` | Playwright, both games on real browsers ([docs/e2e.md](docs/e2e.md)) |
+
+## How the two games keep state
+
+- **Quizmaster:** the database is the authority. Commands are SQL functions that take a `commandId`
+  and the expected session revision. To change a function, add a migration with the whole new body;
+  the latest migration that defines it is the current one.
+- **Duell:** one JSON document per game (`duel_games.state`). The host's phone applies an action
+  from `game.ts` at once, the server applies the same action and checks the revision.
+
+## Checking a change
+
+Needs Docker and a local Supabase (`npx supabase start`, keys in `.env.local`, see README).
+
+```bash
+npx supabase db reset && npm run check
+```
+
+```bash
+npx supabase db reset && npm run test:e2e
+```
+
+`check` runs format, lint, types, unit tests, database tests and both builds. Database tests expect an
+empty database, so reset after e2e. `npm run format` fixes formatting.
+
+## Releasing
+
+`.github/workflows/release.yml` applies migrations and deploys to Vercel; Git pushes alone deploy
+nothing. Migrations go out before the new code, so they must work with the running version.
+`vercel.json` holds the region and the daily cron that keeps the free database awake.
