@@ -4,10 +4,18 @@ import { getHost } from "@/lib/host/session";
 import { openPartyLobby, rotatePartyCode, setPartyJoining, setPartyMemberAccess } from "@/lib/player/parties";
 import { publishLobbyInvalidation } from "@/lib/realtime/lobby-invalidation";
 
-const commandSchema = z.object({ commandId: z.string().uuid(), expectedRevision: z.number().int().nonnegative() }).strict();
+const commandSchema = z
+    .object({ commandId: z.string().uuid(), expectedRevision: z.number().int().nonnegative() })
+    .strict();
 const patchSchema = z.discriminatedUnion("action", [
     commandSchema.extend({ action: z.literal("set-joining"), joiningOpen: z.boolean() }).strict(),
-    commandSchema.extend({ action: z.literal("set-member-access"), memberId: z.string().uuid(), accessStatus: z.enum(["joined", "removed"]) }).strict(),
+    commandSchema
+        .extend({
+            action: z.literal("set-member-access"),
+            memberId: z.string().uuid(),
+            accessStatus: z.enum(["joined", "removed"]),
+        })
+        .strict(),
     commandSchema.extend({ action: z.literal("rotate-code") }).strict(),
 ]);
 
@@ -21,8 +29,10 @@ export async function POST(request: Request, context: { params: Promise<{ partyI
         const opened = await openPartyLobby({ hostId: host.id, partyId, ...parsed.data });
         await publishLobbyInvalidation({ gameSessionId: opened.game_session_id, revision: opened.session_revision });
         return NextResponse.json({ opened: true });
+    } catch (error) {
+        const stale = error instanceof Error && error.message === "stale_revision";
+        return NextResponse.json({ error: stale ? "stale_revision" : "unavailable" }, { status: stale ? 409 : 503 });
     }
-    catch (error) { const stale = error instanceof Error && error.message === "stale_revision"; return NextResponse.json({ error: stale ? "stale_revision" : "unavailable" }, { status: stale ? 409 : 503 }); }
 }
 
 export async function PATCH(request: Request, context: { params: Promise<{ partyId: string }> }) {
@@ -34,13 +44,20 @@ export async function PATCH(request: Request, context: { params: Promise<{ party
     try {
         if (command.data.action === "rotate-code") {
             const result = await rotatePartyCode({ hostId: host.id, partyId, ...command.data });
-            await publishLobbyInvalidation({ gameSessionId: result.game_session_id, revision: result.session_revision });
+            await publishLobbyInvalidation({
+                gameSessionId: result.game_session_id,
+                revision: result.session_revision,
+            });
             return NextResponse.json({ partyCode: result.party_code });
         }
-        const result = command.data.action === "set-joining"
-            ? await setPartyJoining({ hostId: host.id, partyId, ...command.data })
-            : await setPartyMemberAccess({ hostId: host.id, partyId, ...command.data });
+        const result =
+            command.data.action === "set-joining"
+                ? await setPartyJoining({ hostId: host.id, partyId, ...command.data })
+                : await setPartyMemberAccess({ hostId: host.id, partyId, ...command.data });
         await publishLobbyInvalidation({ gameSessionId: result.game_session_id, revision: result.session_revision });
         return NextResponse.json({ updated: true });
-    } catch (error) { const stale = error instanceof Error && error.message === "stale_revision"; return NextResponse.json({ error: stale ? "stale_revision" : "unavailable" }, { status: stale ? 409 : 503 }); }
+    } catch (error) {
+        const stale = error instanceof Error && error.message === "stale_revision";
+        return NextResponse.json({ error: stale ? "stale_revision" : "unavailable" }, { status: stale ? 409 : 503 });
+    }
 }

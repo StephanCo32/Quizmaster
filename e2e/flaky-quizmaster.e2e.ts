@@ -9,7 +9,9 @@ test("a phone catches up after a gap, and the Host page recovers from a lost rea
     const room = createRoom(browser);
     const { host, party, templates } = await openParty(room, account);
     let phone!: Awaited<ReturnType<typeof outage>>;
-    const anna = await join(room, party.party_code, "Anna", async (page) => { phone = await outage(page); });
+    const anna = await join(room, party.party_code, "Anna", async (page) => {
+        phone = await outage(page);
+    });
     await addRounds(host, templates);
 
     // The next read of the Host page is lost; nobody reloads anything.

@@ -4,7 +4,18 @@ export function Explanation({ explanation, source }: { explanation: string; sour
     return (
         <div className="duel-explanation">
             {explanation && <p>{explanation}</p>}
-            {source && <p className="duel-source">Quelle: {/^https?:\/\//.test(source) ? <a href={source} target="_blank" rel="noreferrer">{new URL(source.split(" ")[0]).hostname.replace(/^www\./, "")}</a> : source}</p>}
+            {source && (
+                <p className="duel-source">
+                    Quelle:{" "}
+                    {/^https?:\/\//.test(source) ? (
+                        <a href={source} target="_blank" rel="noreferrer">
+                            {new URL(source.split(" ")[0]).hostname.replace(/^www\./, "")}
+                        </a>
+                    ) : (
+                        source
+                    )}
+                </p>
+            )}
         </div>
     );
 }

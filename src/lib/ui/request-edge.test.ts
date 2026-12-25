@@ -2,13 +2,22 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { duelRequest } from "@/components/duel/request";
 import { send } from "./send";
 
-const answer = (status: number, body: string) => vi.stubGlobal("fetch", vi.fn(async () => new Response(body, { status })));
+const answer = (status: number, body: string) =>
+    vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => new Response(body, { status })),
+    );
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe("requests from a phone", () => {
     it("turns a dead network into an answer the screen can handle", async () => {
-        vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("offline"); }));
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(async () => {
+                throw new TypeError("offline");
+            }),
+        );
         expect((await send("/x")).ok).toBe(false);
     });
 

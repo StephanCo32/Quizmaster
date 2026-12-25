@@ -14,5 +14,13 @@ export default async function PlayerPartyPage({ params }: { params: Promise<{ pa
     if (!snapshot || snapshot.roster.length === 0) notFound();
     const { canonicalCode, roster, activeRound, submission, candidates } = snapshot;
     if (canonicalCode !== partyCode.toUpperCase()) redirect(`/play/${canonicalCode}`);
-    return <PlayerLobby partyCode={canonicalCode} initialRoster={roster} initialActiveRound={activeRound} initialSubmission={submission} initialCandidates={candidates} />;
+    return (
+        <PlayerLobby
+            partyCode={canonicalCode}
+            initialRoster={roster}
+            initialActiveRound={activeRound}
+            initialSubmission={submission}
+            initialCandidates={candidates}
+        />
+    );
 }

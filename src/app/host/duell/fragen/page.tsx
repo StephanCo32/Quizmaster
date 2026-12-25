@@ -11,5 +11,9 @@ export default async function DuelQuestionsPage() {
     const host = await getHost();
     if (!host) redirect("/host?next=/host/duell/fragen");
     const [questions, categories] = await Promise.all([listQuestions(host.id), listCategories(host.id)]);
-    return <DuelAdminShell><QuestionLibrary initialQuestions={questions} initialCategories={categories} /></DuelAdminShell>;
+    return (
+        <DuelAdminShell>
+            <QuestionLibrary initialQuestions={questions} initialCategories={categories} />
+        </DuelAdminShell>
+    );
 }

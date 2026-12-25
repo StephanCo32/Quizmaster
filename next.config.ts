@@ -4,8 +4,8 @@ import { parseEnvironment } from "./src/lib/env";
 parseEnvironment(process.env);
 
 const nextConfig: NextConfig = {
-  agentRules: false,
-  output: "standalone",
+    agentRules: false,
+    output: "standalone",
 };
 
 export default nextConfig;

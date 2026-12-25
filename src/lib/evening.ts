@@ -20,5 +20,8 @@ export function eveningRanking(games: GameStanding[]): EveningRow[] {
             rows.set(key, row);
         }
     }
-    return [...rows.values()].sort((left, right) => right.beaten - left.beaten || right.wins - left.wins || left.name.localeCompare(right.name, "de"));
+    return [...rows.values()].sort(
+        (left, right) =>
+            right.beaten - left.beaten || right.wins - left.wins || left.name.localeCompare(right.name, "de"),
+    );
 }

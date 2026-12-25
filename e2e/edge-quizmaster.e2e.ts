@@ -3,7 +3,16 @@ import { addRounds, join, openParty, revealAll } from "./quizmaster-steps";
 import { closeRooms, createHost, createRoom, expectFitsScreen, expectNoSidewaysScroll, visit } from "./support";
 
 // Thirty characters, the longest a nickname can be.
-const NAMES = ["Maximiliane-Konstanze von Berg", "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW", "Ben 🎉🎉🎉", "Carla", "David", "Emre", "Frieda", "Gustav"];
+const NAMES = [
+    "Maximiliane-Konstanze von Berg",
+    "WWWWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+    "Ben 🎉🎉🎉",
+    "Carla",
+    "David",
+    "Emre",
+    "Frieda",
+    "Gustav",
+];
 // Up to 75 characters: long words and wide letters are the worst case for the TV.
 const CAPTIONS = [
     "Donaudampfschifffahrtsgesellschaftskapitaensmuetzenbandschnallenhalterung",
@@ -12,15 +21,22 @@ const CAPTIONS = [
     "🎉🎉🎉🎉🎉🎉🎉🎉🎉🎉 Party, aber keiner hat Chips mitgebracht 🎉🎉🎉🎉🎉",
     "Das war so nicht abgesprochen und ich möchte sofort mit jemandem reden!!",
     "Montagmorgen in einem Bild zusammengefasst, mehr muss man nicht wissen.",
-    "Same", "same",
+    "Same",
+    "same",
 ];
 
 const yourTurn = async (phones: Page[]) => {
     let found = -1;
-    await expect.poll(async () => {
-        for (const [index, phone] of phones.entries()) if (await phone.getByRole("heading", { name: "Your turn!" }).isVisible()) found = index;
-        return found;
-    }, { timeout: 30_000 }).toBeGreaterThanOrEqual(0);
+    await expect
+        .poll(
+            async () => {
+                for (const [index, phone] of phones.entries())
+                    if (await phone.getByRole("heading", { name: "Your turn!" }).isVisible()) found = index;
+                return found;
+            },
+            { timeout: 30_000 },
+        )
+        .toBeGreaterThanOrEqual(0);
     return found;
 };
 
@@ -70,7 +86,11 @@ test("Quizmaster with long texts, pauses, a removed Player and a reloading Host"
 
     await test.step("removing the Player whose turn it is does not stall the vote", async () => {
         const turn = await yourTurn(phones);
-        await host.getByRole("button", { name: new RegExp(`remove ${NAMES[turn].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i") }).click();
+        await host
+            .getByRole("button", {
+                name: new RegExp(`remove ${NAMES[turn].replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"),
+            })
+            .click();
         await host.locator(".dialog-actions .broadcast-action").click();
         const remaining = phones.filter((_, index) => index !== turn);
         await yourTurn(remaining);
@@ -98,10 +118,15 @@ test("Quizmaster with long texts, pauses, a removed Player and a reloading Host"
         await host.getByRole("button", { name: "Close Captioning" }).click();
         await host.locator(".dialog-actions .broadcast-action").click();
         const skip = host.getByRole("button", { name: "Force-skip turn" });
-        await expect.poll(async () => {
-            if (await skip.isVisible()) await skip.click({ timeout: 2000 }).catch(() => undefined);
-            return host.locator(".reveal-card").count();
-        }, { timeout: 60_000 }).toBeGreaterThan(0);
+        await expect
+            .poll(
+                async () => {
+                    if (await skip.isVisible()) await skip.click({ timeout: 2000 }).catch(() => undefined);
+                    return host.locator(".reveal-card").count();
+                },
+                { timeout: 60_000 },
+            )
+            .toBeGreaterThan(0);
         await revealAll(host);
         await host.getByRole("button", { name: "Show results" }).click();
         await host.getByRole("button", { name: "Close round" }).click();

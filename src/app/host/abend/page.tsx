@@ -17,13 +17,42 @@ export default async function EveningPage() {
     return (
         <DuelAdminShell>
             <div className="evening">
-                <h1>{games.length === 0 ? "Heute wurde noch nichts gespielt" : `${champions.map((row) => row.name).join(" & ")} ${champions.length > 1 ? "führen" : "führt"} den Abend an`}</h1>
-                <p>Alle Spiele der letzten 18 Stunden. Für jeden Gegner, den man in einem Spiel hinter sich lässt, gibt es einen Punkt.</p>
-                {games.length > 0 && <ol className="evening-overall">{overall.map((row) => <li key={row.name}><b>{row.name}</b><span>{row.wins} {row.wins === 1 ? "Sieg" : "Siege"} · {row.games} {row.games === 1 ? "Spiel" : "Spiele"}</span><strong>{row.beaten}</strong></li>)}</ol>}
+                <h1>
+                    {games.length === 0
+                        ? "Heute wurde noch nichts gespielt"
+                        : `${champions.map((row) => row.name).join(" & ")} ${champions.length > 1 ? "führen" : "führt"} den Abend an`}
+                </h1>
+                <p>
+                    Alle Spiele der letzten 18 Stunden. Für jeden Gegner, den man in einem Spiel hinter sich lässt, gibt
+                    es einen Punkt.
+                </p>
+                {games.length > 0 && (
+                    <ol className="evening-overall">
+                        {overall.map((row) => (
+                            <li key={row.name}>
+                                <b>{row.name}</b>
+                                <span>
+                                    {row.wins} {row.wins === 1 ? "Sieg" : "Siege"} · {row.games}{" "}
+                                    {row.games === 1 ? "Spiel" : "Spiele"}
+                                </span>
+                                <strong>{row.beaten}</strong>
+                            </li>
+                        ))}
+                    </ol>
+                )}
                 {games.map((game, index) => (
                     <section key={index} className="evening-game">
                         <h2>{game.title}</h2>
-                        <ol>{ranked(game.players).map((player) => <li key={player.name}><span>{player.name}</span><strong>{player.value.toLocaleString("de-DE")} {game.unit}</strong></li>)}</ol>
+                        <ol>
+                            {ranked(game.players).map((player) => (
+                                <li key={player.name}>
+                                    <span>{player.name}</span>
+                                    <strong>
+                                        {player.value.toLocaleString("de-DE")} {game.unit}
+                                    </strong>
+                                </li>
+                            ))}
+                        </ol>
                     </section>
                 ))}
             </div>

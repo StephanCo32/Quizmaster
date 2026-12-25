@@ -18,7 +18,9 @@ test("a short all-in wins only the matched part, the rest goes to the next best"
     const money = (name: string) => tv.locator(".duel-players li").filter({ hasText: name }).locator(".duel-money");
 
     host.once("dialog", (dialog) => void dialog.accept("100"));
-    await tile("Anna").getByRole("button", { name: /Geld ändern/ }).click();
+    await tile("Anna")
+        .getByRole("button", { name: /Geld ändern/ })
+        .click();
     await tile("Anna").getByRole("button", { name: "All-in", exact: true }).click();
     for (const name of ["Ben", "Carla"]) {
         await tile(name).getByLabel(`Betrag ${name}`).fill("300");

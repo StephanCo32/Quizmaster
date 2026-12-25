@@ -26,11 +26,13 @@ test("eight Players play a whole Quizmaster evening", async ({ browser }) => {
 
     // Round one: everyone writes, everyone votes.
     for (const phone of phones) await expect(phone.getByLabel("Caption")).toBeVisible();
-    await Promise.all(phones.map(async (phone, index) => {
-        await phone.getByLabel("Caption").fill(captionBy(PLAYERS[index]));
-        await phone.getByRole("button", { name: /submit caption/i }).click();
-        await expect(phone.getByText("Saved ✓")).toBeVisible();
-    }));
+    await Promise.all(
+        phones.map(async (phone, index) => {
+            await phone.getByLabel("Caption").fill(captionBy(PLAYERS[index]));
+            await phone.getByRole("button", { name: /submit caption/i }).click();
+            await expect(phone.getByText("Saved ✓")).toBeVisible();
+        }),
+    );
     // With the last caption in, the countdown shortens and voting opens by itself.
     await expect(host.getByRole("button", { name: "Force-skip turn" })).toBeVisible({ timeout: 30_000 });
     await expect(tv.locator(".display-candidate")).toHaveCount(9);
@@ -59,10 +61,15 @@ test("eight Players play a whole Quizmaster evening", async ({ browser }) => {
     if (await confirm.isVisible()) await confirm.click();
     await expect(skip).toBeVisible();
     const showResults = host.getByRole("button", { name: "Show results" });
-    await expect.poll(async () => {
-        if (await skip.isVisible()) await skip.click({ timeout: 2000 }).catch(() => undefined);
-        return host.locator(".reveal-card").count();
-    }, { timeout: 60_000 }).toBeGreaterThan(0);
+    await expect
+        .poll(
+            async () => {
+                if (await skip.isVisible()) await skip.click({ timeout: 2000 }).catch(() => undefined);
+                return host.locator(".reveal-card").count();
+            },
+            { timeout: 60_000 },
+        )
+        .toBeGreaterThan(0);
     await revealAll(host);
     await showResults.click();
     await host.getByRole("button", { name: "Close round" }).click();

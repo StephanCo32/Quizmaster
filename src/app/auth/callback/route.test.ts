@@ -18,9 +18,7 @@ describe("GET /auth/callback", () => {
 
     it("exchanges the code but rejects an external return destination", async () => {
         const response = await GET(
-            new Request(
-                "https://quizmaster.test/auth/callback?code=magic-code&next=https://attacker.test/steal",
-            ),
+            new Request("https://quizmaster.test/auth/callback?code=magic-code&next=https://attacker.test/steal"),
         );
 
         expect(exchangeCodeForSession).toHaveBeenCalledWith("magic-code");

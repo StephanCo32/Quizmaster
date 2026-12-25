@@ -1,9 +1,20 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { getPlayerId, getPlayerPartySnapshot, castPictureCaptionBallot, submitPictureCaption } = vi.hoisted(() => ({ getPlayerId: vi.fn(), getPlayerPartySnapshot: vi.fn(), castPictureCaptionBallot: vi.fn(), submitPictureCaption: vi.fn() }));
+const { getPlayerId, getPlayerPartySnapshot, castPictureCaptionBallot, submitPictureCaption } = vi.hoisted(() => ({
+    getPlayerId: vi.fn(),
+    getPlayerPartySnapshot: vi.fn(),
+    castPictureCaptionBallot: vi.fn(),
+    submitPictureCaption: vi.fn(),
+}));
 
 vi.mock("@/lib/player/identity", () => ({ getPlayerId }));
-vi.mock("@/lib/player/parties", () => ({ getPlayerPartySnapshot, castPictureCaptionBallot, submitPictureCaption, changeNickname: vi.fn(), setReady: vi.fn() }));
+vi.mock("@/lib/player/parties", () => ({
+    getPlayerPartySnapshot,
+    castPictureCaptionBallot,
+    submitPictureCaption,
+    changeNickname: vi.fn(),
+    setReady: vi.fn(),
+}));
 vi.mock("@/lib/realtime/lobby-invalidation", () => ({ publishLobbyInvalidation: vi.fn() }));
 
 import { POST as ballot } from "./ballot/route";
@@ -29,12 +40,25 @@ describe("what a Player's phone is told", () => {
         expect((await GET(new Request("http://localhost/x"), context)).status).toBe(status);
     });
 
-    it.each([["ballot_already_cast", 409], ["not_your_turn", 409], ["turn_expired", 409], ["voting_paused", 409], ["stale_revision", 409], ["connection reset", 503]])("voting that fails with %s", async (message, status) => {
+    it.each([
+        ["ballot_already_cast", 409],
+        ["not_your_turn", 409],
+        ["turn_expired", 409],
+        ["voting_paused", 409],
+        ["stale_revision", 409],
+        ["connection reset", 503],
+    ])("voting that fails with %s", async (message, status) => {
         castPictureCaptionBallot.mockRejectedValue(new Error(message));
-        expect((await ballot(post({ commandId: id, expectedRevision: 1, candidateId: id }), context)).status).toBe(status);
+        expect((await ballot(post({ commandId: id, expectedRevision: 1, candidateId: id }), context)).status).toBe(
+            status,
+        );
     });
 
-    it.each([["invalid_caption", 400], ["captioning_closed", 409], ["connection reset", 503]])("a caption that fails with %s", async (message, status) => {
+    it.each([
+        ["invalid_caption", 400],
+        ["captioning_closed", 409],
+        ["connection reset", 503],
+    ])("a caption that fails with %s", async (message, status) => {
         submitPictureCaption.mockRejectedValue(new Error(message));
         expect((await caption(post({ commandId: id, roundId: id, caption: "Hi" }), context)).status).toBe(status);
     });

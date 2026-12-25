@@ -5,7 +5,9 @@ import { addCategory, listCategories, listQuestions, replaceCategory } from "@/l
 import { getHost } from "@/lib/host/session";
 
 // "from" alone removes a category, "to" alone adds one, both together rename it.
-const schema = z.object({ from: categoryName.optional(), to: categoryName.optional() }).refine((body) => body.from || body.to);
+const schema = z
+    .object({ from: categoryName.optional(), to: categoryName.optional() })
+    .refine((body) => body.from || body.to);
 
 export async function POST(request: Request) {
     const host = await getHost();

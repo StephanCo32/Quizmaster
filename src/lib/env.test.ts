@@ -24,8 +24,6 @@ describe("parseEnvironment", () => {
                 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "",
                 SUPABASE_SERVICE_ROLE_KEY: "super-secret-value",
             }),
-        ).toThrow(
-            "Invalid environment variables: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY",
-        );
+        ).toThrow("Invalid environment variables: NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY");
     });
 });

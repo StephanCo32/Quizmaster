@@ -33,7 +33,8 @@ function decode(value: string | undefined, secret: string | null) {
 
     try {
         const session = JSON.parse(Buffer.from(payload, "base64url").toString("utf8")) as AdminSession;
-        if (!session.userId || !session.email || !Number.isFinite(session.expiresAt) || session.expiresAt <= Date.now()) return null;
+        if (!session.userId || !session.email || !Number.isFinite(session.expiresAt) || session.expiresAt <= Date.now())
+            return null;
         return session;
     } catch {
         return null;

@@ -1,9 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { potContenders, potGains, splitPot, toDuelScreen, applyDuelAction, createDuelState, type DuelAction, type DuelPlayer, type DuelState } from "./game";
+import {
+    potContenders,
+    potGains,
+    splitPot,
+    toDuelScreen,
+    applyDuelAction,
+    createDuelState,
+    type DuelAction,
+    type DuelPlayer,
+    type DuelState,
+} from "./game";
 
 // [money left, stake, folded]
 function table(...seats: [number, number, boolean?][]): DuelPlayer[] {
-    return seats.map(([money, stake, folded = false], index) => ({ id: `p${index + 1}`, name: `P${index + 1}`, color: "#fff", money, stake, folded }));
+    return seats.map(([money, stake, folded = false], index) => ({
+        id: `p${index + 1}`,
+        name: `P${index + 1}`,
+        color: "#fff",
+        money,
+        stake,
+        folded,
+    }));
 }
 const money = (players: DuelPlayer[]) => players.map((player) => player.money);
 const stakes = (players: DuelPlayer[]) => players.map((player) => player.stake);
@@ -56,7 +73,9 @@ describe("side pots", () => {
     it("runs through a whole round and can be taken back", () => {
         let ids = 0;
         let state: DuelState = createDuelState(["Anna", "Ben", "Carla"], 500, () => `p${++ids}`);
-        const play = (action: DuelAction) => { state = applyDuelAction(state, action); };
+        const play = (action: DuelAction) => {
+            state = applyDuelAction(state, action);
+        };
         play({ type: "set-money", playerId: "p1", money: 100 });
         play({ type: "bet", playerId: "p1", amount: 100 });
         play({ type: "bet", playerId: "p2", amount: 300 });
@@ -76,7 +95,15 @@ describe("side pots", () => {
     it("can hand the leftover back instead", () => {
         let ids = 0;
         let state: DuelState = createDuelState(["Anna", "Ben", "Carla"], 500, () => `p${++ids}`);
-        for (const action of [{ type: "set-money", playerId: "p1", money: 100 }, { type: "bet", playerId: "p1", amount: 100 }, { type: "bet", playerId: "p2", amount: 300 }, { type: "bet", playerId: "p3", amount: 300 }, { type: "award-pot", winnerIds: ["p1"] }, { type: "refund" }] as DuelAction[]) state = applyDuelAction(state, action);
+        for (const action of [
+            { type: "set-money", playerId: "p1", money: 100 },
+            { type: "bet", playerId: "p1", amount: 100 },
+            { type: "bet", playerId: "p2", amount: 300 },
+            { type: "bet", playerId: "p3", amount: 300 },
+            { type: "award-pot", winnerIds: ["p1"] },
+            { type: "refund" },
+        ] as DuelAction[])
+            state = applyDuelAction(state, action);
         expect([state.pot, state.sidePot, money(state.players)]).toEqual([0, false, [300, 400, 400]]);
     });
 });

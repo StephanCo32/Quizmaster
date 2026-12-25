@@ -8,15 +8,12 @@ export async function GET() {
     let failureReason = "request_failed";
 
     try {
-        const response = await fetch(
-            `${environment.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/health`,
-            {
-                cache: "no-store",
-                headers: {
-                    apikey: environment.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
-                },
+        const response = await fetch(`${environment.NEXT_PUBLIC_SUPABASE_URL}/auth/v1/health`, {
+            cache: "no-store",
+            headers: {
+                apikey: environment.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY,
             },
-        );
+        });
 
         if (response.ok) {
             // A real read: a daily call of this route (vercel.json) keeps a free Supabase project from pausing.
@@ -38,8 +35,5 @@ export async function GET() {
         }),
     );
 
-    return Response.json(
-        { status: "degraded", services: { supabase: "unavailable" } },
-        { status: 503 },
-    );
+    return Response.json({ status: "degraded", services: { supabase: "unavailable" } }, { status: 503 });
 }

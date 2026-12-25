@@ -7,7 +7,11 @@ export function canWriteLobby(state: LobbyConnectionState) {
 }
 
 export type LobbyChannel = {
-    on: (type: "broadcast", filter: { event: string }, callback: (message: { payload?: unknown }) => void) => LobbyChannel;
+    on: (
+        type: "broadcast",
+        filter: { event: string },
+        callback: (message: { payload?: unknown }) => void,
+    ) => LobbyChannel;
     subscribe: (callback: (status: string) => void) => LobbyChannel;
 };
 
@@ -28,7 +32,11 @@ type LobbySubscriptionOptions = {
 function isLobbyInvalidation(value: unknown): value is LobbyInvalidation {
     if (!value || typeof value !== "object") return false;
     const candidate = value as Partial<LobbyInvalidation>;
-    return typeof candidate.gameSessionId === "string" && typeof candidate.revision === "number" && Number.isSafeInteger(candidate.revision);
+    return (
+        typeof candidate.gameSessionId === "string" &&
+        typeof candidate.revision === "number" &&
+        Number.isSafeInteger(candidate.revision)
+    );
 }
 
 export function subscribeToLobby(options: LobbySubscriptionOptions) {
@@ -66,24 +74,30 @@ export function subscribeToLobby(options: LobbySubscriptionOptions) {
                 setConnectionState("disconnected");
                 // While the channel is down, its return triggers the next read.
                 if (disposed || !subscribed || retry !== null) return;
-                retry = setTimeout(() => {
-                    retry = null;
-                    void sync();
-                }, Math.min(2000 * 2 ** failures++, 15_000));
+                retry = setTimeout(
+                    () => {
+                        retry = null;
+                        void sync();
+                    },
+                    Math.min(2000 * 2 ** failures++, 15_000),
+                );
             },
         );
     }
 
     function scheduleRefresh() {
         if (disposed || timer !== null || refresh) return;
-        timer = setTimeout(() => {
-            timer = null;
-            if (pendingRevision === null || pendingRevision <= options.getRevision()) {
-                pendingRevision = null;
-                return;
-            }
-            void sync();
-        }, 500 + Math.floor(Math.random() * 100));
+        timer = setTimeout(
+            () => {
+                timer = null;
+                if (pendingRevision === null || pendingRevision <= options.getRevision()) {
+                    pendingRevision = null;
+                    return;
+                }
+                void sync();
+            },
+            500 + Math.floor(Math.random() * 100),
+        );
     }
 
     function refetch() {
@@ -91,13 +105,16 @@ export function subscribeToLobby(options: LobbySubscriptionOptions) {
             if (timer !== null) clearTimeout(timer);
             timer = null;
             pendingRevision = null;
-            refresh = Promise.resolve().then(() => options.refetch()).catch((error) => {
-                pendingRevision = null;
-                throw error;
-            }).finally(() => {
-                refresh = null;
-                if (pendingRevision !== null) scheduleRefresh();
-            });
+            refresh = Promise.resolve()
+                .then(() => options.refetch())
+                .catch((error) => {
+                    pendingRevision = null;
+                    throw error;
+                })
+                .finally(() => {
+                    refresh = null;
+                    if (pendingRevision !== null) scheduleRefresh();
+                });
         }
         return refresh;
     }
@@ -108,7 +125,11 @@ export function subscribeToLobby(options: LobbySubscriptionOptions) {
             if (disposed) return;
             if (!isLobbyInvalidation(message.payload)) return;
             if (options.isPlayer && message.payload.affectsPlayers === false) return;
-            if (message.payload.gameSessionId !== options.gameSessionId || message.payload.revision <= Math.max(options.getRevision(), newestRevision)) return;
+            if (
+                message.payload.gameSessionId !== options.gameSessionId ||
+                message.payload.revision <= Math.max(options.getRevision(), newestRevision)
+            )
+                return;
             newestRevision = message.payload.revision;
             pendingRevision = message.payload.revision;
             scheduleRefresh();

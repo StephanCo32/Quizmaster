@@ -11,12 +11,19 @@ export const captionBy = (name: string) => `A caption by ${name} that is long en
 
 // Turns come one after another; whoever sees "Your turn!" votes. The letters are shuffled, so the
 // choice is made by caption: everybody likes Anna's, and Anna likes Ben's.
-export async function voteOnce(tv: Page, phones: Page[], submit = (phone: Page) => phone.getByRole("button", { name: /submit answer/i }).click()) {
+export async function voteOnce(
+    tv: Page,
+    phones: Page[],
+    submit = (phone: Page) => phone.getByRole("button", { name: /submit answer/i }).click(),
+) {
     let voter = -1;
-    await expect.poll(async () => {
-        for (const [index, phone] of phones.entries()) if (await phone.getByRole("heading", { name: "Your turn!" }).isVisible()) voter = index;
-        return voter;
-    }).toBeGreaterThanOrEqual(0);
+    await expect
+        .poll(async () => {
+            for (const [index, phone] of phones.entries())
+                if (await phone.getByRole("heading", { name: "Your turn!" }).isVisible()) voter = index;
+            return voter;
+        })
+        .toBeGreaterThanOrEqual(0);
     const choice = captionBy(PLAYERS[voter] === "Anna" ? "Ben" : "Anna");
     const letter = await tv.locator(".display-candidate", { hasText: choice }).locator("span").first().innerText();
     const phone = phones[voter];
@@ -45,27 +52,44 @@ export async function openParty(room: Room, account: Host) {
     const run = randomUUID().slice(0, 8);
     const templates = [`Sunset ${run}`, `Harbour ${run}`];
     for (const name of templates) {
-        const uploaded = await host.request.post("/api/admin/pictures", { multipart: { file: { name: "photo.png", mimeType: "image/png", buffer: photo } } });
+        const uploaded = await host.request.post("/api/admin/pictures", {
+            multipart: { file: { name: "photo.png", mimeType: "image/png", buffer: photo } },
+        });
         expect(uploaded.status()).toBe(201);
         const { pictureUrl } = await uploaded.json();
-        const created = await host.request.post("/api/admin/templates", { data: { commandId: randomUUID(), name, pictureUrl, officialCaption: `Official ${name}` } });
+        const created = await host.request.post("/api/admin/templates", {
+            data: { commandId: randomUUID(), name, pictureUrl, officialCaption: `Official ${name}` },
+        });
         expect(created.status()).toBe(201);
     }
 
-    const newParty = await host.request.post("/api/host/parties", { data: { commandId: randomUUID(), expectedRevision: 0 } });
+    const newParty = await host.request.post("/api/host/parties", {
+        data: { commandId: randomUUID(), expectedRevision: 0 },
+    });
     expect(newParty.status()).toBe(201);
     const party: { party_id: string; party_code: string } = await newParty.json();
     await visit(host, `/host/parties/${party.party_id}`);
 
     const tv = await room.open("tv", "tv", account.cookie);
-    expect((await tv.request.post("/api/display/session", { data: { partyId: party.party_id, commandId: randomUUID() } })).ok()).toBe(true);
+    expect(
+        (
+            await tv.request.post("/api/display/session", {
+                data: { partyId: party.party_id, commandId: randomUUID() },
+            })
+        ).ok(),
+    ).toBe(true);
     await visit(tv, `/display/${party.party_code}`);
     await expect(tv.getByRole("heading", { name: "Join the party" })).toBeVisible();
 
     return { host, tv, party, templates };
 }
 
-export async function join(room: Room, code: string, name: string, prepare: (phone: Page) => Promise<unknown> = async () => undefined) {
+export async function join(
+    room: Room,
+    code: string,
+    name: string,
+    prepare: (phone: Page) => Promise<unknown> = async () => undefined,
+) {
     const phone = await room.open(name, "phone");
     await prepare(phone);
     await visit(phone, `/join/${code}`);

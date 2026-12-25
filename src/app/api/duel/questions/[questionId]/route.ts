@@ -8,7 +8,10 @@ type Context = { params: Promise<{ questionId: string }> };
 
 async function authorize(context: Context) {
     const host = await getHost();
-    const id = z.string().uuid().safeParse((await context.params).questionId);
+    const id = z
+        .string()
+        .uuid()
+        .safeParse((await context.params).questionId);
     return host && id.success ? { hostId: host.id, questionId: id.data } : null;
 }
 

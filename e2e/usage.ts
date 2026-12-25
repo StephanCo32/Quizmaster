@@ -21,15 +21,30 @@ export function createMeter() {
             context.on("requestfinished", (request) => {
                 if (!new URL(request.url()).pathname.startsWith("/api/")) return;
                 browser.appRequests += 1;
-                void request.sizes().then((size) => { browser.appBytes += size.responseBodySize + size.responseHeadersSize; }).catch(() => undefined);
+                void request
+                    .sizes()
+                    .then((size) => {
+                        browser.appBytes += size.responseBodySize + size.responseHeadersSize;
+                    })
+                    .catch(() => undefined);
             });
-            context.on("page", (page) => page.on("websocket", (socket) => socket.on("framereceived", ({ payload }) => {
-                // Heartbeats and joins are free; broadcasts are what the plan counts.
-                if (String(payload).includes("projection-invalidated") || String(payload).includes('"broadcast"')) browser.realtimeMessages += 1;
-            })));
+            context.on("page", (page) =>
+                page.on("websocket", (socket) =>
+                    socket.on("framereceived", ({ payload }) => {
+                        // Heartbeats and joins are free; broadcasts are what the plan counts.
+                        if (
+                            String(payload).includes("projection-invalidated") ||
+                            String(payload).includes('"broadcast"')
+                        )
+                            browser.realtimeMessages += 1;
+                    }),
+                ),
+            );
         },
         read() {
-            const lines = serverLines().slice(start).map((line) => JSON.parse(line) as { path: string; bytes: number });
+            const lines = serverLines()
+                .slice(start)
+                .map((line) => JSON.parse(line) as { path: string; bytes: number });
             const byPath = new Map<string, number>();
             for (const { path } of lines) {
                 const name = path.replace(/[0-9a-f-]{36}/g, ":id");
@@ -52,7 +67,10 @@ const BUDGETS = {
     duel: { appRequests: 60, realtimeMessages: 40, databaseRequests: 110, databaseBytes: 1_500_000 },
 };
 
-export function expectWithinBudget(name: keyof typeof BUDGETS, usage: ReturnType<ReturnType<typeof createMeter>["read"]>) {
+export function expectWithinBudget(
+    name: keyof typeof BUDGETS,
+    usage: ReturnType<ReturnType<typeof createMeter>["read"]>,
+) {
     console.log(`usage ${name} ${JSON.stringify(usage)}`);
     // An empty count would pass every limit while measuring nothing.
     for (const [key, limit] of Object.entries(BUDGETS[name]) as [keyof (typeof BUDGETS)["duel"], number][]) {

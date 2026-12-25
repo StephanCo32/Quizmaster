@@ -2,7 +2,9 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { rpc, httpSend } = vi.hoisted(() => ({ rpc: vi.fn(), httpSend: vi.fn() }));
 vi.mock("server-only", () => ({}));
-vi.mock("@/lib/supabase/admin", () => ({ createSupabaseAdminClient: () => ({ rpc, channel: () => ({ httpSend }), removeChannel: async () => "ok" }) }));
+vi.mock("@/lib/supabase/admin", () => ({
+    createSupabaseAdminClient: () => ({ rpc, channel: () => ({ httpSend }), removeChannel: async () => "ok" }),
+}));
 vi.mock("next/headers", () => ({ cookies: vi.fn() }));
 
 import { getDisplayPartySnapshot } from "@/lib/display/sessions";

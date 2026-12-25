@@ -11,12 +11,21 @@ test("Duell with the longest texts, all-ins, a split pot and undo", async ({ bro
     const host = await room.open("host", "desk", account.cookie);
 
     const question = {
-        prompt: "Wie viele Kilometer legt ein durchschnittlicher Mensch in seinem ganzen Leben zu Fuß zurück, wenn man Kindheit, Alltag, Arbeit, Einkaufen, Spaziergänge und auch die Wege innerhalb der eigenen Wohnung alle zusammenrechnet?".slice(0, 300),
-        answer: "120.000", unit: "Kilometer", category: "",
-        hints: Array.from({ length: 6 }, (_, index) => `Hinweis Nummer ${index + 1}: ${"ein ziemlich langer Zusatz zum Nachdenken, ".repeat(3)}`.slice(0, 120)),
+        prompt: "Wie viele Kilometer legt ein durchschnittlicher Mensch in seinem ganzen Leben zu Fuß zurück, wenn man Kindheit, Alltag, Arbeit, Einkaufen, Spaziergänge und auch die Wege innerhalb der eigenen Wohnung alle zusammenrechnet?".slice(
+            0,
+            300,
+        ),
+        answer: "120.000",
+        unit: "Kilometer",
+        category: "",
+        hints: Array.from({ length: 6 }, (_, index) =>
+            `Hinweis Nummer ${index + 1}: ${"ein ziemlich langer Zusatz zum Nachdenken, ".repeat(3)}`.slice(0, 120),
+        ),
     };
     expect((await host.request.post("/api/duel/questions", { data: { questions: [question] } })).ok()).toBe(true);
-    const created = await host.request.post("/api/duel/games", { data: { title: "Grenzfälle", names: NAMES, startMoney: 1000000 } });
+    const created = await host.request.post("/api/duel/games", {
+        data: { title: "Grenzfälle", names: NAMES, startMoney: 1000000 },
+    });
     expect(created.ok(), await created.text()).toBe(true);
     const { gameId } = await created.json();
     await visit(host, `/host/duell/${gameId}`);

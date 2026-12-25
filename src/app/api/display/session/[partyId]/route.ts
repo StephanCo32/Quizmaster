@@ -9,7 +9,8 @@ const partyIdSchema = z.string().uuid();
 export async function DELETE(_request: Request, context: { params: Promise<{ partyId: string }> }) {
     const host = await getHost();
     const { partyId } = await context.params;
-    if (!host || !partyIdSchema.safeParse(partyId).success) return NextResponse.json({ error: "not_found" }, { status: 404 });
+    if (!host || !partyIdSchema.safeParse(partyId).success)
+        return NextResponse.json({ error: "not_found" }, { status: 404 });
     try {
         await revokeDisplaySession(host.id, partyId);
         (await cookies()).delete(displaySessionCookieName);
