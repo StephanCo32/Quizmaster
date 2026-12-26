@@ -68,7 +68,8 @@ npm run mitspieler -- ABC123 8
 ```
 
 `ABC123` ist der Code der Lobby, die Zahl (1–8) die Anzahl der Test-Mitspieler. Sie treten bei, sind bereit,
-schreiben Bildunterschriften, stimmen ab und drücken in der Zeitauktion den Buzzer. Beim Duell trägt der Host
+schreiben Bildunterschriften, stimmen ab, drücken in der Zeitauktion den Buzzer und
+rufen in der Heißen Leitung an. Beim Duell trägt der Host
 alles ein. Läuft nur gegen `localhost`, nie gegen die Live-Seite.
 
 ## Verification

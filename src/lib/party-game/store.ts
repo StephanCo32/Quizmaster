@@ -28,6 +28,7 @@ export async function getPartyGame(partyId: string): Promise<PartyGame> {
         revision: data?.revision ?? 0,
         duelGameId: data?.duel_game_id ?? null,
         timeGameId: data?.time_game_id ?? null,
+        callGameId: data?.call_game_id ?? null,
         ceremony: data?.ceremony ?? false,
     };
 }
@@ -92,7 +93,7 @@ export async function partyPlayer(partyId: string, playerId: string) {
 export async function choosePartyGame(
     partyId: string,
     kind: GameKind | null,
-    ids: { duelGameId?: string; timeGameId?: string } = {},
+    ids: { duelGameId?: string; timeGameId?: string; callGameId?: string } = {},
 ) {
     const current = await getPartyGame(partyId);
     const revision = current.revision + 1;
@@ -103,6 +104,7 @@ export async function choosePartyGame(
             kind,
             duel_game_id: ids.duelGameId ?? current.duelGameId,
             time_game_id: ids.timeGameId ?? current.timeGameId,
+            call_game_id: ids.callGameId ?? current.callGameId,
             revision,
             ceremony: false,
         });
@@ -119,6 +121,7 @@ export async function setCeremony(partyId: string, ceremony: boolean) {
         kind: current.kind,
         duel_game_id: current.duelGameId,
         time_game_id: current.timeGameId,
+        call_game_id: current.callGameId,
         revision,
         ceremony,
     });
@@ -127,11 +130,13 @@ export async function setCeremony(partyId: string, ceremony: boolean) {
 }
 
 // The Party a game was started from, if it is still the one being played there.
-export async function partyOfGame(kind: "duell" | "zeit", gameId: string) {
+const GAME_COLUMN = { duell: "duel_game_id", zeit: "time_game_id", leitung: "call_game_id" } as const;
+
+export async function partyOfGame(kind: keyof typeof GAME_COLUMN, gameId: string) {
     const { data, error } = await createSupabaseAdminClient()
         .from("party_games")
         .select("party_id")
-        .eq(kind === "duell" ? "duel_game_id" : "time_game_id", gameId)
+        .eq(GAME_COLUMN[kind], gameId)
         .maybeSingle();
     if (error) fail(error);
     if (!data) return null;

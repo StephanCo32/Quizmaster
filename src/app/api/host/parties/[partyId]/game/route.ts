@@ -3,6 +3,8 @@ import { z } from "zod";
 import { repeatedName } from "@/lib/duel/game";
 import { createGame } from "@/lib/duel/store";
 import { getHost } from "@/lib/host/session";
+import { applyPlayerAction as seatCaller } from "@/lib/leitung/game";
+import { changeCallGame, createCallGame } from "@/lib/leitung/store";
 import { choosePartyGame, getPartyGame, ownsParty, partyPlayers, seatToken, setCeremony } from "@/lib/party-game/store";
 import { applyPlayerAction, DEFAULT_MINUTES, DEFAULT_ROUNDS, MAX_PLAYERS } from "@/lib/zeit/game";
 import { changeTimeGame, createTimeGame } from "@/lib/zeit/store";
@@ -23,6 +25,7 @@ const schema = z.discriminatedUnion("kind", [
         rounds: z.number().int().min(1).max(100).optional(),
         minutes: z.number().int().min(1).max(120).optional(),
     }),
+    z.object({ kind: z.literal("leitung"), resume: z.boolean().optional() }),
 ]);
 const refuse = (error: string, status = 409) => NextResponse.json({ error }, { status });
 
@@ -47,7 +50,7 @@ export async function POST(request: Request, context: { params: Promise<{ partyI
         return NextResponse.json({ url: `/host/parties/${id}` });
     }
     const last = await getPartyGame(id);
-    const lastId = choice.kind === "duell" ? last.duelGameId : last.timeGameId;
+    const lastId = { duell: last.duelGameId, zeit: last.timeGameId, leitung: last.callGameId }[choice.kind];
     if (choice.resume && lastId) {
         await choosePartyGame(id, choice.kind);
         return NextResponse.json({ url: `/host/${choice.kind}/${lastId}` });
@@ -64,6 +67,25 @@ export async function POST(request: Request, context: { params: Promise<{ partyI
         return NextResponse.json({ url: `/host/duell/${gameId}` });
     }
     if (players.length === 0) return refuse("Es ist noch niemand in der Lobby.");
+    if (choice.kind === "leitung") {
+        const gameId = await createCallGame(host.id, "Spieleabend");
+        await changeCallGame(gameId, (state) =>
+            players.reduce(
+                (next, player) =>
+                    seatCaller(
+                        next,
+                        seatToken(player.playerId),
+                        { type: "join", name: player.name },
+                        Date.now(),
+                        Math.random,
+                        () => crypto.randomUUID(),
+                    ),
+                state,
+            ),
+        );
+        await choosePartyGame(id, "leitung", { callGameId: gameId });
+        return NextResponse.json({ url: `/host/leitung/${gameId}` });
+    }
     const gameId = await createTimeGame(
         host.id,
         "Spieleabend",

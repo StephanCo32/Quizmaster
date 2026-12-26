@@ -64,7 +64,7 @@ export function useTimeView<T extends View>(options: {
         return () => window.clearTimeout(timer);
     }, [refetch, connection]);
 
-    return { view, request, serverNow, connection };
+    return { view, request, refetch, serverNow, connection };
 }
 
 // The server's time, ticking while something is running.

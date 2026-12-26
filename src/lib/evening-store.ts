@@ -3,6 +3,7 @@ import { listGames } from "@/lib/duel/store";
 import { ceremony, type GameStanding } from "@/lib/evening";
 import { partyHost } from "@/lib/party-game/store";
 import { getHostPartySnapshot, listHostParties } from "@/lib/host/parties";
+import { listCallGames } from "@/lib/leitung/store";
 import { listTimeGames } from "@/lib/zeit/store";
 
 // An evening that runs past midnight still counts as one.
@@ -10,10 +11,11 @@ const HOURS = 18;
 
 export async function tonightsGames(hostId: string, { publicOnly = false } = {}): Promise<GameStanding[]> {
     const since = Date.now() - HOURS * 3_600_000;
-    const [parties, duels, auctions] = await Promise.all([
+    const [parties, duels, auctions, lines] = await Promise.all([
         listHostParties(hostId),
         listGames(hostId),
         listTimeGames(hostId),
+        listCallGames(hostId),
     ]);
     const recent = (created: string) => Date.parse(created) >= since;
     const quizzes = await Promise.all(
@@ -51,8 +53,21 @@ export async function tonightsGames(hostId: string, { publicOnly = false } = {})
             unit: "gewonnene Runden",
             players: game.state.players.map((player) => ({ name: player.name, value: player.wins })),
         }));
+    const called = lines
+        .filter((game) => recent(game.created_at) && game.state.roundsPlayed > 0)
+        .map((game) => ({
+            kind: "leitung" as const,
+            title: `Heiße Leitung: ${game.title}`,
+            unit: "€",
+            players: game.state.players.filter((p) => !p.out).map((p) => ({ name: p.name, value: p.money })),
+        }));
     // A room in which nobody has scored yet has not been played.
-    return [...quizzes.filter((quiz) => quiz.players.some((player) => player.value > 0)), ...games, ...buzzed];
+    return [
+        ...quizzes.filter((quiz) => quiz.players.some((player) => player.value > 0)),
+        ...games,
+        ...buzzed,
+        ...called,
+    ];
 }
 
 export async function ceremonyFor(partyId: string) {

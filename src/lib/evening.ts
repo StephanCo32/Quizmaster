@@ -1,7 +1,7 @@
 // One ranking over everything played tonight. Quiz points and Duell money are not comparable,
 // so each game only counts how many opponents somebody left behind.
 export type GameStanding = {
-    kind: "quizmaster" | "duell" | "zeit";
+    kind: "quizmaster" | "duell" | "zeit" | "leitung";
     title: string;
     unit: string;
     players: { name: string; value: number }[];
@@ -36,7 +36,12 @@ export type CeremonyData = {
     titles: { title: string; names: string[] }[];
 };
 
-const TITLES = { quizmaster: "Wortwitz-Champion", duell: "Geld-Champion", zeit: "Buzzer-Champion" } as const;
+const TITLES = {
+    quizmaster: "Wortwitz-Champion",
+    duell: "Geld-Champion",
+    zeit: "Buzzer-Champion",
+    leitung: "Leitungs-Champion",
+} as const;
 
 export function ceremony(games: GameStanding[]): CeremonyData {
     const ordered = eveningRanking(games);

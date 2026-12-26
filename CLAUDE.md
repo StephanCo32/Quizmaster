@@ -1,8 +1,8 @@
 # Quizmaster: working notes
 
-Three party games for friends in one room: **Quizmaster** (picture captions),
-**Duell um die Geld** (estimating and betting) and **Zeitauktion** (holding a buzzer against a
-time budget). The whole UI is German; the code and CONTEXT.md use the English domain words (a Party is
+Four party games for friends in one room: **Quizmaster** (picture captions),
+**Duell um die Geld** (estimating and betting), **Zeitauktion** (holding a buzzer against a
+time budget) and **Heiße Leitung** (guessing hidden words in a mock TV phone-in show). The whole UI is German; the code and CONTEXT.md use the English domain words (a Party is
 "Lobby" on screen). Smooth play matters more than hardening.
 
 Words and rules of the domain: [CONTEXT.md](CONTEXT.md). Decisions: [docs/adr/](docs/adr/).
@@ -21,6 +21,7 @@ How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
 | `src/components/party-game/`, `src/lib/party-game/` | One Lobby for all games: the Host chooses, phones and TV follow |
 | `src/components/duel/` | Duell: host control, TV screen, question library |
 | `src/components/zeit/`, `src/lib/zeit/` | Zeitauktion: Host control, TV screen, buzzer phone; rules in `game.ts` |
+| `src/components/leitung/`, `src/lib/leitung/` | Heiße Leitung: Host control, TV show, call button, topics with CSV; rules in `game.ts` |
 | `src/lib/duel/game.ts` | All Duell rules as pure functions; the tests sit next to it |
 | `src/lib/report/`, `api/client-errors` | Error log of phones and TV, table `client_errors`; read it when an evening went wrong |
 | `src/lib/realtime/` | How pages notice changes and refetch |
@@ -38,6 +39,9 @@ How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
   from `game.ts` at once, the server applies the same action and checks the revision.
 - **Zeitauktion:** one JSON document per game (`time_games.state`). Only the server applies actions, and
   applies them again if another buzzer was faster. Phones measure their own holding time.
+
+- **Heiße Leitung:** one JSON document per game (`call_games.state`), server only, retried like
+  Zeitauktion. Who gets through is decided on read (`settle`), so pages refetch at `connectAt`.
 
 ## Checking a change
 

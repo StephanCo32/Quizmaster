@@ -67,7 +67,7 @@ export const CSV_HEADER = [
 ];
 
 // Excel writes semicolons on a German computer and commas elsewhere; quoted cells may span lines.
-function csvRows(text: string, delimiter: string) {
+export function csvRows(text: string, delimiter: string) {
     const rows: { line: number; cells: string[] }[] = [];
     let cells: string[] = [];
     let cell = "";

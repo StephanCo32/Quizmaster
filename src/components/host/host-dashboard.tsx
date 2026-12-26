@@ -22,6 +22,7 @@ const GAME_NAMES: Record<GameKind, string> = {
     quizmaster: "Quizmaster",
     duell: "Duell um die Geld",
     zeit: "Zeitauktion",
+    leitung: "Heiße Leitung",
 };
 const date = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeZone: "Europe/Berlin" });
 

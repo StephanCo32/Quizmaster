@@ -65,6 +65,20 @@ async function buzz(player, gameId) {
     })().catch(() => undefined);
 }
 
+// Heiße Leitung: call now and then; the Host judges what "they" said.
+async function ring(player, gameId) {
+    const url = `/api/leitung/play/${gameId}`;
+    if (player.seatedIn !== gameId) {
+        const joined = await player.call(url, { type: "join", name: player.name });
+        if (joined.ok) player.seatedIn = gameId;
+        return;
+    }
+    const { data: view } = await player.call(url);
+    if (!view?.round || !view.you || view.you.block !== null || view.you.calling || Math.random() > 0.08) return;
+    const called = await player.call(url, { type: "call", round: view.round.number });
+    if (called.ok) say(player.name, "ruft an");
+}
+
 // Quizmaster: write a caption, and vote when it is this player's turn.
 async function quiz(player) {
     const { data } = await player.call(`/api/play/${lobby}`);
@@ -140,6 +154,7 @@ for (;;) {
         }
         for (const player of players) {
             if (kind === "zeit") await buzz(player, gameId);
+            if (kind === "leitung") await ring(player, gameId);
             if (kind === "quizmaster") await quiz(player);
         }
     } catch {
