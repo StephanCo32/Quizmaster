@@ -5,24 +5,9 @@ import Image from "next/image";
 import { useState } from "react";
 import type { PictureCaptionTemplate } from "@/lib/supabase/database.types";
 import { send } from "@/lib/ui/send";
+import { shrinkPicture } from "@/lib/ui/shrink-picture";
 
 type TemplateForm = { name: string; pictureUrl: string; officialCaption: string };
-
-// Phone photos are far larger than a TV needs; this also turns them upright.
-async function shrinkPicture(file: File) {
-    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const scale = Math.min(1, 1280 / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    const context = canvas.getContext("2d")!;
-    context.fillStyle = "#fff";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    return new Promise<Blob>((resolve, reject) =>
-        canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("encode_failed"))), "image/jpeg", 0.85),
-    );
-}
 
 export function TemplateCatalog({ initialTemplates }: { initialTemplates: PictureCaptionTemplate[] }) {
     const [templates, setTemplates] = useState(initialTemplates);
@@ -90,7 +75,7 @@ export function TemplateCatalog({ initialTemplates }: { initialTemplates: Pictur
         setError(null);
         try {
             const body = new FormData();
-            body.append("file", await shrinkPicture(file), "picture.jpg");
+            body.append("file", await shrinkPicture(file, 1280), "picture.jpg");
             const response = await send("/api/admin/pictures", { method: "POST", body });
             if (!response.ok) throw new Error("upload_failed");
             const { pictureUrl } = (await response.json()) as { pictureUrl: string };

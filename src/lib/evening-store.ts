@@ -1,5 +1,7 @@
 import "server-only";
 import { listGames } from "@/lib/duel/store";
+import { ranking } from "@/lib/hammer/game";
+import { listHammerGames } from "@/lib/hammer/store";
 import { ceremony, type GameStanding } from "@/lib/evening";
 import { partyHost } from "@/lib/party-game/store";
 import { getHostPartySnapshot, listHostParties } from "@/lib/host/parties";
@@ -11,11 +13,12 @@ const HOURS = 18;
 
 export async function tonightsGames(hostId: string, { publicOnly = false } = {}): Promise<GameStanding[]> {
     const since = Date.now() - HOURS * 3_600_000;
-    const [parties, duels, auctions, lines] = await Promise.all([
+    const [parties, duels, auctions, lines, blocks] = await Promise.all([
         listHostParties(hostId),
         listGames(hostId),
         listTimeGames(hostId),
         listCallGames(hostId),
+        listHammerGames(hostId),
     ]);
     const recent = (created: string) => Date.parse(created) >= since;
     const quizzes = await Promise.all(
@@ -61,12 +64,23 @@ export async function tonightsGames(hostId: string, { publicOnly = false } = {})
             unit: "€",
             players: game.state.players.filter((p) => !p.out).map((p) => ({ name: p.name, value: p.money })),
         }));
+    // The worth of the goods counts, so an auction only appears once it has been settled.
+    const hammered = blocks
+        .filter((game) => recent(game.created_at) && game.state.sold.length > 0)
+        .filter((game) => game.state.reveal && game.state.reveal.shown >= game.state.sold.length)
+        .map((game) => ({
+            kind: "hammer" as const,
+            title: `Unter dem Hammer: ${game.title}`,
+            unit: "€",
+            players: ranking(game.state).map((p) => ({ name: p.name, value: p.total })),
+        }));
     // A room in which nobody has scored yet has not been played.
     return [
         ...quizzes.filter((quiz) => quiz.players.some((player) => player.value > 0)),
         ...games,
         ...buzzed,
         ...called,
+        ...hammered,
     ];
 }
 

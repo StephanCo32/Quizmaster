@@ -33,7 +33,7 @@ A short, rotatable public locator for a Party. Knowing it grants no authority by
 _Avoid_: Access token, Game-session code
 
 **Party game**:
-Which of the games (Quizmaster, Duell um die Geld, Zeitauktion, Heiße Leitung) a Party is playing right now. The Players join the Party once; the Host can change the game, and phones and Public overview follow.
+Which of the games (Quizmaster, Duell um die Geld, Zeitauktion, Heiße Leitung, Unter dem Hammer) a Party is playing right now. The Players join the Party once; the Host can change the game, and phones and Public overview follow.
 _Avoid_: Mode
 
 **Lobby**:
@@ -133,3 +133,17 @@ _Avoid_: Scoreboard, lifetime score
 **Score adjustment**:
 An auditable change to a Player's score, recorded by a Game round resolution or an explicit Host correction after the Game session is Finished. A Host correction records its author, time, and signed point delta; it needs no reason and updates the derived Party score.
 _Avoid_: Score edit, point update
+
+## Unter dem Hammer
+
+**Item**:
+Something a Host can put up for bidding: name, description, picture, a star rating, its true worth and where that figure comes from.
+_Avoid_: Product, article
+
+**Lot**:
+One Item being bid on. The countdown starts with the first bid and starts again with every bid; it ends sold to the highest bidder, or unsold without a bid.
+_Avoid_: Round
+
+**Settlement**:
+The end of an auction: the worth of the sold Items is uncovered one by one, and money left plus worth decides who wins.
+_Avoid_: Reveal (that is Quizmaster's phase)

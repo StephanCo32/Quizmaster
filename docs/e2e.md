@@ -1,6 +1,6 @@
 # Durchspiel-Tests
 
-Die Tests in `e2e/` spielen alle vier Spiele so durch wie an einem Abend, mit bis zu acht Spielern,
+Die Tests in `e2e/` spielen alle fünf Spiele so durch wie an einem Abend, mit bis zu acht Spielern,
 Fernseher und Host in echten Browsern. Je Spiel gibt es eine ganze Runde und Störfälle wie
 Netzausfall, Neuladen und Doppeltipps:
 
@@ -10,12 +10,14 @@ Netzausfall, Neuladen und Doppeltipps:
 | Duell um die Geld | `duel.e2e.ts` | `edge-`, `laptop-`, `lost-answer-`, `phone-`, `side-pot-`, `stress-duel` |
 | Zeitauktion | `zeitauktion.e2e.ts` | im selben Test |
 | Heiße Leitung | `leitung.e2e.ts` | im selben Test |
+| Unter dem Hammer | `hammer.e2e.ts` | im selben Test |
 
 Dazu kommen die gemeinsame Lobby (`lobby`), die Test-Mitspieler (`test-players`), das App-Symbol
 (`app-icon`) und das Fehlerprotokoll (`error-log`).
 
 Sie schlagen auch fehl, wenn eine Seite abstürzt oder der Server mit einem Fehler antwortet. In der
-CI laufen sie bei jedem Pull Request.
+CI laufen sie bei jedem Pull Request, auf drei Maschinen verteilt (`--shard`), jede mit eigener
+Datenbank. Eine Testdatei darf sich deshalb nicht darauf verlassen, was eine andere angelegt hat.
 
 ## Lokal ausführen
 

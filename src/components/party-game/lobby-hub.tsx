@@ -10,6 +10,7 @@ import { JoinQr } from "@/components/ui/join-qr";
 import { EveningStanding } from "./evening-standing";
 import type { PartyGame } from "@/lib/party-game/types";
 import { send } from "@/lib/ui/send";
+import { DEFAULT_SETTINGS } from "@/lib/hammer/game";
 import { DEFAULT_MINUTES, DEFAULT_ROUNDS, MAX_PLAYERS } from "@/lib/zeit/game";
 
 // The Host's Lobby: who is there, and which of the games comes now.
@@ -20,6 +21,7 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
     const [rounds, setRounds] = useState(String(DEFAULT_ROUNDS));
     const [minutes, setMinutes] = useState(String(DEFAULT_MINUTES));
     const [money, setMoney] = useState("1000");
+    const [budget, setBudget] = useState(String(DEFAULT_SETTINGS.startMoney));
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState("");
 
@@ -263,9 +265,44 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                                 Themen verwalten
                             </Link>
                         </article>
+                        <article className="broadcast-panel duel-form">
+                            <h2>Unter dem Hammer</h2>
+                            <p>Auf Gegenstände bieten, deren wahren Wert keiner kennt.</p>
+                            <label>
+                                Budget in €
+                                <input
+                                    type="number"
+                                    min={1}
+                                    value={budget}
+                                    onChange={(e) => setBudget(e.target.value)}
+                                />
+                            </label>
+                            <button
+                                className="broadcast-action"
+                                type="button"
+                                disabled={busy || tooMany || players.length < 1}
+                                onClick={() => void choose({ kind: "hammer", startMoney: Number(budget) })}
+                            >
+                                Auktion eröffnen
+                            </button>
+                            {missing(1)}
+                            {game.hammerGameId && (
+                                <button
+                                    className="back-link"
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => void choose({ kind: "hammer", resume: true })}
+                                >
+                                    Letzte Auktion weiterspielen
+                                </button>
+                            )}
+                            <Link className="back-link" href="/host/hammer">
+                                Gegenstände verwalten
+                            </Link>
+                        </article>
                         {tooMany && (
                             <p role="status">
-                                Duell, Zeitauktion und Heiße Leitung gehen mit höchstens {MAX_PLAYERS} Spielern.
+                                Alle Spiele außer Quizmaster gehen mit höchstens {MAX_PLAYERS} Spielern.
                             </p>
                         )}
                     </section>

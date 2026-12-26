@@ -1,13 +1,13 @@
 # Quizmaster
 
-Four party games for people sharing the same room: Quizmaster (picture captions), Duell um die
-Geld (estimating and betting), Zeitauktion (holding a buzzer) and Heiße Leitung (guessing hidden
-words in a mock TV phone-in show). A Host runs the evening on a laptop, a shared screen shows it
+Five party games for people sharing the same room: Quizmaster (picture captions), Duell um die
+Geld (estimating and betting), Zeitauktion (holding a buzzer), Heiße Leitung (guessing hidden
+words in a mock TV phone-in show) and Unter dem Hammer (bidding on items of unknown worth). A Host runs the evening on a laptop, a shared screen shows it
 and the Players join on their phones. The interface is German.
 
 How to run an evening with friends: [docs/spieleabend.md](docs/spieleabend.md) (German).
 
-The end-to-end tests that play all four games are described in [docs/e2e.md](docs/e2e.md).
+The end-to-end tests that play all five games are described in [docs/e2e.md](docs/e2e.md).
 
 ## Local development
 
@@ -72,7 +72,7 @@ npm run mitspieler -- ABC123 8
 
 `ABC123` ist der Code der Lobby, die Zahl (1–8) die Anzahl der Test-Mitspieler. Sie treten bei, sind bereit,
 schreiben Bildunterschriften, stimmen ab, drücken in der Zeitauktion den Buzzer und
-rufen in der Heißen Leitung an. Beim Duell trägt der Host
+rufen in der Heißen Leitung an und bieten bei Unter dem Hammer mit. Beim Duell trägt der Host
 alles ein. Läuft nur gegen `localhost`, nie gegen die Live-Seite.
 
 ## Verification

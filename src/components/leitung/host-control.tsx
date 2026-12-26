@@ -5,10 +5,10 @@ import { useCallback, useState } from "react";
 import { useTimeView } from "@/lib/realtime/use-time-view";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { HostAction, HostView } from "@/lib/leitung/game";
+import { useRefetchAt } from "@/lib/realtime/use-refetch-at";
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
 import type { CallTopicRow } from "@/lib/supabase/database.types";
 import { PlayersPanel } from "./players-panel";
-import { useConnect } from "./use-connect";
 import { WordList } from "./word-list";
 
 type Question = { title: string; message: string; label: string; action: HostAction };
@@ -23,7 +23,7 @@ export function CallHostControl(props: { gameId: string; initial: HostView; topi
     const [message, setMessage] = useState("");
     const [asking, setAsking] = useState<Question | null>(null);
     const [topicId, setTopicId] = useState("");
-    useConnect(round?.connectAt ?? null, refetch, serverNow);
+    useRefetchAt(round?.connectAt ?? null, refetch, serverNow);
 
     const act = useCallback(
         async (action: HostAction) => {
