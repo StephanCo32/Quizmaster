@@ -8,8 +8,17 @@ on:
 permissions:
   contents: read
 
+# A newer push to a pull request makes the run before it pointless.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # The parts of the local Supabase that neither the app nor a test uses.
+  SUPABASE_UNUSED: studio,imgproxy,vector,logflare,edge-runtime,inbucket,postgres-meta
+
 jobs:
-  verify:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -18,29 +27,46 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx supabase start
-      - run: npx supabase db reset
+      # Starting applies all migrations, so the database tests find an empty, current schema.
+      - run: npx supabase start -x "$SUPABASE_UNUSED"
+      - name: Point the app at the local Supabase
+        run: scripts/ci-env.sh
+      - run: npm run check
+
+  # A third of the end-to-end tests each, on its own machine and database.
+  e2e:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx supabase start -x "$SUPABASE_UNUSED"
       # The end-to-end tests need an app that was built against the running local Supabase.
       - name: Point the app at the local Supabase
-        run: |
-          eval "$(npx supabase status -o env | grep '^[A-Z_0-9]*=')"
-          {
-            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
-            echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
-            echo "SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
-            echo "CONTENT_ADMIN_SECRET=ci-e2e-secret"
-            echo "APP_URL=http://localhost:3000"
-          } >> "$GITHUB_ENV"
-      - run: npm run check
+        run: scripts/ci-env.sh
+      - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report/
             test-results/
           if-no-files-found: ignore
-      - if: always()
-        run: npx supabase stop --no-backup
+
+  # One name for "all of it passed", which is what a pull request waits for.
+  verify:
+    needs: [checks, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.checks.result }}" = success && test "${{ needs.e2e.result }}" = success

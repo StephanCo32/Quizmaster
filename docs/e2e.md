@@ -16,7 +16,8 @@ Dazu kommen die gemeinsame Lobby (`lobby`), die Test-Mitspieler (`test-players`)
 (`app-icon`) und das Fehlerprotokoll (`error-log`).
 
 Sie schlagen auch fehl, wenn eine Seite abstürzt oder der Server mit einem Fehler antwortet. In der
-CI laufen sie bei jedem Pull Request.
+CI laufen sie bei jedem Pull Request, auf drei Maschinen verteilt (`--shard`), jede mit eigener
+Datenbank. Eine Testdatei darf sich deshalb nicht darauf verlassen, was eine andere angelegt hat.
 
 ## Lokal ausführen
 
