@@ -265,6 +265,13 @@ test("Unter dem Hammer survives a lost network and reloads", async ({ browser })
     await tv.reload({ waitUntil: "networkidle" });
     await expect(host.getByText("Carla führt mit 1 €")).toBeVisible();
     await expect(tv.getByText("von Carla")).toBeVisible();
+    // Cancelling bids is asked about, and the item stays on offer although the page was loaded mid-lot.
+    await host.getByRole("button", { name: "Abbrechen", exact: true }).click();
+    await host.getByRole("button", { name: "Verwerfen" }).click();
+    await host.getByRole("button", { name: `Aufrufen: ${uno.title}` }).click();
+    await expect(carla.getByRole("button", { name: "1 € bieten" })).toBeEnabled();
+    await carla.getByRole("button", { name: "1 € bieten" }).click();
+    await expect(host.getByText("Carla führt mit 1 €")).toBeVisible();
     await host.getByRole("button", { name: "Zuschlag jetzt" }).dblclick();
     await expect(moneyOf(host, "Carla")).toHaveText("99 €");
     await expect(carla.getByRole("heading", { name: "Gehört dir!" })).toBeVisible();

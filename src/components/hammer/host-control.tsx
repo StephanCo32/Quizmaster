@@ -44,9 +44,12 @@ export function HammerHostControl(props: { gameId: string; initial: HostView; it
     const last = sold.at(-1);
     // What can still come up: not sold tonight, and not on an earlier evening unless that is allowed.
     const soldIds = new Set(sold.map((sale) => sale.id));
-    const playedTonight = new Set([...soldIds, open?.id]);
+    // The list was read with the page, so an item that was on the block since then stays in it.
+    const [seen, setSeen] = useState<ReadonlySet<string>>(new Set());
+    const unseen = [...soldIds, ...(open ? [open.id] : [])].filter((id) => !seen.has(id));
+    if (unseen.length) setSeen(new Set([...seen, ...unseen]));
     const catalog = items.filter(
-        (item) => !soldIds.has(item.id) && (settings.repeat || !item.played_at || playedTonight.has(item.id)),
+        (item) => !soldIds.has(item.id) && (settings.repeat || !item.played_at || seen.has(item.id)),
     );
     const left = open?.endsAt && now ? Math.max(0, Math.ceil((open.endsAt - now) / 1000)) : null;
 
@@ -127,7 +130,16 @@ export function HammerHostControl(props: { gameId: string; initial: HostView; it
                                     <button
                                         className="back-link"
                                         type="button"
-                                        onClick={() => void act({ type: "cancel", number: open.number })}
+                                        onClick={() => {
+                                            const cancel = { type: "cancel", number: open.number } as const;
+                                            if (!high) return void act(cancel);
+                                            setAsking({
+                                                title: "Aufruf abbrechen?",
+                                                message: "Die Gebote verfallen, niemand bezahlt.",
+                                                label: "Verwerfen",
+                                                action: cancel,
+                                            });
+                                        }}
                                     >
                                         Abbrechen
                                     </button>
