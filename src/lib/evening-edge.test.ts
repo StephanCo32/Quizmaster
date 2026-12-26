@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { eveningRanking, ranked } from "./evening";
 
 const game = (players: Record<string, number>) => ({
+    kind: "duell" as const,
     title: "Spiel",
     unit: "",
     players: Object.entries(players).map(([name, value]) => ({ name, value })),

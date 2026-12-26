@@ -1,0 +1,21 @@
+/* The end of the evening: a podium on the TV and on every phone. */
+.ceremony { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(8px, 2.4vh, 28px); padding: 3vh 3vw; text-align: center; }
+.ceremony h1 { margin: 0; line-height: 1.15; font-family: var(--font-display); font-size: clamp(28px, 6vh, 72px); }
+.ceremony-podium { display: flex; align-items: flex-end; justify-content: center; gap: clamp(6px, 1.2vw, 20px); width: min(100%, 900px); margin: 0; padding: 0; list-style: none; }
+.ceremony-podium li { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; font-size: clamp(16px, 3.2vh, 36px); overflow-wrap: anywhere; }
+.ceremony-podium li > div { display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 16px 16px 0 0; background: var(--raised); height: 14vh; }
+.ceremony-podium strong { font-family: var(--font-display); font-size: clamp(28px, 6vh, 72px); line-height: 1; }
+.ceremony-podium span { font-size: clamp(13px, 2vh, 22px); }
+.ceremony-place-1 > div { height: 26vh !important; color: var(--on-accent); background: var(--gold) !important; }
+.ceremony-place-2 > div { height: 20vh !important; }
+.ceremony-others, .ceremony-titles { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.ceremony-others li { padding: 4px 12px; border-radius: 999px; background: var(--raised); }
+.ceremony-titles li { display: flex; flex-direction: column; padding: 8px 20px; border: 2px solid var(--accent); border-radius: 16px; font-size: clamp(16px, 2.8vh, 32px); }
+.ceremony-titles span { font-size: 13px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+    .ceremony-podium li, .ceremony-titles, .ceremony-others { animation: duel-in 0.6s ease-out backwards; }
+    .ceremony-place-3 { animation-delay: 0.4s !important; }
+    .ceremony-place-2 { animation-delay: 1.4s !important; }
+    .ceremony-place-1 { animation-delay: 2.4s !important; }
+    .ceremony-titles, .ceremony-others { animation-delay: 3.4s !important; }
+}

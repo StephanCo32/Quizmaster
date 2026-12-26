@@ -4,11 +4,12 @@
 
 1. Host: `/host`, „Neue Lobby“. Die Lobby öffnet sich mit QR-Code; „Anzeige öffnen“ für den Fernseher.
 2. Alle scannen den QR-Code und geben einmal ihren Namen ein.
-3. Spiel wählen: Quizmaster, Duell um die Geld oder Zeitauktion. Handys und Fernseher wechseln mit.
-4. „Spiel wechseln“ (bei Quizmaster „Change game“) führt zurück zur Auswahl. Das letzte Duell und die
-   letzte Zeitauktion lassen sich weiterspielen.
+3. Spiel wählen: Quizmaster, Duell um die Geld, Zeitauktion oder Heiße
+   Leitung. Handys und Fernseher wechseln mit.
+4. „Spiel wechseln“ (bei Quizmaster „Change game“) führt zurück zur Auswahl. Das letzte Duell, die letzte
+   Zeitauktion und die letzte Leitung lassen sich weiterspielen.
 
-Duell und Zeitauktion gehen mit höchstens 8 Spielern. Neue Leute kommen nur dazu, solange der Beitritt
+Duell, Zeitauktion und Heiße Leitung gehen mit höchstens 8 Spielern. Neue Leute kommen nur dazu, solange der Beitritt
 offen ist und noch keine Quizmaster-Runde läuft.
 
 ## Vorbereitung
@@ -95,13 +96,24 @@ Kostenlose Supabase-Projekte werden nach längerer Pause angehalten. Deshalb ruf
 ## Abendwertung
 
 `/host/abend` (auch als Knopf auf der Startseite) zählt alle Spiele der letzten 18 Stunden
-zusammen: Quizmaster-Räume, Duelle und Zeitauktionen (dort zählen die gewonnenen Runden). Für jeden Gegner, den man in einem Spiel hinter sich lässt,
+zusammen: Quizmaster-Räume, Duelle, Zeitauktionen (dort zählen die gewonnenen Runden) und Heiße Leitungen (dort zählt
+das Geld). Für jeden Gegner, den man in einem Spiel hinter sich lässt,
 gibt es einen Punkt. Wer in mehreren Spielen mitmacht, sollte überall denselben Namen verwenden.
 Leg dafür an jedem Abend eine neue Lobby an: Gezählt werden nur Räume, die in diesem Zeitraum
 erstellt wurden, und innerhalb einer Lobby laufen die Punkte von Runde zu Runde weiter.
 
 Den aktuellen Stand zeigen auch die Host-Lobby und das Wartebild der Anzeige („Abendstand“). Ist in der
 Zeitauktion „Rundensieger zeigen“ aus, zählt sie dort erst, wenn sie beendet ist.
+
+**Siegerehrung:** In der Host-Lobby „Siegerehrung zeigen“. Anzeige und Handys zeigen das Podest und
+je einen Champion pro Spiel. Verlangt der Browser für Ton erst einen Klick, erscheint auf der Anzeige
+„Fanfare abspielen“. „Siegerehrung beenden“ führt zurück.
+
+## Wenn etwas gehakt hat
+
+Handys und Anzeige schreiben Abstürze, unbeantwortete Anfragen und Verbindungsabbrüche mit Uhrzeit,
+Seite und Gerätetyp in die Tabelle `client_errors` (ohne Namen oder Eingaben, 30 Tage). Nach dem Abend
+Claude bitten: „Schau ins Fehlerprotokoll.“
 
 ## Zeitauktion
 
@@ -119,3 +131,32 @@ längsten hält; jede und jeder bezahlt die eigene gehaltene Zeit. Am Ende zähl
 Drückt niemand, zählt die Runde nicht. Gleiche Zeit: kein Rundensieger. Gleich viele Siege am Ende:
 gemeinsamer Sieg. Der Host kann eine laufende Runde abbrechen, ein hängendes Handy „Loslassen“, die letzte
 Runde zurücknehmen und Restzeit oder Siege von Hand ändern.
+
+## Heiße Leitung
+
+Die Anrufsendung aus dem Nachtprogramm: Ein Thema („Vogel mit 2 H im Namen“), darunter verdeckte Begriffe
+unter Geldscheinen. Wer eine Idee hat, „ruft an“. Am Ende gewinnt, wer das meiste Spielgeld hat.
+
+1. In der Lobby „Leitung öffnen“, dann „Anzeige öffnen“ und das Fenster auf den Fernseher ziehen.
+2. Thema aussuchen oder „Zufällig“ lassen und „Thema 1 starten“.
+3. Alle drücken auf dem Handy „ANRUFEN!“. Eine halbe Sekunde nach dem ersten Anruf steht die Leitung zu
+   **einer** der anrufenden Personen. Wer in dieser halben Sekunde drückt, hat die gleiche Chance.
+4. Die Person sagt ihre Antwort laut. Du tippst beim passenden Begriff auf „… € an …“: Der Schein klappt
+   weg und das Geld ist gebucht. Passt nichts, „Falsch“ (die Person ist dann gesperrt). „Auflegen ohne Sperre“,
+   wenn jemand versehentlich angerufen hat.
+5. Ein Thema läuft, bis du das nächste startest. Vorher „Alle aufdecken“, wenn alle die Lösung sehen
+   sollen. Der Regler „Sperre nach Falsch“ geht von 0 bis 120 Sekunden (Start: 10) und lässt sich jederzeit
+   verstellen; stellst du ihn herunter, kommen auch schon Gesperrte früher frei.
+6. „Sendung beenden“ zeigt, wer gewonnen hat.
+
+Vertippt? „Zurück“ verdeckt den Begriff wieder und nimmt das Geld zurück. „Thema abbrechen“ zieht alles aus
+diesem Thema wieder ab. Der Stift ändert den Kontostand von Hand; das Personen-Symbol daneben nimmt
+jemanden raus oder holt die Person wieder rein. Unter „Einstellungen“: Geldwerte und ob schon
+gespielte Themen wiederkommen dürfen.
+
+**Themen** verwaltest du unter `/host/leitung` (in der Lobby „Themen verwalten“). 40 sind zum Start dabei.
+Jedes Thema hat bis zu 8 Begriffe, von oben nach unten steigt der Geldwert. Für viele auf einmal:
+„CSV herunterladen“ als Vorlage, in Excel ergänzen (Spalten Thema, Begriff 1 bis 8, Quelle) und die neuen
+Zeilen „CSV importieren“. Importiert wird, was in der Datei steht, auch Themen, die es schon gibt.
+Es zählt nur, was verdeckt auf der Liste steht; ob eine andere richtige Antwort trotzdem Geld bringt,
+entscheidest du (Kontostand von Hand).

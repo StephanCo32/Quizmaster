@@ -1,7 +1,9 @@
 import "server-only";
 import { listGames } from "@/lib/duel/store";
-import type { GameStanding } from "@/lib/evening";
+import { ceremony, type GameStanding } from "@/lib/evening";
+import { partyHost } from "@/lib/party-game/store";
 import { getHostPartySnapshot, listHostParties } from "@/lib/host/parties";
+import { listCallGames } from "@/lib/leitung/store";
 import { listTimeGames } from "@/lib/zeit/store";
 
 // An evening that runs past midnight still counts as one.
@@ -9,10 +11,11 @@ const HOURS = 18;
 
 export async function tonightsGames(hostId: string, { publicOnly = false } = {}): Promise<GameStanding[]> {
     const since = Date.now() - HOURS * 3_600_000;
-    const [parties, duels, auctions] = await Promise.all([
+    const [parties, duels, auctions, lines] = await Promise.all([
         listHostParties(hostId),
         listGames(hostId),
         listTimeGames(hostId),
+        listCallGames(hostId),
     ]);
     const recent = (created: string) => Date.parse(created) >= since;
     const quizzes = await Promise.all(
@@ -25,12 +28,18 @@ export async function tonightsGames(hostId: string, { publicOnly = false } = {})
                 const players = (snapshot?.roster ?? [])
                     .filter((member) => member.access_status === "joined")
                     .map((member) => ({ name: member.nickname, value: member.score }));
-                return { title: `Quizmaster ${party.party_code}`, unit: "Punkte", players };
+                return {
+                    kind: "quizmaster" as const,
+                    title: `Quizmaster ${party.party_code}`,
+                    unit: "Punkte",
+                    players,
+                };
             }),
     );
     const games = duels
         .filter((duel) => recent(duel.created_at) && duel.state.roundNumber > 0)
         .map((duel) => ({
+            kind: "duell" as const,
             title: duel.title,
             unit: "€",
             players: duel.state.players.map((player) => ({ name: player.name, value: player.money + player.stake })),
@@ -39,10 +48,29 @@ export async function tonightsGames(hostId: string, { publicOnly = false } = {})
         .filter((game) => recent(game.created_at) && game.state.history.length > 0)
         .filter((game) => !publicOnly || game.state.showWinner || game.state.finished)
         .map((game) => ({
+            kind: "zeit" as const,
             title: `Zeitauktion: ${game.title}`,
             unit: "gewonnene Runden",
             players: game.state.players.map((player) => ({ name: player.name, value: player.wins })),
         }));
+    const called = lines
+        .filter((game) => recent(game.created_at) && game.state.roundsPlayed > 0)
+        .map((game) => ({
+            kind: "leitung" as const,
+            title: `Heiße Leitung: ${game.title}`,
+            unit: "€",
+            players: game.state.players.filter((p) => !p.out).map((p) => ({ name: p.name, value: p.money })),
+        }));
     // A room in which nobody has scored yet has not been played.
-    return [...quizzes.filter((quiz) => quiz.players.some((player) => player.value > 0)), ...games, ...buzzed];
+    return [
+        ...quizzes.filter((quiz) => quiz.players.some((player) => player.value > 0)),
+        ...games,
+        ...buzzed,
+        ...called,
+    ];
+}
+
+export async function ceremonyFor(partyId: string) {
+    const hostId = await partyHost(partyId);
+    return ceremony(hostId ? await tonightsGames(hostId) : []);
 }

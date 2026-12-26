@@ -1,6 +1,6 @@
 "use client";
 
-import { MonitorUp, UserRoundX } from "lucide-react";
+import { MonitorUp, Trophy, UserRoundX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -49,7 +49,10 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
             setMessage(body.error ?? "Das hat nicht geklappt. Bitte noch einmal.");
             setBusy(false);
         } else if (choice.kind === "quizmaster") router.refresh();
-        else router.push(body.url);
+        else if (choice.kind === "ehrung") {
+            router.refresh();
+            setBusy(false);
+        } else router.push(body.url);
     }
 
     const tooMany = players.length > MAX_PLAYERS;
@@ -64,6 +67,14 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                 <nav className="duel-nav">
                     <button className="back-link" type="button" disabled={!canWrite} onClick={() => void openDisplay()}>
                         <MonitorUp aria-hidden="true" /> Anzeige öffnen
+                    </button>
+                    <button
+                        className="back-link"
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void choose({ kind: "ehrung", show: !game.ceremony })}
+                    >
+                        <Trophy aria-hidden="true" /> {game.ceremony ? "Siegerehrung beenden" : "Siegerehrung zeigen"}
                     </button>
                     <Link className="back-link" href="/host">
                         Alle Lobbys
@@ -218,8 +229,35 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                                 </button>
                             )}
                         </article>
+                        <article className="broadcast-panel duel-form">
+                            <h2>Heiße Leitung</h2>
+                            <p>Begriffe unter Geldscheinen erraten. Wer durchkommt, darf antworten.</p>
+                            <button
+                                className="broadcast-action"
+                                type="button"
+                                disabled={busy || tooMany || players.length < 1}
+                                onClick={() => void choose({ kind: "leitung" })}
+                            >
+                                Leitung öffnen
+                            </button>
+                            {game.callGameId && (
+                                <button
+                                    className="back-link"
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => void choose({ kind: "leitung", resume: true })}
+                                >
+                                    Letzte Leitung weiterspielen
+                                </button>
+                            )}
+                            <Link className="back-link" href="/host/leitung">
+                                Themen verwalten
+                            </Link>
+                        </article>
                         {tooMany && (
-                            <p role="status">Duell und Zeitauktion gehen mit höchstens {MAX_PLAYERS} Spielern.</p>
+                            <p role="status">
+                                Duell, Zeitauktion und Heiße Leitung gehen mit höchstens {MAX_PLAYERS} Spielern.
+                            </p>
                         )}
                     </section>
                 </div>

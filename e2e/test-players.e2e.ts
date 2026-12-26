@@ -44,6 +44,21 @@ test("the test players join a Lobby and play along", async ({ browser }) => {
         await host.screenshot({ path: "test-results/test-players-zeit.png" });
         expect(output).toMatch(/hat [\d.]+ s gehalten/);
 
+        // Heiße Leitung: they call, and one of them gets through.
+        await visit(host, `/host/parties/${party.party_id}`);
+        const line = await host.request.post(`/api/host/parties/${party.party_id}/game`, {
+            data: { kind: "leitung" },
+        });
+        expect(line.ok()).toBe(true);
+        await visit(host, (await line.json()).url);
+        await host.getByRole("button", { name: "Thema 1 starten" }).click();
+        await expect(host.getByText("In der Leitung:")).toBeVisible({ timeout: 40_000 });
+        await visit(host, `/host/parties/${party.party_id}`);
+        const back = await host.request.post(`/api/host/parties/${party.party_id}/game`, {
+            data: { kind: "zeit", resume: true },
+        });
+        await visit(host, (await back.json()).url);
+
         // Stopped and started again, they take up their old seats.
         bots.kill();
         output = "";

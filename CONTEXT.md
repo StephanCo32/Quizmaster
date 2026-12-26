@@ -33,7 +33,7 @@ A short, rotatable public locator for a Party. Knowing it grants no authority by
 _Avoid_: Access token, Game-session code
 
 **Party game**:
-Which of the games (Quizmaster, Duell um die Geld, Zeitauktion) a Party is playing right now. The Players join the Party once; the Host can change the game, and phones and Public overview follow.
+Which of the games (Quizmaster, Duell um die Geld, Zeitauktion, Heiße Leitung) a Party is playing right now. The Players join the Party once; the Host can change the game, and phones and Public overview follow.
 _Avoid_: Mode
 
 **Lobby**:

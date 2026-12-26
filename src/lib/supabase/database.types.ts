@@ -215,10 +215,40 @@ export type TimeGameRow = {
 
 export type PartyGameRow = {
     party_id: string;
-    kind: "quizmaster" | "duell" | "zeit" | null;
+    kind: "quizmaster" | "duell" | "zeit" | "leitung" | null;
     duel_game_id: string | null;
     time_game_id: string | null;
+    call_game_id: string | null;
     revision: number;
+    ceremony: boolean;
+};
+
+export type ClientErrorRow = {
+    id: number;
+    created_at: string;
+    kind: "error" | "request" | "connection";
+    page: string;
+    device: string;
+    message: string;
+};
+
+export type CallTopicRow = {
+    id: string;
+    host_id: string;
+    title: string;
+    terms: string[];
+    source: string;
+    played_at: string | null;
+    created_at: string;
+};
+
+export type CallGameRow = {
+    id: string;
+    host_id: string;
+    title: string;
+    state: import("@/lib/leitung/game").CallState;
+    revision: number;
+    created_at: string;
 };
 
 export type Database = {
@@ -258,6 +288,24 @@ export type Database = {
                 Row: PartyGameRow;
                 Insert: PartyGameRow;
                 Update: Partial<PartyGameRow>;
+                Relationships: [];
+            };
+            client_errors: {
+                Row: ClientErrorRow;
+                Insert: Omit<ClientErrorRow, "id">;
+                Update: never;
+                Relationships: [];
+            };
+            call_topics: {
+                Row: CallTopicRow;
+                Insert: Pick<CallTopicRow, "host_id" | "title" | "terms" | "source">;
+                Update: Partial<Pick<CallTopicRow, "title" | "terms" | "source" | "played_at">>;
+                Relationships: [];
+            };
+            call_games: {
+                Row: CallGameRow;
+                Insert: Pick<CallGameRow, "host_id" | "title" | "state">;
+                Update: Partial<Pick<CallGameRow, "title" | "state" | "revision">>;
                 Relationships: [];
             };
             time_games: {

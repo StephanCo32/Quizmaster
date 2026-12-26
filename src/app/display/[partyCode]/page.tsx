@@ -1,11 +1,15 @@
 import { notFound, redirect } from "next/navigation";
+import { Ceremony } from "@/components/ceremony/ceremony";
+import { ceremonyFor } from "@/lib/evening-store";
 import { DisplayOverview } from "@/components/display/display-overview";
 import { DuelScreenView } from "@/components/duel/duel-screen";
+import { CallScreenView } from "@/components/leitung/screen";
 import { FollowParty } from "@/components/party-game/follow-party";
 import { ZeitScreen } from "@/components/zeit/screen";
 import { getDisplayPartySnapshot, getDisplaySessionId } from "@/lib/display/sessions";
 import { toDuelScreen } from "@/lib/duel/game";
 import { getGame } from "@/lib/duel/store";
+import { firstScreen as firstCallScreen, getCallGame } from "@/lib/leitung/store";
 import { getPartyByCode, getPartyGame } from "@/lib/party-game/store";
 import { screenKey } from "@/lib/party-game/types";
 import { firstScreen, getTimeGame } from "@/lib/zeit/store";
@@ -34,12 +38,27 @@ export default async function DisplayPartyPage({ params }: { params: Promise<{ p
     const follow = (
         <FollowParty partyId={partyId} partyCode={canonicalCode} shown={screenKey(game)} revision={game.revision} />
     );
+    if (game.ceremony)
+        return (
+            <>
+                {follow}
+                <Ceremony data={await ceremonyFor(partyId)} sound />
+            </>
+        );
     const duel = game.kind === "duell" && game.duelGameId ? await getGame(game.duelGameId) : null;
     if (duel)
         return (
             <>
                 {follow}
                 <DuelScreenView gameId={duel.id} initialScreen={toDuelScreen(duel.title, duel.revision, duel.state)} />
+            </>
+        );
+    const calls = game.kind === "leitung" && game.callGameId ? await getCallGame(game.callGameId) : null;
+    if (calls)
+        return (
+            <>
+                {follow}
+                <CallScreenView gameId={calls.id} initial={firstCallScreen(calls)} />
             </>
         );
     const auction = game.kind === "zeit" && game.timeGameId ? await getTimeGame(game.timeGameId) : null;
