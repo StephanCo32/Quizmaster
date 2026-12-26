@@ -4,12 +4,12 @@
 
 1. Host: `/host`, „Neue Lobby“. Die Lobby öffnet sich mit QR-Code; „Anzeige öffnen“ für den Fernseher.
 2. Alle scannen den QR-Code und geben einmal ihren Namen ein.
-3. Spiel wählen: Quizmaster, Duell um die Geld, Zeitauktion oder Heiße
-   Leitung. Handys und Fernseher wechseln mit.
+3. Spiel wählen: Quizmaster, Duell um die Geld, Zeitauktion, Heiße Leitung oder
+   Unter dem Hammer. Handys und Fernseher wechseln mit.
 4. „Spiel wechseln“ (bei Quizmaster „Change game“) führt zurück zur Auswahl. Das letzte Duell, die letzte
-   Zeitauktion und die letzte Leitung lassen sich weiterspielen.
+   Zeitauktion, die letzte Leitung und die letzte Auktion lassen sich weiterspielen.
 
-Duell, Zeitauktion und Heiße Leitung gehen mit höchstens 8 Spielern. Neue Leute kommen nur dazu, solange der Beitritt
+Alle Spiele außer Quizmaster gehen mit höchstens 8 Spielern. Neue Leute kommen nur dazu, solange der Beitritt
 offen ist und noch keine Quizmaster-Runde läuft.
 
 ## Vorbereitung
@@ -96,8 +96,8 @@ Kostenlose Supabase-Projekte werden nach längerer Pause angehalten. Deshalb ruf
 ## Abendwertung
 
 `/host/abend` (auch als Knopf auf der Startseite) zählt alle Spiele der letzten 18 Stunden
-zusammen: Quizmaster-Räume, Duelle, Zeitauktionen (dort zählen die gewonnenen Runden) und Heiße Leitungen (dort zählt
-das Geld). Für jeden Gegner, den man in einem Spiel hinter sich lässt,
+zusammen: Quizmaster-Räume, Duelle, Zeitauktionen (dort zählen die gewonnenen Runden), Heiße Leitungen (dort zählt
+das Geld) und abgerechnete Auktionen (Restgeld plus Wert der Stücke). Für jeden Gegner, den man in einem Spiel hinter sich lässt,
 gibt es einen Punkt. Wer in mehreren Spielen mitmacht, sollte überall denselben Namen verwenden.
 Leg dafür an jedem Abend eine neue Lobby an: Gezählt werden nur Räume, die in diesem Zeitraum
 erstellt wurden, und innerhalb einer Lobby laufen die Punkte von Runde zu Runde weiter.
@@ -165,3 +165,35 @@ Jedes Thema hat bis zu 8 Begriffe, von oben nach unten steigt der Geldwert. Für
 Zeilen „CSV importieren“. Importiert wird, was in der Datei steht, auch Themen, die es schon gibt.
 Es zählt nur, was verdeckt auf der Liste steht; ob eine andere richtige Antwort trotzdem Geld bringt,
 entscheidest du (Kontostand von Hand).
+
+## Unter dem Hammer
+
+Alle bieten mit Spielgeld auf Gegenstände, deren wahren Wert keiner kennt. Am Ende zählt das Restgeld plus
+der wahre Wert aller ersteigerten Stücke.
+
+1. In der Lobby Budget eintragen (Start: 100 €), „Auktion eröffnen“, dann „Anzeige öffnen“ und das Fenster auf
+   den Fernseher ziehen.
+2. Einen Gegenstand aussuchen und „Aufrufen“. Name, Bild, Sterne und Beschreibung sehen alle, den Wert nur du
+   („Werte anzeigen“, Vorsicht, wenn jemand auf deinen Bildschirm schaut).
+3. Alle bieten am Handy: +1 €, +5 €, +10 € oder ein eigener Betrag. Mit dem ersten Gebot läuft der Countdown
+   (Start: 9 Sekunden) und beginnt mit jedem Gebot neu. Läuft er ab, ist verkauft. „Zuschlag jetzt“,
+   „Pause“ und „Abbrechen“ liegen beim Host. Ohne Gebot passiert nichts, bis du abbrichst.
+4. „Zur Abrechnung“: Stück für Stück aufdecken, was bezahlt wurde und was es wert ist. Mit dem letzten Stück
+   steht der Sieger fest.
+
+Vertippt? „Letzten Zuschlag zurücknehmen“ gibt das Geld zurück. Der Stift ändert einen Kontostand, das
+Personen-Symbol nimmt jemanden raus oder holt die Person wieder rein. Unter „Einstellungen“: Budget,
+Countdown, kleinster Schritt und ob früher versteigerte Gegenstände wiederkommen dürfen. Das Geld der anderen
+sehen die Spieler nicht.
+
+**Gegenstände** verwaltest du unter `/host/hammer` (in der Lobby „Gegenstände verwalten“). 19 sind zum Start
+dabei, genug für etwa zwei Abende. Ihre Preise (Stand Dezember 2026) stammen aus Suchergebnissen, die ich
+nicht auf den Seiten selbst geprüft habe; die Sterne und Bewertungszahlen sind für die Show erfunden.
+
+- **Von Hand:** Foto hochladen oder Bild-Link einfügen, Name, Beschreibung, Sterne, Anzahl Bewertungen, Wert
+  und Quelle.
+- **Von Amazon:** Unter „Von Amazon übernehmen“ den Knopf „Zum Hammer“ einmal in die Lesezeichenleiste
+  ziehen. Auf einer Amazon-Produktseite anklicken: Das Formular füllt sich, du prüfst und speicherst. Das geht
+  am Rechner, und wenn Amazon seine Seite umbaut, kann Feld für Feld etwas fehlen.
+- **Viele auf einmal:** „CSV herunterladen“ als Vorlage (Spalten Name, Beschreibung, Sterne, Bewertungen,
+  Wert, Bild-Link, Quelle; nötig sind nur Name und Wert), ergänzen und die neuen Zeilen „CSV importieren“.

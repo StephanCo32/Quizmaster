@@ -3,8 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTicking, useTimeView } from "@/lib/realtime/use-time-view";
 import { callBlock, type PlayerAction, type PlayerView } from "@/lib/leitung/game";
+import { useRefetchAt } from "@/lib/realtime/use-refetch-at";
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
-import { useConnect } from "./use-connect";
 
 type Block = ReturnType<typeof callBlock>;
 
@@ -30,7 +30,7 @@ export function CallPhone({ gameId, seat }: { gameId: string; seat: { token: str
     });
     const [message, setMessage] = useState("");
     const [dialing, setDialing] = useState(false);
-    useConnect(view?.round?.connectAt ?? null, refetch, serverNow);
+    useRefetchAt(view?.round?.connectAt ?? null, refetch, serverNow);
 
     const send = useCallback(
         async (action: PlayerAction) => {

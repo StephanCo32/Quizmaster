@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { Ceremony } from "@/components/ceremony/ceremony";
 import { ceremonyFor } from "@/lib/evening-store";
 import { CallPhone } from "@/components/leitung/phone";
+import { HammerPhone } from "@/components/hammer/phone";
 import { FollowParty } from "@/components/party-game/follow-party";
 import { PlayerLobby } from "@/components/player/player-lobby";
 import { Buzzer } from "@/components/zeit/buzzer";
@@ -35,13 +36,20 @@ export default async function PlayerPartyPage({ params }: { params: Promise<{ pa
             </>
         );
     // Somebody the Host removed stays on the Quizmaster page, which says so.
-    const elsewhere = game.kind === "duell" || game.kind === "zeit" || game.kind === "leitung";
+    const elsewhere = game.kind !== null && game.kind !== "quizmaster";
     const player = elsewhere ? await partyPlayer(partyId, playerId) : null;
     if (player && game.kind === "leitung" && game.callGameId)
         return (
             <>
                 {follow}
                 <CallPhone gameId={game.callGameId} seat={{ token: seatToken(playerId), name: player.name }} />
+            </>
+        );
+    if (player && game.kind === "hammer" && game.hammerGameId)
+        return (
+            <>
+                {follow}
+                <HammerPhone gameId={game.hammerGameId} seat={{ token: seatToken(playerId), name: player.name }} />
             </>
         );
     if (player && game.kind === "zeit" && game.timeGameId)

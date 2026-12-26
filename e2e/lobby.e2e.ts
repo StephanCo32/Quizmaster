@@ -22,7 +22,7 @@ test("one Lobby, three games: phones and TV follow the Host's choice", async ({ 
     // An empty Lobby says why the games cannot start yet.
     await expect(host.getByRole("button", { name: "Duell starten" })).toBeDisabled();
     await expect(host.getByText("Noch 2 Spieler nötig")).toBeVisible();
-    await expect(host.getByText("Noch 1 Spieler nötig")).toHaveCount(2);
+    await expect(host.getByText("Noch 1 Spieler nötig")).toHaveCount(3);
     await host.screenshot({ path: "test-results/lobby-empty.png" });
 
     const tv = await room.open("tv", "tv", account.cookie);

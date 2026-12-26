@@ -5,8 +5,8 @@ import { useTimeView } from "@/lib/realtime/use-time-view";
 import { Confetti } from "@/components/ui/confetti";
 import { ScreenControls } from "@/components/ui/screen-controls";
 import { type CallScreen } from "@/lib/leitung/game";
+import { useRefetchAt } from "@/lib/realtime/use-refetch-at";
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
-import { useConnect } from "./use-connect";
 import { OwnSounds } from "./own-sounds";
 import { useShowSounds } from "./use-show-sounds";
 
@@ -35,7 +35,7 @@ export function CallScreenView({ gameId, initial }: { gameId: string; initial: C
     });
     const screen = view ?? initial;
     const { round, players, finished } = screen;
-    useConnect(round?.connectAt ?? null, refetch, serverNow);
+    useRefetchAt(round?.connectAt ?? null, refetch, serverNow);
     const scale = useStageScale();
     const opened = round?.terms.filter((term) => term.text !== null).length ?? 0;
     const sound = useShowSounds({
