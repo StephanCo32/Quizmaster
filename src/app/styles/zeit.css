@@ -50,9 +50,9 @@
 .lobby-games { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 14px; align-items: stretch; }
 .lobby-games > article { align-content: space-between; }
 .lobby-games > p { grid-column: 1 / -1; }
-/* All five games side by side on a laptop. */
+/* All six games in two rows on a laptop. */
 @media (min-width: 1300px) {
-    .lobby-games { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .lobby-games { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .duel-admin .lobby-games > article { padding: 16px 14px; }
     .duel-admin .lobby-games h2 { font-size: 18px; overflow-wrap: anywhere; hyphens: auto; }
 }

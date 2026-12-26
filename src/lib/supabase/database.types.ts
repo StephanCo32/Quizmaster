@@ -221,6 +221,7 @@ export type PartyGameRow = {
     time_game_id: string | null;
     call_game_id: string | null;
     hammer_game_id: string | null;
+    rank_game_id: string | null;
     revision: number;
     ceremony: boolean;
 };
@@ -276,6 +277,28 @@ export type HammerGameRow = {
     created_at: string;
 };
 
+export type RankListRow = {
+    id: string;
+    host_id: string;
+    title: string;
+    top: string;
+    bottom: string;
+    unit: string;
+    source: string;
+    entries: import("@/lib/rangelei/game").Entry[];
+    played_at: string | null;
+    created_at: string;
+};
+
+export type RankGameRow = {
+    id: string;
+    host_id: string;
+    title: string;
+    state: import("@/lib/rangelei/game").RangeleiState;
+    revision: number;
+    created_at: string;
+};
+
 export type Database = {
     public: {
         Tables: {
@@ -325,6 +348,18 @@ export type Database = {
                 Row: CallTopicRow;
                 Insert: Pick<CallTopicRow, "host_id" | "title" | "terms" | "source">;
                 Update: Partial<Pick<CallTopicRow, "title" | "terms" | "source" | "played_at">>;
+                Relationships: [];
+            };
+            rank_lists: {
+                Row: RankListRow;
+                Insert: Omit<RankListRow, "id" | "played_at" | "created_at">;
+                Update: Partial<Omit<RankListRow, "id" | "host_id" | "created_at">>;
+                Relationships: [];
+            };
+            rank_games: {
+                Row: RankGameRow;
+                Insert: Pick<RankGameRow, "host_id" | "title" | "state">;
+                Update: Partial<Pick<RankGameRow, "title" | "state" | "revision">>;
                 Relationships: [];
             };
             hammer_items: {

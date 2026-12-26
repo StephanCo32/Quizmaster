@@ -30,6 +30,7 @@ export async function getPartyGame(partyId: string): Promise<PartyGame> {
         timeGameId: data?.time_game_id ?? null,
         callGameId: data?.call_game_id ?? null,
         hammerGameId: data?.hammer_game_id ?? null,
+        rankGameId: data?.rank_game_id ?? null,
         ceremony: data?.ceremony ?? false,
     };
 }
@@ -94,7 +95,13 @@ export async function partyPlayer(partyId: string, playerId: string) {
 export async function choosePartyGame(
     partyId: string,
     kind: GameKind | null,
-    ids: { duelGameId?: string; timeGameId?: string; callGameId?: string; hammerGameId?: string } = {},
+    ids: {
+        duelGameId?: string;
+        timeGameId?: string;
+        callGameId?: string;
+        hammerGameId?: string;
+        rankGameId?: string;
+    } = {},
 ) {
     const current = await getPartyGame(partyId);
     const revision = current.revision + 1;
@@ -107,6 +114,7 @@ export async function choosePartyGame(
             time_game_id: ids.timeGameId ?? current.timeGameId,
             call_game_id: ids.callGameId ?? current.callGameId,
             hammer_game_id: ids.hammerGameId ?? current.hammerGameId,
+            rank_game_id: ids.rankGameId ?? current.rankGameId,
             revision,
             ceremony: false,
         });
@@ -125,6 +133,7 @@ export async function setCeremony(partyId: string, ceremony: boolean) {
         time_game_id: current.timeGameId,
         call_game_id: current.callGameId,
         hammer_game_id: current.hammerGameId,
+        rank_game_id: current.rankGameId,
         revision,
         ceremony,
     });
@@ -138,6 +147,7 @@ const GAME_COLUMN = {
     zeit: "time_game_id",
     leitung: "call_game_id",
     hammer: "hammer_game_id",
+    rangelei: "rank_game_id",
 } as const;
 
 export async function partyOfGame(kind: keyof typeof GAME_COLUMN, gameId: string) {

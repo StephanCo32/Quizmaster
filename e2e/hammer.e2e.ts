@@ -30,7 +30,7 @@ async function openAuction(browser: Browser, names: string[]) {
         names.length,
     );
     await host.screenshot({ path: "test-results/hammer-lobby.png", fullPage: true });
-    // All five games and their start buttons fit the Host's laptop.
+    // The games and their start buttons fit the Host's laptop.
     await expect(host.getByRole("button", { name: "Auktion eröffnen" })).toBeInViewport({ ratio: 1 });
     await expect(host.getByRole("link", { name: "Gegenstände verwalten" })).toBeInViewport({ ratio: 1 });
     await host.screenshot({ path: "test-results/hammer-lobby-laptop.png" });

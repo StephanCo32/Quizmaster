@@ -79,6 +79,25 @@ async function ring(player, gameId) {
     if (called.ok) say(player.name, "ruft an");
 }
 
+// Rangelei: whoever is on turn takes any entry, puts it somewhere and locks it.
+async function rank(player, gameId) {
+    const url = `/api/rangelei/play/${gameId}`;
+    if (player.seatedIn !== gameId) {
+        const joined = await player.call(url, { type: "join", name: player.name });
+        if (joined.ok) player.seatedIn = gameId;
+        return;
+    }
+    const { data: view } = await player.call(url);
+    const round = view?.round;
+    if (!round || round.over || round.result || round.turn.locked || round.turn.playerId !== view.you?.id) return;
+    // A moment to think, like everyone else.
+    if (Math.random() > 0.2) return;
+    const entry = pick(round.offered);
+    const slot = Math.floor(Math.random() * (round.places + 1));
+    const sent = await player.call(url, { type: "lock", turn: round.turn.number, entryId: entry.id, slot });
+    if (sent.ok) say(player.name, `setzt "${entry.name}"`);
+}
+
 // Unter dem Hammer: raise now and then, mostly by a little, while the money lasts.
 async function bid(player, gameId) {
     const url = `/api/hammer/play/${gameId}`;
@@ -173,6 +192,7 @@ for (;;) {
             if (kind === "zeit") await buzz(player, gameId);
             if (kind === "leitung") await ring(player, gameId);
             if (kind === "hammer") await bid(player, gameId);
+            if (kind === "rangelei") await rank(player, gameId);
             if (kind === "quizmaster") await quiz(player);
         }
     } catch {
