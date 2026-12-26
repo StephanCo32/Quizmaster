@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
+import { Ceremony } from "@/components/ceremony/ceremony";
+import { ceremonyFor } from "@/lib/evening-store";
 import { FollowParty } from "@/components/party-game/follow-party";
 import { PlayerLobby } from "@/components/player/player-lobby";
 import { Buzzer } from "@/components/zeit/buzzer";
@@ -24,6 +26,13 @@ export default async function PlayerPartyPage({ params }: { params: Promise<{ pa
     const follow = (
         <FollowParty partyId={partyId} partyCode={canonicalCode} shown={screenKey(game)} revision={game.revision} />
     );
+    if (game.ceremony)
+        return (
+            <>
+                {follow}
+                <Ceremony data={await ceremonyFor(partyId)} />
+            </>
+        );
     // Somebody the Host removed stays on the Quizmaster page, which says so.
     const player = game.kind === "duell" || game.kind === "zeit" ? await partyPlayer(partyId, playerId) : null;
     if (player && game.kind === "zeit" && game.timeGameId)

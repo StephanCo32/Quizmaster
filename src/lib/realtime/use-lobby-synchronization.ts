@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useState } from "react";
 import type { RealtimeChannel } from "@supabase/supabase-js";
+import { report } from "@/lib/report/client";
 import { createSupabaseBrowserClient } from "@/lib/supabase/browser";
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
 import { subscribeToLobby, type LobbyChannel, type LobbyConnectionState } from "./lobby-subscription";
@@ -31,7 +32,10 @@ export function useLobbySynchronization(options: {
             isPlayer: options.isPlayer,
             getRevision,
             refetch,
-            onConnectionState: (state) => setConnection({ gameSessionId: options.gameSessionId, state }),
+            onConnectionState: (state) => {
+                if (state === "disconnected") report("connection", "Live-Verbindung getrennt");
+                setConnection({ gameSessionId: options.gameSessionId, state });
+            },
         });
 
         return () => {

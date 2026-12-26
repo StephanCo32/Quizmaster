@@ -74,6 +74,19 @@ test("one Lobby, three games: phones and TV follow the Host's choice", async ({ 
     await expect(standing(tv).getByRole("listitem").first()).toHaveText("Anna 3");
     await tv.screenshot({ path: "test-results/lobby-standing-tv.png" });
     await expectFitsScreen(tv);
+    // The end of the evening: TV and phones show the podium, and it can be taken back.
+    await host.getByRole("button", { name: "Siegerehrung zeigen" }).click();
+    for (const screen of [tv, phones[0]]) {
+        await expect(screen.getByRole("heading", { name: "Anna gewinnt den Abend!" })).toBeVisible();
+        await expect(screen.getByRole("list", { name: "Titel" })).toContainText("Buzzer-Champion");
+    }
+    await tv.waitForTimeout(4500);
+    await tv.screenshot({ path: "test-results/ceremony-tv.png" });
+    await phones[0].screenshot({ path: "test-results/ceremony-phone.png" });
+    await expectFitsScreen(tv);
+    await expectNoSidewaysScroll(...phones);
+    await host.getByRole("button", { name: "Siegerehrung beenden" }).click();
+    await expect(tv.getByRole("heading", { name: "Anna gewinnt den Abend!" })).toBeHidden();
     await host.getByRole("button", { name: "Quizmaster wählen" }).click();
     await expect(host.getByRole("button", { name: "Spiel wechseln" })).toBeVisible();
     await expect(tv.getByRole("heading", { name: "Macht mit" })).toBeVisible();

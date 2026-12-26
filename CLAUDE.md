@@ -22,6 +22,7 @@ How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
 | `src/components/duel/` | Duell: host control, TV screen, question library |
 | `src/components/zeit/`, `src/lib/zeit/` | Zeitauktion: Host control, TV screen, buzzer phone; rules in `game.ts` |
 | `src/lib/duel/game.ts` | All Duell rules as pure functions; the tests sit next to it |
+| `src/lib/report/`, `api/client-errors` | Error log of phones and TV, table `client_errors`; read it when an evening went wrong |
 | `src/lib/realtime/` | How pages notice changes and refetch |
 | `src/app/styles/` | CSS, imported in order by `globals.css`; later files win |
 | `supabase/migrations/` | Schema and the Quizmaster round logic (SQL functions) |

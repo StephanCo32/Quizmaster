@@ -1,6 +1,11 @@
 // One ranking over everything played tonight. Quiz points and Duell money are not comparable,
 // so each game only counts how many opponents somebody left behind.
-export type GameStanding = { title: string; unit: string; players: { name: string; value: number }[] };
+export type GameStanding = {
+    kind: "quizmaster" | "duell" | "zeit";
+    title: string;
+    unit: string;
+    players: { name: string; value: number }[];
+};
 export type EveningRow = { name: string; beaten: number; wins: number; games: number };
 
 export function ranked(players: GameStanding["players"]) {
@@ -24,4 +29,33 @@ export function eveningRanking(games: GameStanding[]): EveningRow[] {
         (left, right) =>
             right.beaten - left.beaten || right.wins - left.wins || left.name.localeCompare(right.name, "de"),
     );
+}
+
+export type CeremonyData = {
+    rows: (EveningRow & { place: number })[];
+    titles: { title: string; names: string[] }[];
+};
+
+const TITLES = { quizmaster: "Wortwitz-Champion", duell: "Geld-Champion", zeit: "Buzzer-Champion" } as const;
+
+export function ceremony(games: GameStanding[]): CeremonyData {
+    const ordered = eveningRanking(games);
+    // Who is level shares a place, and the places after them stay free.
+    const rows = ordered.map((row) => ({
+        ...row,
+        place: ordered.findIndex((other) => other.beaten === row.beaten && other.wins === row.wins) + 1,
+    }));
+    const titles = Object.entries(TITLES).flatMap(([kind, title]) => {
+        const totals = new Map<string, { name: string; value: number }>();
+        for (const player of games.filter((game) => game.kind === kind).flatMap((game) => game.players)) {
+            const key = player.name.trim().toLocaleLowerCase("de");
+            const total = totals.get(key) ?? { name: player.name.trim(), value: 0 };
+            total.value += player.value;
+            totals.set(key, total);
+        }
+        const best = Math.max(0, ...[...totals.values()].map((total) => total.value));
+        const names = [...totals.values()].filter((total) => total.value === best).map((total) => total.name);
+        return best > 0 ? [{ title, names }] : [];
+    });
+    return { rows, titles };
 }

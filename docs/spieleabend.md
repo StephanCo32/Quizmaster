@@ -103,6 +103,16 @@ erstellt wurden, und innerhalb einer Lobby laufen die Punkte von Runde zu Runde 
 Den aktuellen Stand zeigen auch die Host-Lobby und das Wartebild der Anzeige („Abendstand“). Ist in der
 Zeitauktion „Rundensieger zeigen“ aus, zählt sie dort erst, wenn sie beendet ist.
 
+**Siegerehrung:** In der Host-Lobby „Siegerehrung zeigen“. Anzeige und Handys zeigen das Podest und
+je einen Champion pro Spiel. Verlangt der Browser für Ton erst einen Klick, erscheint auf der Anzeige
+„Fanfare abspielen“. „Siegerehrung beenden“ führt zurück.
+
+## Wenn etwas gehakt hat
+
+Handys und Anzeige schreiben Abstürze, unbeantwortete Anfragen und Verbindungsabbrüche mit Uhrzeit,
+Seite und Gerätetyp in die Tabelle `client_errors` (ohne Namen oder Eingaben, 30 Tage). Nach dem Abend
+Claude bitten: „Schau ins Fehlerprotokoll.“
+
 ## Zeitauktion
 
 Alle haben gleich viel Zeit (Standard: 10 Minuten) für 16 Runden. Pro Runde gewinnt, wer den Buzzer am

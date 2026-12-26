@@ -1,4 +1,6 @@
 import { notFound, redirect } from "next/navigation";
+import { Ceremony } from "@/components/ceremony/ceremony";
+import { ceremonyFor } from "@/lib/evening-store";
 import { DisplayOverview } from "@/components/display/display-overview";
 import { DuelScreenView } from "@/components/duel/duel-screen";
 import { FollowParty } from "@/components/party-game/follow-party";
@@ -34,6 +36,13 @@ export default async function DisplayPartyPage({ params }: { params: Promise<{ p
     const follow = (
         <FollowParty partyId={partyId} partyCode={canonicalCode} shown={screenKey(game)} revision={game.revision} />
     );
+    if (game.ceremony)
+        return (
+            <>
+                {follow}
+                <Ceremony data={await ceremonyFor(partyId)} sound />
+            </>
+        );
     const duel = game.kind === "duell" && game.duelGameId ? await getGame(game.duelGameId) : null;
     if (duel)
         return (

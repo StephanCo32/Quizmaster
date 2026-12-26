@@ -28,6 +28,7 @@ export async function getPartyGame(partyId: string): Promise<PartyGame> {
         revision: data?.revision ?? 0,
         duelGameId: data?.duel_game_id ?? null,
         timeGameId: data?.time_game_id ?? null,
+        ceremony: data?.ceremony ?? false,
     };
 }
 
@@ -103,7 +104,24 @@ export async function choosePartyGame(
             duel_game_id: ids.duelGameId ?? current.duelGameId,
             time_game_id: ids.timeGameId ?? current.timeGameId,
             revision,
+            ceremony: false,
         });
+    if (error) fail(error);
+    await publishLobbyInvalidation({ gameSessionId: partyChannel(partyId), revision });
+}
+
+// Which game was being played stays as it is, so ending the ceremony changes nothing else.
+export async function setCeremony(partyId: string, ceremony: boolean) {
+    const current = await getPartyGame(partyId);
+    const revision = current.revision + 1;
+    const { error } = await createSupabaseAdminClient().from("party_games").upsert({
+        party_id: partyId,
+        kind: current.kind,
+        duel_game_id: current.duelGameId,
+        time_game_id: current.timeGameId,
+        revision,
+        ceremony,
+    });
     if (error) fail(error);
     await publishLobbyInvalidation({ gameSessionId: partyChannel(partyId), revision });
 }

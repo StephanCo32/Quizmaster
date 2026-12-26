@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { eveningRanking } from "./evening";
+import { ceremony, eveningRanking } from "./evening";
 
 const game = (players: Record<string, number>) => ({
+    kind: "duell" as const,
     title: "Spiel",
     unit: "",
     players: Object.entries(players).map(([name, value]) => ({ name, value })),
@@ -21,6 +22,21 @@ describe("eveningRanking", () => {
         expect(eveningRanking([game({ Anna: 4, Ben: 4 })]).map((row) => [row.wins, row.beaten])).toEqual([
             [1, 0],
             [1, 0],
+        ]);
+    });
+});
+
+describe("ceremony", () => {
+    it("shares places and names the best of each game", () => {
+        const result = ceremony([game({ Anna: 4, Ben: 4, Cem: 1 }), { ...game({ Cem: 2 }), kind: "zeit" as const }]);
+        expect(result.rows.map((row) => [row.name, row.place])).toEqual([
+            ["Anna", 1],
+            ["Ben", 1],
+            ["Cem", 3],
+        ]);
+        expect(result.titles).toEqual([
+            { title: "Geld-Champion", names: ["Anna", "Ben"] },
+            { title: "Buzzer-Champion", names: ["Cem"] },
         ]);
     });
 });

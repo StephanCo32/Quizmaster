@@ -3,12 +3,13 @@ import { z } from "zod";
 import { repeatedName } from "@/lib/duel/game";
 import { createGame } from "@/lib/duel/store";
 import { getHost } from "@/lib/host/session";
-import { choosePartyGame, getPartyGame, ownsParty, partyPlayers, seatToken } from "@/lib/party-game/store";
+import { choosePartyGame, getPartyGame, ownsParty, partyPlayers, seatToken, setCeremony } from "@/lib/party-game/store";
 import { applyPlayerAction, DEFAULT_MINUTES, DEFAULT_ROUNDS, MAX_PLAYERS } from "@/lib/zeit/game";
 import { changeTimeGame, createTimeGame } from "@/lib/zeit/store";
 
 const schema = z.discriminatedUnion("kind", [
     z.object({ kind: z.null() }),
+    z.object({ kind: z.literal("ehrung"), show: z.boolean() }),
     z.object({ kind: z.literal("quizmaster") }),
     // resume: take up the last game of this kind instead of starting a new one.
     z.object({
@@ -37,6 +38,10 @@ export async function POST(request: Request, context: { params: Promise<{ partyI
     const choice = parsed.data;
     const id = partyId.data;
 
+    if (choice.kind === "ehrung") {
+        await setCeremony(id, choice.show);
+        return NextResponse.json({ url: `/host/parties/${id}` });
+    }
     if (choice.kind === null || choice.kind === "quizmaster") {
         await choosePartyGame(id, choice.kind);
         return NextResponse.json({ url: `/host/parties/${id}` });

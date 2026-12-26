@@ -219,6 +219,16 @@ export type PartyGameRow = {
     duel_game_id: string | null;
     time_game_id: string | null;
     revision: number;
+    ceremony: boolean;
+};
+
+export type ClientErrorRow = {
+    id: number;
+    created_at: string;
+    kind: "error" | "request" | "connection";
+    page: string;
+    device: string;
+    message: string;
 };
 
 export type Database = {
@@ -258,6 +268,12 @@ export type Database = {
                 Row: PartyGameRow;
                 Insert: PartyGameRow;
                 Update: Partial<PartyGameRow>;
+                Relationships: [];
+            };
+            client_errors: {
+                Row: ClientErrorRow;
+                Insert: Omit<ClientErrorRow, "id">;
+                Update: never;
                 Relationships: [];
             };
             time_games: {
