@@ -5,9 +5,10 @@ import { useTimeView } from "@/components/zeit/use-time-view";
 import { Confetti } from "@/components/ui/confetti";
 import { ScreenControls } from "@/components/ui/screen-controls";
 import { type CallScreen } from "@/lib/leitung/game";
-import { useGameSounds } from "@/lib/ui/use-game-sounds";
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
 import { useConnect } from "./use-connect";
+import { OwnSounds } from "./own-sounds";
+import { useShowSounds } from "./use-show-sounds";
 
 const NOTES = [5, 10, 20, 50, 100, 200];
 // Other values wear the colour of the next note up.
@@ -37,7 +38,15 @@ export function CallScreenView({ gameId, initial }: { gameId: string; initial: C
     useConnect(round?.connectAt ?? null, refetch, serverNow);
     const scale = useStageScale();
     const opened = round?.terms.filter((term) => term.text !== null).length ?? 0;
-    const sound = useGameSounds(null, finished, (round?.lineNo ?? 0) + opened);
+    const sound = useShowSounds({
+        topic: round?.number ?? 0,
+        call: round?.lineNo ?? 0,
+        right: round?.terms.filter((term) => term.winner !== null).length ?? 0,
+        wrong: round?.wrong ?? 0,
+        hint: round?.terms.map((term) => term.hint ?? "").join("").length ?? 0,
+        end: finished ? 1 : 0,
+    });
+    const [choosing, setChoosing] = useState(false);
 
     const title = finished ? "Endstand" : (round?.topic ?? "Gleich geht’s los!");
     const ranking = [...players].sort((a, b) => b.money - a.money);
@@ -83,10 +92,20 @@ export function CallScreenView({ gameId, initial }: { gameId: string; initial: C
                                             {term.value} €
                                         </small>
                                     </span>
-                                    <span className={`hl-note n${noteOf(term.value)}`} aria-hidden="true">
-                                        <i>SPIELGELD</i>
-                                        <b>{term.value} €</b>
-                                        <i>SPIELGELD</i>
+                                    <span className={`hl-note n${noteOf(term.value)}`} aria-hidden={!term.hint}>
+                                        {term.hint ? (
+                                            <>
+                                                <i>TIPP</i>
+                                                <b className="hl-hint">{term.hint}</b>
+                                                <i>{term.value} €</i>
+                                            </>
+                                        ) : (
+                                            <>
+                                                <i>SPIELGELD</i>
+                                                <b>{term.value} €</b>
+                                                <i>SPIELGELD</i>
+                                            </>
+                                        )}
                                     </span>
                                 </span>
                             </li>
@@ -171,8 +190,12 @@ export function CallScreenView({ gameId, initial }: { gameId: string; initial: C
                         sound={sound}
                         labels={{ soundOn: "Ton an", soundOff: "Ton aus", fullscreen: "Vollbild" }}
                     />
+                    <button className="hl-own" type="button" onClick={() => setChoosing(true)}>
+                        Eigene Töne
+                    </button>
                 </div>
             </div>
+            {choosing && <OwnSounds onClose={() => setChoosing(false)} />}
         </main>
     );
 }

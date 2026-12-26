@@ -377,6 +377,32 @@
 .hl-controls:focus-within {
     opacity: 1;
 }
+.hl-note b.hl-hint {
+    font-size: 32px;
+    white-space: pre;
+}
+.hl-own {
+    margin-left: 6px;
+    padding: 4px 10px;
+    border: 1px solid #ffd23f;
+    border-radius: 99px;
+    background: none;
+    color: #ffe98a;
+    font: inherit;
+    font-size: 11px;
+    text-transform: uppercase;
+}
+.hl-own-list {
+    display: grid;
+    gap: 0.75rem;
+}
+.hl-own-list div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
 @keyframes hl-spin {
     to {
         transform: rotate(360deg);

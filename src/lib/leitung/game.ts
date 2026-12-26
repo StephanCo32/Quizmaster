@@ -9,7 +9,7 @@ export const MAX_LOCK_SECONDS = 120;
 export const DEFAULT_SETTINGS = { lockSeconds: 10, values: [5, 10, 20, 50, 100, 200], repeat: false };
 
 export type CallPlayer = { id: string; name: string; token: string; money: number; out: boolean };
-export type Term = { text: string; value: number; open: boolean; winnerId: string | null };
+export type Term = { text: string; value: number; open: boolean; winnerId: string | null; hint?: number };
 export type Settings = typeof DEFAULT_SETTINGS;
 export type CallState = {
     settings: Settings;
@@ -53,6 +53,8 @@ export const hostActionSchema = z.discriminatedUnion("type", [
     z.object({ type: z.literal("hang-up"), call: z.number().int() }),
     z.object({ type: z.literal("open"), index }),
     z.object({ type: z.literal("cover"), index }),
+    // letters: how many are shown afterwards, so that a double tap gives one.
+    z.object({ type: z.literal("hint"), index, letters: z.number().int().min(1).max(29) }),
     z.object({ type: z.literal("pause"), paused: z.boolean() }),
     z.object({ type: z.literal("end-round") }),
     z.object({ type: z.literal("cancel-round") }),
@@ -217,6 +219,14 @@ export function applyHostAction(before: CallState, action: HostAction, now: numb
                 { terms, over: false },
             );
         }
+        case "hint": {
+            const term = round.terms[action.index];
+            if (!term || term.open || action.letters >= term.text.length || (term.hint ?? 0) >= action.letters)
+                return state;
+            return withRound(state, {
+                terms: round.terms.map((item, i) => (i === action.index ? { ...item, hint: action.letters } : item)),
+            });
+        }
         case "pause":
             return withRound(state, action.paused ? { paused: true, calls: [], connectAt: null } : { paused: false });
         case "end-round":
@@ -278,7 +288,11 @@ const namesOf = (state: CallState) => new Map(state.players.map((player) => [pla
 const scores = (state: CallState) =>
     state.players.filter((p) => !p.out).map(({ id, name, money }) => ({ id, name, money }));
 
-// The TV: a covered word is never sent.
+// The first letters, and one line for every other; spaces and hyphens stay.
+export const hintOf = (text: string, letters: number) =>
+    [...text].map((char, i) => (i < letters || char === " " || char === "-" ? char : "_")).join("\u2009");
+
+// The TV: a covered word is never sent, only the letters the Host gave away.
 export function toCallScreen(title: string, revision: number, before: CallState, now: number) {
     const state = settle(before, now);
     const names = namesOf(state);
@@ -295,6 +309,7 @@ export function toCallScreen(title: string, revision: number, before: CallState,
             terms: round.terms.map((term) => ({
                 value: term.value,
                 text: term.open ? term.text : null,
+                hint: !term.open && term.hint ? hintOf(term.text, term.hint) : null,
                 winner: term.winnerId ? (names.get(term.winnerId) ?? null) : null,
             })),
             paused: round.paused,

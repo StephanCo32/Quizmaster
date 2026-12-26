@@ -169,6 +169,23 @@ export function CallHostControl(props: { gameId: string; initial: HostView; topi
                                     <li key={i} className={term.open ? "open" : undefined}>
                                         <span>{term.text}</span>
                                         <span>
+                                            {!term.open && (
+                                                <button
+                                                    className="back-link"
+                                                    type="button"
+                                                    aria-label={`Tipp für ${term.text}`}
+                                                    disabled={(term.hint ?? 0) >= term.text.length - 1}
+                                                    onClick={() =>
+                                                        void act({
+                                                            type: "hint",
+                                                            index: i,
+                                                            letters: (term.hint ?? 0) + 1,
+                                                        })
+                                                    }
+                                                >
+                                                    Tipp{term.hint ? ` (${term.hint})` : ""}
+                                                </button>
+                                            )}
                                             {term.open ? (
                                                 <>
                                                     <small>{nameOf(term.winnerId) ?? "aufgedeckt"}</small>
