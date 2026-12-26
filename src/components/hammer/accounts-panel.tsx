@@ -97,7 +97,7 @@ function SettingsForm({ settings, onSave }: { settings: Settings; onSave: (setti
             >
                 <div className="duel-form-row">
                     <label>
-                        Budget in €
+                        Startgeld in €
                         <input
                             required
                             type="number"

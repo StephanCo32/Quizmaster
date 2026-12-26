@@ -75,15 +75,15 @@ Die Spieler brauchen nur Stift, Zettel oder Tafel und Spielgeld. Kein Handy.
    Spielerfeld an.
 2. „Anzeige öffnen“ und das Fenster auf den Fernseher ziehen.
 3. Pro Frage:
-   - Frage auswählen und „Frage zeigen“, bei Bedarf „Von allen einziehen“ (Grundeinsatz).
-   - Schreibzeit starten (30, 60 oder 90 Sekunden).
-   - Hinweise einzeln zeigen und dazwischen setzen lassen: Mitgehen, Chips, All-in, Aufgeben.
-   - „Antwort aufdecken“, dann die Schätzungen in die Felder der Spieler tippen. Wer am nächsten
-     liegt, ist für den Topf schon ausgewählt.
-   - Tippst du mehr ein, als jemand hat, wird vor dem All-in nachgefragt.
-   - Side-Pot: Wer All-in ist, gewinnt von jedem höchstens so viel, wie er selbst gesetzt hat. Bleibt
-     etwas im Topf, tippst du dafür den nächsten Gewinner an. Kann es nur noch einer bekommen,
-     geht es automatisch an ihn.
+    - Frage auswählen und „Frage zeigen“, bei Bedarf „Von allen einziehen“ (Grundeinsatz).
+    - Schreibzeit starten (30, 60 oder 90 Sekunden).
+    - Hinweise einzeln zeigen und dazwischen setzen lassen: Mitgehen, Chips, All-in, Aufgeben.
+    - „Antwort aufdecken“, dann die Schätzungen in die Felder der Spieler tippen. Wer am nächsten
+      liegt, ist für den Topf schon ausgewählt.
+    - Tippst du mehr ein, als jemand hat, wird vor dem All-in nachgefragt.
+    - Side-Pot: Wer All-in ist, gewinnt von jedem höchstens so viel, wie er selbst gesetzt hat. Bleibt
+      etwas im Topf, tippst du dafür den nächsten Gewinner an. Kann es nur noch einer bekommen,
+      geht es automatisch an ihn.
 4. „Spiel beenden“ zeigt die Siegertafel.
 
 Vertippt? „Rückgängig“ nimmt Schritt für Schritt zurück. Ein Klick auf den Kontostand korrigiert ihn.
@@ -172,7 +172,7 @@ entscheidest du (Kontostand von Hand).
 Alle bieten mit Spielgeld auf Gegenstände, deren wahren Wert keiner kennt. Am Ende zählt das Restgeld plus
 der wahre Wert aller ersteigerten Stücke.
 
-1. In der Lobby Budget eintragen (Start: 100 €), „Auktion eröffnen“, dann „Anzeige öffnen“ und das Fenster auf
+1. In der Lobby das Startgeld eintragen (voreingestellt: 1.000 €), „Auktion eröffnen“, dann „Anzeige öffnen“ und das Fenster auf
    den Fernseher ziehen.
 2. Einen Gegenstand aussuchen und „Aufrufen“. Name, Bild, Sterne und Beschreibung sehen alle, den Wert nur du
    („Werte anzeigen“, Vorsicht, wenn jemand auf deinen Bildschirm schaut).
@@ -183,7 +183,7 @@ der wahre Wert aller ersteigerten Stücke.
    steht der Sieger fest.
 
 Vertippt? „Letzten Zuschlag zurücknehmen“ gibt das Geld zurück. Der Stift ändert einen Kontostand, das
-Personen-Symbol nimmt jemanden raus oder holt die Person wieder rein. Unter „Einstellungen“: Budget,
+Personen-Symbol nimmt jemanden raus oder holt die Person wieder rein. Unter „Einstellungen“: Startgeld,
 Countdown, kleinster Schritt und ob früher versteigerte Gegenstände wiederkommen dürfen. Das Geld der anderen
 sehen die Spieler nicht.
 

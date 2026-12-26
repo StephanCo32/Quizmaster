@@ -271,7 +271,7 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                             <h2>Unter dem Hammer</h2>
                             <p>Auf Gegenstände bieten, deren wahren Wert keiner kennt.</p>
                             <label>
-                                Budget in €
+                                Startgeld in €
                                 <input
                                     type="number"
                                     min={1}

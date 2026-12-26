@@ -5,7 +5,7 @@ import { z } from "zod";
 
 export const MAX_PLAYERS = 8;
 export const MAX_MONEY = 10_000_000;
-export const DEFAULT_SETTINGS = { startMoney: 100, seconds: 9, step: 1, repeat: false };
+export const DEFAULT_SETTINGS = { startMoney: 1000, seconds: 9, step: 1, repeat: false };
 
 export type Settings = typeof DEFAULT_SETTINGS;
 export type Player = { id: string; name: string; token: string; money: number; out: boolean };
