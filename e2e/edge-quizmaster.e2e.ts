@@ -143,12 +143,14 @@ test("the Host opens the display from the control view and stays signed in", asy
     const room = createRoom(browser);
     const { host, party } = await openParty(room, await createHost({ contentAdmin: true }));
 
+    // A browser that refuses every tab a script opens still follows the link.
+    await host.evaluate(() => (window.open = () => null));
     const opened = host.waitForEvent("popup");
-    await host.getByRole("button", { name: "Anzeige öffnen" }).click();
+    await host.getByRole("link", { name: "Anzeige öffnen" }).click();
     const display = await opened;
     await display.waitForURL(`**/display/${party.party_code}`);
     await expect(display.getByRole("heading", { name: "Macht mit" })).toBeVisible();
 
     await host.reload();
-    await expect(host.getByRole("button", { name: "Anzeige öffnen" })).toBeVisible();
+    await expect(host.getByRole("link", { name: "Anzeige öffnen" })).toBeVisible();
 });

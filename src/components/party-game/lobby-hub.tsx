@@ -1,9 +1,10 @@
 "use client";
 
-import { MonitorUp, Trophy, UserRoundX } from "lucide-react";
+import { Trophy, UserRoundX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { DisplayLink } from "@/components/host/party/display-link";
 import type { HostParty } from "@/components/host/party/use-host-party";
 import { JoinQr } from "@/components/ui/join-qr";
 import { EveningStanding } from "./evening-standing";
@@ -14,7 +15,7 @@ import { DEFAULT_MINUTES, DEFAULT_ROUNDS, MAX_PLAYERS } from "@/lib/zeit/game";
 // The Host's Lobby: who is there, and which of the games comes now.
 export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
     const router = useRouter();
-    const { party, roster, joiningOpen, canWrite, refresh, command, openDisplay, error } = host;
+    const { party, roster, joiningOpen, canWrite, refresh, command, error } = host;
     const players = roster.filter((member) => member.access_status === "joined");
     const [rounds, setRounds] = useState(String(DEFAULT_ROUNDS));
     const [minutes, setMinutes] = useState(String(DEFAULT_MINUTES));
@@ -56,6 +57,13 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
     }
 
     const tooMany = players.length > MAX_PLAYERS;
+    // Says why a start button is grey.
+    const missing = (needed: number) =>
+        players.length < needed && (
+            <p className="lobby-missing">
+                {needed - players.length === 1 ? "Noch 1 Spieler nötig" : `Noch ${needed} Spieler nötig`}
+            </p>
+        );
 
     return (
         <main className="broadcast-shell duel-admin lobby-hub" lang="de">
@@ -65,9 +73,7 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                     <span>Lobby {party.party_code}</span>
                 </Link>
                 <nav className="duel-nav">
-                    <button className="back-link" type="button" disabled={!canWrite} onClick={() => void openDisplay()}>
-                        <MonitorUp aria-hidden="true" /> Anzeige öffnen
-                    </button>
+                    <DisplayLink partyId={party.party_id} />
                     <button
                         className="back-link"
                         type="button"
@@ -174,6 +180,7 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                             >
                                 Duell starten
                             </button>
+                            {missing(2)}
                             {game.duelGameId && (
                                 <button
                                     className="back-link"
@@ -218,6 +225,7 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                             >
                                 Zeitauktion starten
                             </button>
+                            {missing(1)}
                             {game.timeGameId && (
                                 <button
                                     className="back-link"
@@ -240,6 +248,7 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                             >
                                 Leitung öffnen
                             </button>
+                            {missing(1)}
                             {game.callGameId && (
                                 <button
                                     className="back-link"

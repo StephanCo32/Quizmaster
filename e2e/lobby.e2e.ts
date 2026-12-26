@@ -19,6 +19,11 @@ test("one Lobby, three games: phones and TV follow the Host's choice", async ({ 
     const party = { party_id, party_code: title.split(" ")[1] };
     // The Lobby opens by itself.
     await expect(host.getByRole("img", { name: /QR-Code zum Beitreten/ })).toBeVisible();
+    // An empty Lobby says why the games cannot start yet.
+    await expect(host.getByRole("button", { name: "Duell starten" })).toBeDisabled();
+    await expect(host.getByText("Noch 2 Spieler nötig")).toBeVisible();
+    await expect(host.getByText("Noch 1 Spieler nötig")).toHaveCount(2);
+    await host.screenshot({ path: "test-results/lobby-empty.png" });
 
     const tv = await room.open("tv", "tv", account.cookie);
     const paired = await tv.request.post("/api/display/session", {
@@ -31,6 +36,7 @@ test("one Lobby, three games: phones and TV follow the Host's choice", async ({ 
     for (const name of ["Anna", "Ben", "Carla"]) phones.push(await join(room, party.party_code, name));
     const inLobby = host.getByRole("list", { name: "Spieler in der Lobby" }).getByRole("listitem");
     await expect(inLobby).toHaveCount(3);
+    await expect(host.getByText(/Spieler nötig/)).toHaveCount(0);
     await expect(host.getByRole("button", { name: "Zeitauktion starten" })).toBeInViewport();
     await host.screenshot({ path: "test-results/lobby-host.png" });
 
