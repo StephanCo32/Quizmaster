@@ -22,7 +22,11 @@ Local (`supabase/config.toml`) and Production (`supabase/config.production.toml`
 
 ### Supabase CLI
 
-The "local/development" Supabase project is hosted on supabase.com (see `scripts/setup-development.sh`), not a local Docker stack. Never run `npx supabase` commands that assume a local instance (`start`, `stop`, `status`, `test db --local`, `db reset`); they will fail or target the wrong thing. Verify SQL migrations by careful reading instead, and leave running them against the hosted project (`--linked` commands) to the user or CI.
+Read `CLAUDE.md` first; it says where things are and how to check a change. There are two ways to
+develop (see `README.md`): with Docker, a local Supabase (`npx supabase start`, as CI does), and
+without Docker, a hosted Development project (`scripts/setup-development.sh`). Without Docker, do not
+run commands that assume a local instance (`start`, `stop`, `status`, `test db --local`, `db reset`);
+leave the database checks to CI. Never link or change the Production project from a checkout.
 
 ### Git workflow
 

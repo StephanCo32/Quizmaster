@@ -1,7 +1,9 @@
+import type { GameKind } from "@/lib/party-game/types";
+
 // One ranking over everything played tonight. Quiz points and Duell money are not comparable,
 // so each game only counts how many opponents somebody left behind.
 export type GameStanding = {
-    kind: "quizmaster" | "duell" | "zeit" | "leitung";
+    kind: GameKind;
     title: string;
     unit: string;
     players: { name: string; value: number }[];

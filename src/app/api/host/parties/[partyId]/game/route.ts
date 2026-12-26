@@ -6,6 +6,7 @@ import { getHost } from "@/lib/host/session";
 import { applyPlayerAction as seatCaller } from "@/lib/leitung/game";
 import { changeCallGame, createCallGame } from "@/lib/leitung/store";
 import { choosePartyGame, getPartyGame, ownsParty, partyPlayers, seatToken, setCeremony } from "@/lib/party-game/store";
+import { gameIdOf } from "@/lib/party-game/types";
 import { applyPlayerAction, DEFAULT_MINUTES, DEFAULT_ROUNDS, MAX_PLAYERS } from "@/lib/zeit/game";
 import { changeTimeGame, createTimeGame } from "@/lib/zeit/store";
 
@@ -50,7 +51,7 @@ export async function POST(request: Request, context: { params: Promise<{ partyI
         return NextResponse.json({ url: `/host/parties/${id}` });
     }
     const last = await getPartyGame(id);
-    const lastId = { duell: last.duelGameId, zeit: last.timeGameId, leitung: last.callGameId }[choice.kind];
+    const lastId = gameIdOf(last, choice.kind);
     if (choice.resume && lastId) {
         await choosePartyGame(id, choice.kind);
         return NextResponse.json({ url: `/host/${choice.kind}/${lastId}` });

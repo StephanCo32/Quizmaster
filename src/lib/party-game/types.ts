@@ -11,14 +11,20 @@ export type PartyGame = {
     callGameId: string | null;
 };
 
+export const GAME_NAMES: Record<GameKind, string> = {
+    quizmaster: "Quizmaster",
+    duell: "Duell um die Geld",
+    zeit: "Zeitauktion",
+    leitung: "Heiße Leitung",
+};
+
+// Quizmaster lives in the Party itself; every other game has its own record.
+export const gameIdOf = (game: PartyGame, kind: Exclude<GameKind, "quizmaster">) =>
+    ({ duell: game.duelGameId, zeit: game.timeGameId, leitung: game.callGameId })[kind];
+
 // What a screen shows; when this changes, it has to load another page.
-export const screenKey = (game: PartyGame) =>
-    game.ceremony
-        ? "ehrung"
-        : game.kind === "duell"
-          ? `duell:${game.duelGameId}`
-          : game.kind === "zeit"
-            ? `zeit:${game.timeGameId}`
-            : game.kind === "leitung"
-              ? `leitung:${game.callGameId}`
-              : "quizmaster";
+export const screenKey = (game: PartyGame) => {
+    if (game.ceremony) return "ehrung";
+    if (!game.kind || game.kind === "quizmaster") return "quizmaster";
+    return `${game.kind}:${gameIdOf(game, game.kind)}`;
+};

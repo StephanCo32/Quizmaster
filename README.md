@@ -1,12 +1,13 @@
 # Quizmaster
 
-Real-time party games for people sharing the same room. This baseline exposes
-the Host, Player, and Public display route shells and verifies Supabase
-connectivity through a public health endpoint.
+Four party games for people sharing the same room: Quizmaster (picture captions), Duell um die
+Geld (estimating and betting), Zeitauktion (holding a buzzer) and Heiße Leitung (guessing hidden
+words in a mock TV phone-in show). A Host runs the evening on a laptop, a shared screen shows it
+and the Players join on their phones. The interface is German.
 
 How to run an evening with friends: [docs/spieleabend.md](docs/spieleabend.md) (German).
 
-The end-to-end tests that play both games are described in [docs/e2e.md](docs/e2e.md).
+The end-to-end tests that play all four games are described in [docs/e2e.md](docs/e2e.md).
 
 ## Local development
 
@@ -54,10 +55,12 @@ Copy the local API URL, publishable key, and service-role key printed by
 
 Application routes:
 
-- `/host`: Host dashboard shell
-- `/play`: mobile Player shell
-- `/display`: Public display shell
+- `/host`: the Host's Lobbies and the question and topic libraries
+- `/play`, `/join/CODE`: the Players' phones
+- `/display`: the shared screen
 - `/api/health`: application and Supabase connectivity
+
+Where the code lives is listed in [CLAUDE.md](CLAUDE.md).
 
 ## Allein ausprobieren
 
@@ -78,7 +81,8 @@ alles ein. Läuft nur gegen `localhost`, nie gegen die Live-Seite.
 npm run check
 ```
 
-CI runs the same checks and validates all migrations against local Supabase.
+`check` needs the local Supabase. CI runs the same checks, the end-to-end tests and all migrations
+against a local Supabase.
 
 ## Production release
 

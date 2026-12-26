@@ -7,7 +7,7 @@ import { DialogFrame } from "@/components/ui/dialog-frame";
 import { QrCode } from "@/components/ui/join-qr";
 import { formatTime, GRACE_MS, MAX_PLAYERS, type HostAction, type HostView } from "@/lib/zeit/game";
 import { Clock } from "./clock";
-import { useTicking, useTimeView } from "./use-time-view";
+import { useTicking, useTimeView } from "@/lib/realtime/use-time-view";
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
 
 type Player = HostView["players"][number];

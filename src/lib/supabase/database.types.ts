@@ -1,5 +1,6 @@
 import type { DuelState } from "@/lib/duel/game";
 import type { TimeState } from "@/lib/zeit/game";
+import type { GameKind } from "@/lib/party-game/types";
 export type PartyProjection = {
     party_id: string;
     party_code: string;
@@ -215,7 +216,7 @@ export type TimeGameRow = {
 
 export type PartyGameRow = {
     party_id: string;
-    kind: "quizmaster" | "duell" | "zeit" | "leitung" | null;
+    kind: GameKind | null;
     duel_game_id: string | null;
     time_game_id: string | null;
     call_game_id: string | null;
