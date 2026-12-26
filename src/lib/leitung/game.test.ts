@@ -133,6 +133,15 @@ describe("Heiße Leitung", () => {
         expect(state.players.map((p) => p.token)).toEqual(["new-phone", "Ben"]);
     });
 
+    it("gives away one letter per tap and never the word", () => {
+        let state = host(started(), { type: "hint", index: 1, letters: 1 }, 2000);
+        state = host(state, { type: "hint", index: 1, letters: 1 }, 2001);
+        const term = toCallScreen("t", 1, state, 2002).round!.terms[1];
+        expect([term.hint, term.text]).toEqual(["H" + "\u2009_".repeat(6), null]);
+        // The last letter stays hidden.
+        expect(host(state, { type: "hint", index: 1, letters: 7 }, 2003).round!.terms[1].hint).toBe(1);
+    });
+
     it("seats no more than eight", () => {
         const state = started(["a", "b", "c", "d", "e", "f", "g", "h"]);
         expect(() => player(state, "i", { type: "join", name: "i" }, 0)).toThrow("voll");

@@ -70,6 +70,28 @@ test("eight Players play Heiße Leitung", async ({ browser }) => {
     await phones[0].screenshot({ path: "test-results/leitung-phone.png" });
 
     // Everybody calls at once; exactly one gets through.
+    // A tip shows the first letter and keeps the rest.
+    await host.getByRole("button", { name: "Tipp für Habicht" }).click();
+    await expect(tv.locator(".hl-hint")).toHaveText(/^H(\s_){6}$/);
+    expect(await tv.content()).not.toContain("Habicht");
+
+    // The Host's own sound files stay in the TV's browser.
+    await tv.getByRole("button", { name: "Eigene Töne" }).click();
+    await tv
+        .getByLabel("Richtig")
+        .setInputFiles({ name: "kasse.wav", mimeType: "audio/wav", buffer: Buffer.from("keine echte Datei") });
+    await expect(tv.getByRole("dialog").getByText("kasse.wav")).toBeVisible();
+    await tv.screenshot({ path: "test-results/leitung-tv-sounds.png" });
+    await tv.reload({ waitUntil: "networkidle" });
+    await tv.getByRole("button", { name: "Eigene Töne" }).click();
+    await expect(tv.getByRole("dialog").getByText("kasse.wav")).toBeVisible();
+    await tv.getByRole("button", { name: "Schließen" }).click();
+    // A broken file must not break the show: the built-in sound takes over.
+    await tv
+        .getByRole("button", { name: "Ton an" })
+        .or(tv.getByRole("button", { name: "Ton aus" }))
+        .click();
+
     // Forced: with half a second to connect, a slow one may already see a taken line.
     await Promise.all(phones.map((phone) => callButton(phone).click({ force: true })));
     const first = await connected(phones);

@@ -147,12 +147,17 @@ unter Geldscheinen. Wer eine Idee hat, „ruft an“. Am Ende gewinnt, wer das m
 5. Ein Thema läuft, bis du das nächste startest. Vorher „Alle aufdecken“, wenn alle die Lösung sehen
    sollen. Der Regler „Sperre nach Falsch“ geht von 0 bis 120 Sekunden (Start: 10) und lässt sich jederzeit
    verstellen; stellst du ihn herunter, kommen auch schon Gesperrte früher frei.
+   Hängt ein Begriff, zeigt „Tipp“ daneben jedes Mal einen weiteren Buchstaben („H _ _ _ _ _ _“).
 6. „Sendung beenden“ zeigt, wer gewonnen hat.
 
 Vertippt? „Zurück“ verdeckt den Begriff wieder und nimmt das Geld zurück. „Thema abbrechen“ zieht alles aus
 diesem Thema wieder ab. Der Stift ändert den Kontostand von Hand; das Personen-Symbol daneben nimmt
 jemanden raus oder holt die Person wieder rein. Unter „Einstellungen“: Geldwerte und ob schon
 gespielte Themen wiederkommen dürfen.
+
+**Töne:** Auf der Anzeige „Ton an“ klicken. Es klingelt, die Kasse klingelt, bei „Falsch“ brummt es.
+Unter „Eigene Töne“ wählst du für jeden Moment eigene Audiodateien (bei mehreren wird zufällig eine
+gespielt). Sie bleiben nur im Browser des Fernsehers, also dort einmal einrichten.
 
 **Themen** verwaltest du unter `/host/leitung` (in der Lobby „Themen verwalten“). 40 sind zum Start dabei.
 Jedes Thema hat bis zu 8 Begriffe, von oben nach unten steigt der Geldwert. Für viele auf einmal:
