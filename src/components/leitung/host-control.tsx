@@ -2,10 +2,10 @@
 
 import { MonitorUp, Pencil, UserRoundCheck, UserRoundX } from "lucide-react";
 import { useCallback, useState } from "react";
-import { useTicking, useTimeView } from "@/components/zeit/use-time-view";
+import { useTimeView } from "@/components/zeit/use-time-view";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DialogFrame } from "@/components/ui/dialog-frame";
-import { MAX_PLAYERS, timeLeft, type HostAction, type HostView, type Settings } from "@/lib/leitung/game";
+import { MAX_LOCK_SECONDS, MAX_PLAYERS, type HostAction, type HostView, type Settings } from "@/lib/leitung/game";
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
 import type { CallTopicRow } from "@/lib/supabase/database.types";
 import { useConnect } from "./use-connect";
@@ -25,7 +25,6 @@ export function CallHostControl(props: { gameId: string; initial: HostView; topi
     const [editing, setEditing] = useState<Player | null>(null);
     const [topicId, setTopicId] = useState("");
     useConnect(round?.connectAt ?? null, refetch, serverNow);
-    const now = useTicking(round?.runningSince != null, serverNow);
 
     const act = useCallback(
         async (action: HostAction) => {
@@ -42,7 +41,7 @@ export function CallHostControl(props: { gameId: string; initial: HostView; topi
     const nameOf = (id: string | null) => players.find((player) => player.id === id)?.name;
     const active = Boolean(round && !round.over && !finished);
     const next = game.roundsPlayed + 1;
-    const seconds = round ? Math.ceil(timeLeft(round, now || game.serverNow) / 1000) : 0;
+    const covered = round?.terms.filter((term) => !term.open).length ?? 0;
     const caller = active ? nameOf(round!.line) : undefined;
 
     const start = (
@@ -63,7 +62,15 @@ export function CallHostControl(props: { gameId: string; initial: HostView; topi
                 type="button"
                 disabled={players.length === 0}
                 onClick={() => {
-                    void act({ type: "start", round: next, topicId: topicId || undefined });
+                    const action: HostAction = { type: "start", round: next, topicId: topicId || undefined };
+                    if (active && covered > 0)
+                        setAsking({
+                            title: "Nächstes Thema?",
+                            message: "Die noch verdeckten Begriffe werden nicht mehr gezeigt.",
+                            label: "Starten",
+                            action,
+                        });
+                    else void act(action);
                     setTopicId("");
                 }}
             >
@@ -131,13 +138,10 @@ export function CallHostControl(props: { gameId: string; initial: HostView; topi
                                             "Pause"
                                         ) : round.connectAt !== null ? (
                                             "Es klingelt …"
-                                        ) : seconds === 0 ? (
-                                            "Zeit ist um"
                                         ) : (
                                             "Die Leitung ist frei"
                                         )}
                                     </span>
-                                    <span className="hl-seconds">{seconds} s</span>
                                     {caller && (
                                         <span className="duel-buttons">
                                             <button
@@ -214,13 +218,6 @@ export function CallHostControl(props: { gameId: string; initial: HostView; topi
                                     <button
                                         className="back-link"
                                         type="button"
-                                        onClick={() => void act({ type: "more-time" })}
-                                    >
-                                        Neue Zeit
-                                    </button>
-                                    <button
-                                        className="back-link"
-                                        type="button"
                                         onClick={() =>
                                             setAsking({
                                                 title: "Alles aufdecken?",
@@ -290,6 +287,11 @@ export function CallHostControl(props: { gameId: string; initial: HostView; topi
                             ))}
                         </tbody>
                     </table>
+                    <LockSlider
+                        seconds={game.settings.lockSeconds}
+                        onSave={(lockSeconds) => act({ type: "settings", settings: { ...game.settings, lockSeconds } })}
+                    />
+                    {active && start}
                     <SettingsForm
                         key={JSON.stringify(game.settings)}
                         settings={game.settings}
@@ -325,7 +327,6 @@ export function CallHostControl(props: { gameId: string; initial: HostView; topi
 }
 
 function SettingsForm({ settings, onSave }: { settings: Settings; onSave: (settings: Settings) => void }) {
-    const [seconds, setSeconds] = useState(String(settings.seconds));
     const [values, setValues] = useState(settings.values.join(", "));
     const [repeat, setRepeat] = useState(settings.repeat);
     return (
@@ -339,20 +340,9 @@ function SettingsForm({ settings, onSave }: { settings: Settings; onSave: (setti
                         .split(/[^0-9]+/)
                         .filter(Boolean)
                         .map(Number);
-                    onSave({ seconds: Number(seconds), values: list.slice(0, 8), repeat });
+                    onSave({ ...settings, values: list.slice(0, 8), repeat });
                 }}
             >
-                <label>
-                    Sekunden pro Thema
-                    <input
-                        required
-                        type="number"
-                        min={10}
-                        max={600}
-                        value={seconds}
-                        onChange={(event) => setSeconds(event.target.value)}
-                    />
-                </label>
                 <label>
                     Geldwerte von oben nach unten (ab dem nächsten Thema)
                     <input required value={values} onChange={(event) => setValues(event.target.value)} />
@@ -366,6 +356,29 @@ function SettingsForm({ settings, onSave }: { settings: Settings; onSave: (setti
                 </button>
             </form>
         </details>
+    );
+}
+
+// How long a wrong caller waits; saved as soon as the slider is let go.
+function LockSlider({ seconds, onSave }: { seconds: number; onSave: (seconds: number) => Promise<void> }) {
+    const [draft, setDraft] = useState<number | null>(null);
+    const save = () => {
+        if (draft !== null) void onSave(draft).then(() => setDraft(null));
+    };
+    return (
+        <label className="hl-lock">
+            Sperre nach „Falsch“: <strong>{draft ?? seconds} s</strong>
+            <input
+                type="range"
+                min={0}
+                max={MAX_LOCK_SECONDS}
+                value={draft ?? seconds}
+                onChange={(event) => setDraft(Number(event.target.value))}
+                onPointerUp={save}
+                onKeyUp={save}
+                onBlur={save}
+            />
+        </label>
     );
 }
 

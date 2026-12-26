@@ -139,18 +139,19 @@ unter Geldscheinen. Wer eine Idee hat, „ruft an“. Am Ende gewinnt, wer das m
 
 1. In der Lobby „Leitung öffnen“, dann „Anzeige öffnen“ und das Fenster auf den Fernseher ziehen.
 2. Thema aussuchen oder „Zufällig“ lassen und „Thema 1 starten“.
-3. Alle drücken auf dem Handy „ANRUFEN!“. Kurz klingelt es, dann steht die Leitung zu **einer** der
-   anrufenden Personen. Wer in diesen zweieinhalb Sekunden drückt, hat die gleiche Chance.
+3. Alle drücken auf dem Handy „ANRUFEN!“. Eine halbe Sekunde nach dem ersten Anruf steht die Leitung zu
+   **einer** der anrufenden Personen. Wer in dieser halben Sekunde drückt, hat die gleiche Chance.
 4. Die Person sagt ihre Antwort laut. Du tippst beim passenden Begriff auf „… € an …“: Der Schein klappt
-   weg und das Geld ist gebucht. Passt nichts, „Falsch“ (10 Sekunden Sperre). „Auflegen ohne Sperre“,
+   weg und das Geld ist gebucht. Passt nichts, „Falsch“ (die Person ist dann gesperrt). „Auflegen ohne Sperre“,
    wenn jemand versehentlich angerufen hat.
-5. Das Thema läuft 90 Sekunden; die Uhr steht, während jemand in der Leitung ist. Danach kommen keine
-   Anrufe mehr an: „Neue Zeit“ oder „Alle aufdecken“.
+5. Ein Thema läuft, bis du das nächste startest. Vorher „Alle aufdecken“, wenn alle die Lösung sehen
+   sollen. Der Regler „Sperre nach Falsch“ geht von 0 bis 120 Sekunden (Start: 10) und lässt sich jederzeit
+   verstellen; stellst du ihn herunter, kommen auch schon Gesperrte früher frei.
 6. „Sendung beenden“ zeigt, wer gewonnen hat.
 
 Vertippt? „Zurück“ verdeckt den Begriff wieder und nimmt das Geld zurück. „Thema abbrechen“ zieht alles aus
 diesem Thema wieder ab. Der Stift ändert den Kontostand von Hand; das Personen-Symbol daneben nimmt
-jemanden raus oder holt die Person wieder rein. Unter „Einstellungen“: Sekunden, Geldwerte und ob schon
+jemanden raus oder holt die Person wieder rein. Unter „Einstellungen“: Geldwerte und ob schon
 gespielte Themen wiederkommen dürfen.
 
 **Themen** verwaltest du unter `/host/leitung` (in der Lobby „Themen verwalten“). 40 sind zum Start dabei.

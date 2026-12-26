@@ -4,9 +4,9 @@ import { z } from "zod";
 
 export const MAX_PLAYERS = 8;
 // Between the first call and the connection: everybody who calls meanwhile has the same chance.
-export const CONNECT_MS = 2500;
-export const LOCK_MS = 10_000;
-export const DEFAULT_SETTINGS = { seconds: 90, values: [5, 10, 20, 50, 100, 200], repeat: false };
+export const CONNECT_MS = 500;
+export const MAX_LOCK_SECONDS = 120;
+export const DEFAULT_SETTINGS = { lockSeconds: 10, values: [5, 10, 20, 50, 100, 200], repeat: false };
 
 export type CallPlayer = { id: string; name: string; token: string; money: number; out: boolean };
 export type Term = { text: string; value: number; open: boolean; winnerId: string | null };
@@ -19,9 +19,7 @@ export type CallState = {
         topic: string;
         source: string;
         terms: Term[];
-        // The round's clock stands while somebody is on the line or the Host paused it.
-        leftMs: number;
-        runningSince: number | null;
+        // A topic runs until the Host starts the next one; a pause only stops the calls.
         paused: boolean;
         calls: string[];
         connectAt: number | null;
@@ -43,7 +41,7 @@ export type Topic = { title: string; terms: string[]; source: string };
 const name = z.string().trim().min(1).max(30);
 const index = z.number().int().min(0).max(7);
 export const settingsSchema = z.object({
-    seconds: z.number().int().min(10).max(600),
+    lockSeconds: z.number().int().min(0).max(MAX_LOCK_SECONDS),
     values: z.array(z.number().int().min(1).max(100_000)).min(1).max(8),
     repeat: z.boolean(),
 });
@@ -56,7 +54,6 @@ export const hostActionSchema = z.discriminatedUnion("type", [
     z.object({ type: z.literal("open"), index }),
     z.object({ type: z.literal("cover"), index }),
     z.object({ type: z.literal("pause"), paused: z.boolean() }),
-    z.object({ type: z.literal("more-time") }),
     z.object({ type: z.literal("end-round") }),
     z.object({ type: z.literal("cancel-round") }),
     z.object({ type: z.literal("adjust"), playerId: z.string(), money: z.number().int().min(0).max(10_000_000) }),
@@ -88,15 +85,6 @@ const withRound = (state: CallState, round: Partial<Round>): CallState => ({
     round: { ...state.round!, ...round },
 });
 
-export const timeLeft = (round: Pick<Round, "leftMs" | "runningSince">, now: number) =>
-    Math.max(0, round.leftMs - (round.runningSince === null ? 0 : now - round.runningSince));
-
-const stop = (round: Round, now: number) => ({ leftMs: timeLeft(round, now), runningSince: null });
-const resume = (round: Round, now: number, paused = round.paused) => ({
-    runningSince: paused ? null : now,
-    leftMs: round.leftMs,
-});
-
 // What happens by time passing: a ringing phone is put through.
 export function settle(state: CallState, now: number): CallState {
     const round = state.round;
@@ -104,8 +92,6 @@ export function settle(state: CallState, now: number): CallState {
     const callers = round.calls.filter((id) => state.players.some((p) => p.id === id && !p.out));
     if (callers.length === 0) return withRound(state, { calls: [], connectAt: null });
     return withRound(state, {
-        // The clock stood still from the moment of the connection.
-        ...stop(round, round.connectAt),
         line: callers[round.draw % callers.length],
         lineNo: round.lineNo + 1,
         calls: [],
@@ -113,18 +99,12 @@ export function settle(state: CallState, now: number): CallState {
     });
 }
 
-const hungUp = (round: Round, now: number) => ({
-    line: null,
-    ...(round.over ? {} : resume(round, now)),
-});
-
 const endRound = (state: CallState): CallState =>
     withRound(state, {
         over: true,
         line: null,
         calls: [],
         connectAt: null,
-        runningSince: null,
         terms: state.round!.terms.map((term) => ({ ...term, open: true })),
     });
 
@@ -138,7 +118,7 @@ export function applyHostAction(before: CallState, action: HostAction, now: numb
         case "start": {
             if (action.round !== state.roundsPlayed + 1) return state;
             if (!topic) throw new CallRuleError("Kein Thema mehr übrig. Lege neue an oder erlaube Wiederholungen.");
-            const { values, seconds } = state.settings;
+            const { values } = state.settings;
             return {
                 ...state,
                 finished: false,
@@ -153,8 +133,6 @@ export function applyHostAction(before: CallState, action: HostAction, now: numb
                         open: false,
                         winnerId: null,
                     })),
-                    leftMs: seconds * 1000,
-                    runningSince: now,
                     paused: false,
                     calls: [],
                     connectAt: null,
@@ -178,10 +156,20 @@ export function applyHostAction(before: CallState, action: HostAction, now: numb
                 players: state.players.map((p) => (p.id === action.playerId ? { ...p, out: action.out } : p)),
             };
             // Somebody who leaves frees the line.
-            return action.out && round?.line === action.playerId ? withRound(next, hungUp(round, now)) : next;
+            return action.out && round?.line === action.playerId ? withRound(next, { line: null }) : next;
         }
-        case "settings":
-            return { ...state, settings: action.settings };
+        case "settings": {
+            const settings = action.settings;
+            if (!round) return { ...state, settings };
+            // A shorter lock also lets those out who are already waiting.
+            const lockedUntil = Object.fromEntries(
+                Object.entries(round.lockedUntil).map(([id, until]) => [
+                    id,
+                    Math.min(until, now + settings.lockSeconds * 1000),
+                ]),
+            );
+            return withRound({ ...state, settings }, { lockedUntil });
+        }
         case "finish":
             return { ...(round && !round.over ? endRound(state) : state), finished: true };
         case "resume":
@@ -197,7 +185,7 @@ export function applyHostAction(before: CallState, action: HostAction, now: numb
             );
             const next = withRound(
                 { ...state, players: pay(state.players, round.line, term.value) },
-                { terms, ...hungUp(round, now) },
+                { terms, line: null },
             );
             return terms.every((item) => item.open) ? endRound(next) : next;
         }
@@ -205,9 +193,11 @@ export function applyHostAction(before: CallState, action: HostAction, now: numb
         case "hang-up": {
             if (action.call !== round.lineNo || round.line === null) return state;
             const lockedUntil =
-                action.type === "wrong" ? { ...round.lockedUntil, [round.line]: now + LOCK_MS } : round.lockedUntil;
+                action.type === "wrong"
+                    ? { ...round.lockedUntil, [round.line]: now + state.settings.lockSeconds * 1000 }
+                    : round.lockedUntil;
             const wrong = action.type === "wrong" ? round.lineNo : round.wrong;
-            return withRound(state, { lockedUntil, wrong, ...hungUp(round, now) });
+            return withRound(state, { lockedUntil, wrong, line: null });
         }
         // Uncover a word without anybody earning it.
         case "open": {
@@ -224,23 +214,11 @@ export function applyHostAction(before: CallState, action: HostAction, now: numb
             );
             return withRound(
                 { ...state, players: pay(state.players, term.winnerId, -term.value) },
-                { terms, over: false, ...(round.over ? resume(round, now) : {}) },
+                { terms, over: false },
             );
         }
         case "pause":
-            if (round.over || round.line !== null) return withRound(state, { paused: action.paused });
-            return withRound(
-                state,
-                action.paused
-                    ? { paused: true, calls: [], connectAt: null, ...stop(round, now) }
-                    : { paused: false, ...resume(round, now, false) },
-            );
-        case "more-time":
-            if (round.over) return state;
-            return withRound(state, {
-                leftMs: state.settings.seconds * 1000,
-                runningSince: round.line === null && !round.paused ? now : null,
-            });
+            return withRound(state, action.paused ? { paused: true, calls: [], connectAt: null } : { paused: false });
         case "end-round":
             return round.over ? state : endRound(state);
         case "cancel-round": {
@@ -262,7 +240,6 @@ export function callBlock(state: CallState, playerId: string, now: number) {
     if (round.line !== null) return round.line === playerId ? ("you" as const) : ("busy" as const);
     if (round.paused) return "paused" as const;
     if ((round.lockedUntil[playerId] ?? 0) > now) return "locked" as const;
-    if (timeLeft(round, now) === 0) return "time" as const;
     return null;
 }
 
@@ -297,7 +274,6 @@ export function applyPlayerAction(
     });
 }
 
-const clockOf = (round: Round) => ({ leftMs: round.leftMs, runningSince: round.runningSince, paused: round.paused });
 const namesOf = (state: CallState) => new Map(state.players.map((player) => [player.id, player.name]));
 const scores = (state: CallState) =>
     state.players.filter((p) => !p.out).map(({ id, name, money }) => ({ id, name, money }));
@@ -321,7 +297,7 @@ export function toCallScreen(title: string, revision: number, before: CallState,
                 text: term.open ? term.text : null,
                 winner: term.winnerId ? (names.get(term.winnerId) ?? null) : null,
             })),
-            clock: clockOf(round),
+            paused: round.paused,
             connectAt: round.connectAt,
             line: round.line ? (names.get(round.line) ?? null) : null,
             lineNo: round.lineNo,
@@ -351,7 +327,7 @@ export function toPlayerView(revision: number, before: CallState, token: string,
                   lockedUntil: round?.lockedUntil[player.id] ?? 0,
               }
             : null,
-        round: round && { number: round.number, topic: round.topic, connectAt: round.connectAt, clock: clockOf(round) },
+        round: round && { number: round.number, topic: round.topic, connectAt: round.connectAt },
     };
 }
 export type PlayerView = ReturnType<typeof toPlayerView>;

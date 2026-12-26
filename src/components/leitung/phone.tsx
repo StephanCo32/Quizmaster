@@ -16,7 +16,6 @@ const STATUS: Record<NonNullable<Block>, string> = {
     busy: "Besetzt! Jemand anderes ist in der Leitung.",
     paused: "Kurze Pause.",
     locked: "Falsch! Kurz warten.",
-    time: "Die Zeit ist um.",
 };
 
 export function CallPhone({ gameId, seat }: { gameId: string; seat: { token: string; name: string } }) {
@@ -60,17 +59,10 @@ export function CallPhone({ gameId, seat }: { gameId: string; seat: { token: str
     const you = view?.you;
     const round = view?.round;
     const lockedUntil = you?.lockedUntil ?? 0;
-    const now = useTicking(Boolean(round?.clock.runningSince != null || lockedUntil), serverNow);
+    const now = useTicking(lockedUntil > (view?.serverNow ?? 0), serverNow);
     const time = now || (view?.serverNow ?? 0);
-    // The server's answer holds until a lock or the clock runs out; then the phone knows itself.
-    const block: Block =
-        you?.block === "locked" && lockedUntil <= time
-            ? null
-            : you?.block === null && round && round.clock.runningSince !== null
-              ? round.clock.leftMs - (time - round.clock.runningSince) <= 0
-                  ? "time"
-                  : null
-              : (you?.block ?? null);
+    // The server's answer holds until a lock runs out; then the phone knows itself.
+    const block: Block = you?.block === "locked" && lockedUntil <= time ? null : (you?.block ?? null);
 
     if (!view || !you) return <main className="hl-phone">{message || "Verbinden …"}</main>;
 

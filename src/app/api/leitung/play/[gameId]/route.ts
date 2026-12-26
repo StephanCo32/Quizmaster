@@ -28,9 +28,11 @@ export async function POST(request: Request, context: Context) {
     if (!access) return notFound();
     const parsed = playerActionSchema.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: "invalid_request" }, { status: 400 });
+    // A call counts from when it arrived, however often it has to be applied again.
+    const arrived = Date.now();
     try {
         const game = await changeCallGame(access.gameId, (state) =>
-            applyPlayerAction(state, access.token, parsed.data, Date.now(), Math.random, () => crypto.randomUUID()),
+            applyPlayerAction(state, access.token, parsed.data, arrived, Math.random, () => crypto.randomUUID()),
         );
         return game ? NextResponse.json(toPlayerView(game.revision, game.state, access.token, Date.now())) : notFound();
     } catch (error) {

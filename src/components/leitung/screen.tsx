@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTicking, useTimeView } from "@/components/zeit/use-time-view";
+import { useTimeView } from "@/components/zeit/use-time-view";
 import { Confetti } from "@/components/ui/confetti";
 import { ScreenControls } from "@/components/ui/screen-controls";
-import { timeLeft, type CallScreen } from "@/lib/leitung/game";
+import { type CallScreen } from "@/lib/leitung/game";
 import { useGameSounds } from "@/lib/ui/use-game-sounds";
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
 import { useConnect } from "./use-connect";
@@ -36,12 +36,8 @@ export function CallScreenView({ gameId, initial }: { gameId: string; initial: C
     const { round, players, finished } = screen;
     useConnect(round?.connectAt ?? null, refetch, serverNow);
     const scale = useStageScale();
-    const running = round?.clock.runningSince != null;
-    const now = useTicking(running, serverNow);
-    const left = round ? timeLeft(round.clock, now || screen.serverNow) : 0;
-    const seconds = Math.ceil(left / 1000);
     const opened = round?.terms.filter((term) => term.text !== null).length ?? 0;
-    const sound = useGameSounds(running ? seconds : null, finished, (round?.lineNo ?? 0) + opened);
+    const sound = useGameSounds(null, finished, (round?.lineNo ?? 0) + opened);
 
     const title = finished ? "Endstand" : (round?.topic ?? "Gleich geht’s los!");
     const ranking = [...players].sort((a, b) => b.money - a.money);
@@ -109,12 +105,10 @@ export function CallScreenView({ gameId, initial }: { gameId: string; initial: C
                                         <span>In der Leitung:</span>
                                         <em>{round.line}</em>
                                     </>
-                                ) : round.clock.paused ? (
+                                ) : round.paused ? (
                                     <em>PAUSE</em>
                                 ) : round.connectAt !== null ? (
                                     <em className="hl-ringing">ES KLINGELT …</em>
-                                ) : seconds === 0 ? (
-                                    <em>ZEIT UM!</em>
                                 ) : (
                                     <>
                                         <em>
@@ -126,9 +120,6 @@ export function CallScreenView({ gameId, initial }: { gameId: string; initial: C
                                     </>
                                 )}
                             </div>
-                            <p className={`hl-clock${seconds <= 10 ? " low" : ""}`} role="timer">
-                                {round.over ? "–" : seconds}
-                            </p>
                         </>
                     )}
                     <ul className="hl-ranks">

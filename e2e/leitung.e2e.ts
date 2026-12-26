@@ -70,8 +70,8 @@ test("eight Players play Heiße Leitung", async ({ browser }) => {
     await phones[0].screenshot({ path: "test-results/leitung-phone.png" });
 
     // Everybody calls at once; exactly one gets through.
-    await Promise.all(phones.map((phone) => callButton(phone).click()));
-    await expect(tv.getByText("ES KLINGELT …")).toBeVisible();
+    // Forced: with half a second to connect, a slow one may already see a taken line.
+    await Promise.all(phones.map((phone) => callButton(phone).click({ force: true })));
     const first = await connected(phones);
     await expect(tv.getByText("LEITUNG STEHT!")).toBeVisible();
     await tv.screenshot({ path: "test-results/leitung-tv-flash.png" });
@@ -81,6 +81,8 @@ test("eight Players play Heiße Leitung", async ({ browser }) => {
     await host.screenshot({ path: "test-results/leitung-host-line.png" });
     // Everything the Host needs fits a laptop with eight Players.
     await expect(host.getByRole("button", { name: "Thema abbrechen" })).toBeInViewport();
+    await expect(host.getByRole("slider")).toBeInViewport();
+    await expect(host.getByRole("button", { name: "Thema 2 starten" })).toBeInViewport({ ratio: 1 });
     await expect(host.getByRole("button", { name: "Geld ändern: Hannelore" })).toBeInViewport();
     expect(
         await tv.getByRole("heading", { level: 1 }).evaluate((node) => node.scrollWidth - node.clientWidth),
@@ -96,15 +98,21 @@ test("eight Players play Heiße Leitung", async ({ browser }) => {
     await expect(tv.getByText("Habicht")).toBeVisible();
     await expect(tv.getByText(`${first.name} · 200 €`)).toBeVisible();
 
-    // Wrong: the caller waits, the others may call.
+    // Wrong: the caller waits as long as the Host's slider says, the others may call.
+    const lock = host.getByRole("slider");
+    await lock.fill("120");
+    await lock.blur();
+    await expect(host.getByText("120 s")).toBeVisible();
     const others = phones.filter((phone) => phone !== first.phone);
     await callButton(others[0]).click();
     await expect(others[0].getByRole("status")).toContainText("DU BIST DRIN", { timeout: 15_000 });
     await host.getByRole("button", { name: "Falsch" }).click();
     await expect(tv.getByText("LEIDER FALSCH!")).toBeVisible();
-    await expect(others[0].getByRole("status")).toContainText("Falsch! Noch");
+    await expect(others[0].getByRole("status")).toContainText(/Falsch! Noch 1[12]\d Sekunden/);
     await expect(callButton(others[1])).toBeEnabled();
-    await expect(callButton(others[0])).toBeEnabled({ timeout: 15_000 });
+    await lock.fill("0");
+    await lock.blur();
+    await expect(callButton(others[0])).toBeEnabled();
 
     // A wrong tap is taken back.
     await host.getByRole("listitem").filter({ hasText: "Habicht" }).getByRole("button", { name: "Zurück" }).click();
@@ -202,10 +210,15 @@ test("Heiße Leitung survives a lost network and a reload, and a double start st
     await host.getByRole("button", { name: "Auflegen ohne Sperre" }).click();
     await expect(callButton(carla)).toBeEnabled({ timeout: 20_000 });
 
+    // The next topic may start at any time; covered words are asked about first.
+    await host.getByRole("button", { name: "Thema 2 starten" }).click();
+    await host.getByRole("dialog").getByRole("button", { name: "Starten" }).click();
+    await expect(host.getByRole("button", { name: "Thema 3 starten" })).toBeVisible();
+
     // A cancelled topic counts for nothing.
     await host.getByRole("button", { name: "Thema abbrechen" }).click();
     await host.getByRole("button", { name: "Abbrechen und abziehen" }).click();
-    await expect(host.getByRole("button", { name: "Thema 1 starten" })).toBeVisible();
+    await expect(host.getByRole("button", { name: "Thema 2 starten" })).toBeVisible();
     await expect(carla.getByRole("status")).toContainText("Gleich geht’s los");
     // The failed requests of the outage are expected, crashes are not.
     expect(room.errors).toEqual([]);

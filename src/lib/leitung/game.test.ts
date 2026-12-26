@@ -5,9 +5,7 @@ import {
     callBlock,
     CONNECT_MS,
     createCallState,
-    LOCK_MS,
     settle,
-    timeLeft,
     toCallScreen,
     type CallState,
     type HostAction,
@@ -59,32 +57,39 @@ describe("Heiße Leitung", () => {
         expect(state.round!.terms.map((t) => t.open)).toEqual([false, true]);
     });
 
-    it("stops the clock while somebody is on the line", () => {
-        const state = settle(call(started(), "Anna", 11_000), 60_000);
-        expect(timeLeft(state.round!, 60_000)).toBe(90_000 - (11_000 + CONNECT_MS - 1000));
-    });
-
-    it("locks a wrong caller out for a while", () => {
-        let state = call(started(), "Anna", 2000);
-        state = host(state, { type: "wrong", call: 1 }, 6000);
-        expect(callBlock(state, "p1", 6001)).toBe("locked");
-        expect(call(state, "Anna", 6001).round!.calls).toEqual([]);
-        expect(callBlock(state, "p2", 6001)).toBeNull();
-        expect(callBlock(state, "p1", 6000 + LOCK_MS)).toBeNull();
-    });
-
-    it("takes no calls once the time is up, and takes them again with more time", () => {
+    it("runs a topic until the Host starts the next one", () => {
         let state = started();
-        expect(callBlock(state, "p1", 91_000)).toBe("time");
-        state = host(state, { type: "more-time" }, 95_000);
-        expect(callBlock(state, "p1", 95_001)).toBeNull();
+        expect(callBlock(state, "p1", 3_600_000)).toBeNull();
+        state = host(state, { type: "start", round: 2 }, 3_600_000);
+        expect([state.round!.number, money(state)]).toEqual([2, [0, 0]]);
+    });
+
+    it("locks a wrong caller out for as long as the Host says", () => {
+        const wrong = (lockSeconds: number) => {
+            const settings = { ...createCallState().settings, lockSeconds };
+            const state = host(started(), { type: "settings", settings }, 1500);
+            return host(call(state, "Anna", 2000), { type: "wrong", call: 1 }, 6000);
+        };
+        expect(callBlock(wrong(0), "p1", 6000)).toBeNull();
+        expect(callBlock(wrong(120), "p1", 6000 + 119_000)).toBe("locked");
+        expect(callBlock(wrong(120), "p1", 6000 + 120_000)).toBeNull();
+        const locked = wrong(120);
+        expect(call(locked, "Anna", 6001).round!.calls).toEqual([]);
+        expect(callBlock(locked, "p2", 6001)).toBeNull();
+        // Turning it down lets those out who are waiting.
+        const settings = { ...locked.settings, lockSeconds: 0 };
+        expect(callBlock(host(locked, { type: "settings", settings }, 7000), "p1", 7000)).toBeNull();
+    });
+
+    it("connects half a second after the first call", () => {
+        expect(CONNECT_MS).toBe(500);
     });
 
     it("pauses and goes on", () => {
         let state = host(started(), { type: "pause", paused: true }, 11_000);
         expect(callBlock(state, "p1", 12_000)).toBe("paused");
         state = host(state, { type: "pause", paused: false }, 50_000);
-        expect(timeLeft(state.round!, 51_000)).toBe(79_000);
+        expect(callBlock(state, "p1", 51_000)).toBeNull();
     });
 
     it("ends the round with the last word and shows everything", () => {

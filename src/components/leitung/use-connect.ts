@@ -8,7 +8,7 @@ export function useConnect(connectAt: number | null, refetch: () => Promise<void
         if (connectAt === null) return;
         const timer = window.setTimeout(
             () => void refetch().catch(() => undefined),
-            Math.max(0, connectAt - serverNow()) + 150,
+            Math.max(0, connectAt - serverNow()) + 300,
         );
         return () => window.clearTimeout(timer);
     }, [connectAt, refetch, serverNow]);
