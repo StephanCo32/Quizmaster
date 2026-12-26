@@ -56,6 +56,13 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
     }
 
     const tooMany = players.length > MAX_PLAYERS;
+    // Says why a start button is grey.
+    const missing = (needed: number) =>
+        players.length < needed && (
+            <p className="lobby-missing">
+                {needed - players.length === 1 ? "Noch 1 Spieler nötig" : `Noch ${needed} Spieler nötig`}
+            </p>
+        );
 
     return (
         <main className="broadcast-shell duel-admin lobby-hub" lang="de">
@@ -174,6 +181,7 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                             >
                                 Duell starten
                             </button>
+                            {missing(2)}
                             {game.duelGameId && (
                                 <button
                                     className="back-link"
@@ -218,6 +226,7 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                             >
                                 Zeitauktion starten
                             </button>
+                            {missing(1)}
                             {game.timeGameId && (
                                 <button
                                     className="back-link"
@@ -240,6 +249,7 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                             >
                                 Leitung öffnen
                             </button>
+                            {missing(1)}
                             {game.callGameId && (
                                 <button
                                     className="back-link"
