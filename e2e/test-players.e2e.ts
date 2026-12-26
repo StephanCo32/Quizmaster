@@ -64,7 +64,10 @@ test("the test players join a Lobby and play along", async ({ browser }) => {
             .getByRole("button", { name: /^Aufrufen: / })
             .first()
             .click();
-        await expect(host.getByText(/^Verkauft an /)).toBeVisible({ timeout: 60_000 });
+        // Eight of them may outbid each other for a long while, so the Host ends it.
+        await expect(host.getByText(/ führt mit /)).toBeVisible({ timeout: 40_000 });
+        await host.getByRole("button", { name: "Zuschlag jetzt" }).click();
+        await expect(host.getByText(/^Verkauft an /)).toBeVisible();
         await host.screenshot({ path: "test-results/test-players-hammer.png" });
         expect(output).toMatch(/bietet \d+ €/);
 
