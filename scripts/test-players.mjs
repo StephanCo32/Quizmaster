@@ -79,6 +79,23 @@ async function ring(player, gameId) {
     if (called.ok) say(player.name, "ruft an");
 }
 
+// Unter dem Hammer: raise now and then, mostly by a little, while the money lasts.
+async function bid(player, gameId) {
+    const url = `/api/hammer/play/${gameId}`;
+    if (player.seatedIn !== gameId) {
+        const joined = await player.call(url, { type: "join", name: player.name });
+        if (joined.ok) player.seatedIn = gameId;
+        return;
+    }
+    const { data: view } = await player.call(url);
+    if (view?.lot?.status !== "open" || view.lot.paused || !view.you || view.you.leading) return;
+    const amount = view.minimum + pick([0, 0, 1, 4]);
+    // The dearer it gets, the less anybody wants it.
+    if (amount > view.you.money || Math.random() > 0.2 - amount / 500) return;
+    const sent = await player.call(url, { type: "bid", number: view.lot.number, amount });
+    if (sent.ok) say(player.name, `bietet ${amount} €`);
+}
+
 // Quizmaster: write a caption, and vote when it is this player's turn.
 async function quiz(player) {
     const { data } = await player.call(`/api/play/${lobby}`);
@@ -155,6 +172,7 @@ for (;;) {
         for (const player of players) {
             if (kind === "zeit") await buzz(player, gameId);
             if (kind === "leitung") await ring(player, gameId);
+            if (kind === "hammer") await bid(player, gameId);
             if (kind === "quizmaster") await quiz(player);
         }
     } catch {

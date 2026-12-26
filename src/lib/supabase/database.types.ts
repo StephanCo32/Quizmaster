@@ -220,6 +220,7 @@ export type PartyGameRow = {
     duel_game_id: string | null;
     time_game_id: string | null;
     call_game_id: string | null;
+    hammer_game_id: string | null;
     revision: number;
     ceremony: boolean;
 };
@@ -248,6 +249,29 @@ export type CallGameRow = {
     host_id: string;
     title: string;
     state: import("@/lib/leitung/game").CallState;
+    revision: number;
+    created_at: string;
+};
+
+export type HammerItemRow = {
+    id: string;
+    host_id: string;
+    title: string;
+    description: string;
+    picture: string;
+    stars: number;
+    ratings: number;
+    value: number;
+    source: string;
+    played_at: string | null;
+    created_at: string;
+};
+
+export type HammerGameRow = {
+    id: string;
+    host_id: string;
+    title: string;
+    state: import("@/lib/hammer/game").HammerState;
     revision: number;
     created_at: string;
 };
@@ -301,6 +325,18 @@ export type Database = {
                 Row: CallTopicRow;
                 Insert: Pick<CallTopicRow, "host_id" | "title" | "terms" | "source">;
                 Update: Partial<Pick<CallTopicRow, "title" | "terms" | "source" | "played_at">>;
+                Relationships: [];
+            };
+            hammer_items: {
+                Row: HammerItemRow;
+                Insert: Omit<HammerItemRow, "id" | "played_at" | "created_at">;
+                Update: Partial<Omit<HammerItemRow, "id" | "host_id" | "created_at">>;
+                Relationships: [];
+            };
+            hammer_games: {
+                Row: HammerGameRow;
+                Insert: Pick<HammerGameRow, "host_id" | "title" | "state">;
+                Update: Partial<Pick<HammerGameRow, "title" | "state" | "revision">>;
                 Relationships: [];
             };
             call_games: {

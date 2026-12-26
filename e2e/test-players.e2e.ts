@@ -53,6 +53,21 @@ test("the test players join a Lobby and play along", async ({ browser }) => {
         await visit(host, (await line.json()).url);
         await host.getByRole("button", { name: "Thema 1 starten" }).click();
         await expect(host.getByText("In der Leitung:")).toBeVisible({ timeout: 40_000 });
+        // Unter dem Hammer: they bid, and the hammer falls.
+        await visit(host, `/host/parties/${party.party_id}`);
+        const block = await host.request.post(`/api/host/parties/${party.party_id}/game`, {
+            data: { kind: "hammer" },
+        });
+        expect(block.ok()).toBe(true);
+        await visit(host, (await block.json()).url);
+        await host
+            .getByRole("button", { name: /^Aufrufen: / })
+            .first()
+            .click();
+        await expect(host.getByText(/^Verkauft an /)).toBeVisible({ timeout: 60_000 });
+        await host.screenshot({ path: "test-results/test-players-hammer.png" });
+        expect(output).toMatch(/bietet \d+ €/);
+
         await visit(host, `/host/parties/${party.party_id}`);
         const back = await host.request.post(`/api/host/parties/${party.party_id}/game`, {
             data: { kind: "zeit", resume: true },

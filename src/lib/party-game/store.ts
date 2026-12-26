@@ -29,6 +29,7 @@ export async function getPartyGame(partyId: string): Promise<PartyGame> {
         duelGameId: data?.duel_game_id ?? null,
         timeGameId: data?.time_game_id ?? null,
         callGameId: data?.call_game_id ?? null,
+        hammerGameId: data?.hammer_game_id ?? null,
         ceremony: data?.ceremony ?? false,
     };
 }
@@ -93,7 +94,7 @@ export async function partyPlayer(partyId: string, playerId: string) {
 export async function choosePartyGame(
     partyId: string,
     kind: GameKind | null,
-    ids: { duelGameId?: string; timeGameId?: string; callGameId?: string } = {},
+    ids: { duelGameId?: string; timeGameId?: string; callGameId?: string; hammerGameId?: string } = {},
 ) {
     const current = await getPartyGame(partyId);
     const revision = current.revision + 1;
@@ -105,6 +106,7 @@ export async function choosePartyGame(
             duel_game_id: ids.duelGameId ?? current.duelGameId,
             time_game_id: ids.timeGameId ?? current.timeGameId,
             call_game_id: ids.callGameId ?? current.callGameId,
+            hammer_game_id: ids.hammerGameId ?? current.hammerGameId,
             revision,
             ceremony: false,
         });
@@ -122,6 +124,7 @@ export async function setCeremony(partyId: string, ceremony: boolean) {
         duel_game_id: current.duelGameId,
         time_game_id: current.timeGameId,
         call_game_id: current.callGameId,
+        hammer_game_id: current.hammerGameId,
         revision,
         ceremony,
     });
@@ -130,7 +133,12 @@ export async function setCeremony(partyId: string, ceremony: boolean) {
 }
 
 // The Party a game was started from, if it is still the one being played there.
-const GAME_COLUMN = { duell: "duel_game_id", zeit: "time_game_id", leitung: "call_game_id" } as const;
+const GAME_COLUMN = {
+    duell: "duel_game_id",
+    zeit: "time_game_id",
+    leitung: "call_game_id",
+    hammer: "hammer_game_id",
+} as const;
 
 export async function partyOfGame(kind: keyof typeof GAME_COLUMN, gameId: string) {
     const { data, error } = await createSupabaseAdminClient()

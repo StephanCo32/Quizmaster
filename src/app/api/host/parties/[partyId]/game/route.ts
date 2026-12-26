@@ -3,6 +3,8 @@ import { z } from "zod";
 import { repeatedName } from "@/lib/duel/game";
 import { createGame } from "@/lib/duel/store";
 import { getHost } from "@/lib/host/session";
+import { applyPlayerAction as seatBidder, DEFAULT_SETTINGS } from "@/lib/hammer/game";
+import { changeHammerGame, createHammerGame } from "@/lib/hammer/store";
 import { applyPlayerAction as seatCaller } from "@/lib/leitung/game";
 import { changeCallGame, createCallGame } from "@/lib/leitung/store";
 import { choosePartyGame, getPartyGame, ownsParty, partyPlayers, seatToken, setCeremony } from "@/lib/party-game/store";
@@ -27,6 +29,11 @@ const schema = z.discriminatedUnion("kind", [
         minutes: z.number().int().min(1).max(120).optional(),
     }),
     z.object({ kind: z.literal("leitung"), resume: z.boolean().optional() }),
+    z.object({
+        kind: z.literal("hammer"),
+        resume: z.boolean().optional(),
+        startMoney: z.number().int().min(1).max(1_000_000).optional(),
+    }),
 ]);
 const refuse = (error: string, status = 409) => NextResponse.json({ error }, { status });
 
@@ -86,6 +93,21 @@ export async function POST(request: Request, context: { params: Promise<{ partyI
         );
         await choosePartyGame(id, "leitung", { callGameId: gameId });
         return NextResponse.json({ url: `/host/leitung/${gameId}` });
+    }
+    if (choice.kind === "hammer") {
+        const startMoney = choice.startMoney ?? DEFAULT_SETTINGS.startMoney;
+        const gameId = await createHammerGame(host.id, "Spieleabend", { startMoney });
+        await changeHammerGame(gameId, (state) =>
+            players.reduce(
+                (next, player) =>
+                    seatBidder(next, seatToken(player.playerId), { type: "join", name: player.name }, Date.now(), () =>
+                        crypto.randomUUID(),
+                    ),
+                state,
+            ),
+        );
+        await choosePartyGame(id, "hammer", { hammerGameId: gameId });
+        return NextResponse.json({ url: `/host/hammer/${gameId}` });
     }
     const gameId = await createTimeGame(
         host.id,

@@ -1,6 +1,6 @@
 # Durchspiel-Tests
 
-Die Tests in `e2e/` spielen alle vier Spiele so durch wie an einem Abend, mit bis zu acht Spielern,
+Die Tests in `e2e/` spielen alle fünf Spiele so durch wie an einem Abend, mit bis zu acht Spielern,
 Fernseher und Host in echten Browsern. Je Spiel gibt es eine ganze Runde und Störfälle wie
 Netzausfall, Neuladen und Doppeltipps:
 
@@ -10,6 +10,7 @@ Netzausfall, Neuladen und Doppeltipps:
 | Duell um die Geld | `duel.e2e.ts` | `edge-`, `laptop-`, `lost-answer-`, `phone-`, `side-pot-`, `stress-duel` |
 | Zeitauktion | `zeitauktion.e2e.ts` | im selben Test |
 | Heiße Leitung | `leitung.e2e.ts` | im selben Test |
+| Unter dem Hammer | `hammer.e2e.ts` | im selben Test |
 
 Dazu kommen die gemeinsame Lobby (`lobby`), die Test-Mitspieler (`test-players`), das App-Symbol
 (`app-icon`) und das Fehlerprotokoll (`error-log`).
