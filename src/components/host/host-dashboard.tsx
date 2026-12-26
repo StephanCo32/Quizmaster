@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import type { GameKind } from "@/lib/party-game/types";
+import { GAME_NAMES, type GameKind } from "@/lib/party-game/types";
 import type { PartyProjection } from "@/lib/supabase/database.types";
 import { send } from "@/lib/ui/send";
 
@@ -18,12 +18,6 @@ type HostDashboardProps = {
     initialCreateStatus?: "idle" | "creating" | "error";
 };
 
-const GAME_NAMES: Record<GameKind, string> = {
-    quizmaster: "Quizmaster",
-    duell: "Duell um die Geld",
-    zeit: "Zeitauktion",
-    leitung: "Heiße Leitung",
-};
 const date = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium", timeZone: "Europe/Berlin" });
 
 export function HostDashboard({

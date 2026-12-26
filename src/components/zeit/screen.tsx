@@ -6,7 +6,7 @@ import { ScreenControls } from "@/components/ui/screen-controls";
 import { useGameSounds } from "@/lib/ui/use-game-sounds";
 import { formatTime, type TimeScreen } from "@/lib/zeit/game";
 import { Clock } from "./clock";
-import { useTicking, useTimeView } from "./use-time-view";
+import { useTicking, useTimeView } from "@/lib/realtime/use-time-view";
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
 
 export function ZeitScreen(props: { gameId: string; initial: TimeScreen; joinPath?: string }) {

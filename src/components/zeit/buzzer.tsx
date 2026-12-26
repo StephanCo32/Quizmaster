@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { type PlayerAction, type PlayerView } from "@/lib/zeit/game";
-import { useTicking, useTimeView } from "./use-time-view";
+import { useTicking, useTimeView } from "@/lib/realtime/use-time-view";
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
 
 function storedToken(gameId: string) {

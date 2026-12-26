@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTimeView } from "@/components/zeit/use-time-view";
+import { useTimeView } from "@/lib/realtime/use-time-view";
 import { Confetti } from "@/components/ui/confetti";
 import { ScreenControls } from "@/components/ui/screen-controls";
 import { type CallScreen } from "@/lib/leitung/game";

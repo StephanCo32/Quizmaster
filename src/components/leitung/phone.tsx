@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useTicking, useTimeView } from "@/components/zeit/use-time-view";
+import { useTicking, useTimeView } from "@/lib/realtime/use-time-view";
 import { callBlock, type PlayerAction, type PlayerView } from "@/lib/leitung/game";
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
 import { useConnect } from "./use-connect";

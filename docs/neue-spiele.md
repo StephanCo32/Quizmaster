@@ -68,7 +68,7 @@ Quizmaster hat alle drei. Beim Duell führt der Host alles, die Spieler brauchen
 - ★ Die gemeinsame Gestaltung der App (lila Showbühne), mit Animationen an den wichtigen Momenten.
 - ★ Bei größeren neuen Oberflächen zuerst ein **Prototyp zum Anschauen**, dann der Einbau.
 - Wer Bewegung im Gerät abgeschaltet hat, bekommt keine Animationen.
-- Die Sprache der Oberfläche wird vor dem Bau festgelegt (Quizmaster: Englisch, Duell: Deutsch).
+- Die Oberfläche ist komplett deutsch.
 - Eigene Namen, Grafiken und Inhalte, keine Kopie eines fremden Spiels.
 
 ## 6. Kosten (kostenlose Tarife)
@@ -80,9 +80,21 @@ Quizmaster hat alle drei. Beim Duell führt der Host alles, die Spieler brauchen
 ## 7. Technik
 
 - Die Regeln stehen als reine Funktionen in `src/lib/<spiel>/`, mit Tests daneben.
-- Der Server entscheidet; Befehle tragen eine `commandId` und die erwartete Revision.
+- Der Server entscheidet. Befehle so bauen, dass doppelt Senden nichts doppelt bucht (erwartete
+  Revision, Rundennummer oder Zielwert mitschicken).
 - Ansichten wie in `CLAUDE.md`: eine Datei für Daten und Befehle, eine je Bereich.
 - Migrationen funktionieren auch mit der noch laufenden alten Version.
+
+### Wo ein neues Spiel eingehängt wird
+
+- `src/lib/party-game/types.ts`: Art, Name (`GAME_NAMES`) und Spiel-ID (`gameIdOf`)
+- eine Migration: neue Art und ID-Spalte in `party_games`, dazu `database.types.ts`
+- `src/lib/party-game/store.ts`: Spalte lesen und schreiben
+- `src/app/api/host/parties/[partyId]/game/route.ts`: starten und die Lobby-Spieler setzen
+- `src/components/party-game/lobby-hub.tsx`: Auswahl für den Host
+- `src/app/play/[partyCode]/page.tsx` und `src/app/display/[partyCode]/page.tsx`: Handy und Fernseher
+- `src/lib/evening-store.ts`: Siegerehrung
+- `scripts/test-players.mjs`: Test-Mitspieler
 
 ## 8. Fertig ist ein Spiel, wenn …
 

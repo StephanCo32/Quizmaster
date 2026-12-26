@@ -19,6 +19,7 @@ How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
 | `src/components/player/player-lobby.tsx` | Player's phone: same pattern, in `lobby/` |
 | `src/components/display/display-overview.tsx` | Shared screen: same pattern, in `overview/` |
 | `src/components/party-game/`, `src/lib/party-game/` | One Lobby for all games: the Host chooses, phones and TV follow |
+| `src/lib/csv.ts`, `src/lib/realtime/use-time-view.ts` | Shared by several games: CSV reader, keeping one game's view current |
 | `src/components/duel/` | Duell: host control, TV screen, question library |
 | `src/components/zeit/`, `src/lib/zeit/` | Zeitauktion: Host control, TV screen, buzzer phone; rules in `game.ts` |
 | `src/components/leitung/`, `src/lib/leitung/` | Heiße Leitung: Host control, TV show, call button, topics with CSV; rules in `game.ts` |
@@ -28,7 +29,7 @@ How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
 | `src/app/styles/` | CSS, imported in order by `globals.css`; later files win |
 | `supabase/migrations/` | Schema and the Quizmaster round logic (SQL functions) |
 | `supabase/tests/` | pgTAP tests for that logic |
-| `e2e/` | Playwright, both games on real browsers ([docs/e2e.md](docs/e2e.md)) |
+| `e2e/` | Playwright, all four games on real browsers ([docs/e2e.md](docs/e2e.md)) |
 
 ## How the games keep state
 
@@ -65,4 +66,6 @@ To try a game alone: `npm run dev`, open a new Lobby as Host, then `npm run mits
 
 `.github/workflows/release.yml` applies migrations and deploys to Vercel; Git pushes alone deploy
 nothing. Migrations go out before the new code, so they must work with the running version.
+If it fails at the Vercel step, the `VERCEL_TOKEN` secret of the GitHub environment `production`
+is no longer valid and has to be renewed by the owner.
 `vercel.json` holds the region and the daily cron that keeps the free database awake.

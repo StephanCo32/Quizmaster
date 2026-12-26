@@ -1,6 +1,6 @@
 // The Host's topics: what a topic may hold, the CSV format, and a set to start with.
 import { z } from "zod";
-import { csvRows } from "@/lib/duel/questions";
+import { csvRows } from "@/lib/csv";
 
 export const topicSchema = z.object({
     title: z.string().trim().min(1).max(80),

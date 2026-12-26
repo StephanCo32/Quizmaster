@@ -1,15 +1,21 @@
 # Durchspiel-Tests
 
-Zwei Tests spielen beide Spiele so durch wie an einem Abend, mit acht Spielern, Fernseher und
-Admin in echten Browsern:
+Die Tests in `e2e/` spielen alle vier Spiele so durch wie an einem Abend, mit bis zu acht Spielern,
+Fernseher und Host in echten Browsern. Je Spiel gibt es eine ganze Runde und Störfälle wie
+Netzausfall, Neuladen und Doppeltipps:
 
-- `e2e/quizmaster.e2e.ts`: Foto-Upload, Lobby, Beitritt, zwei Runden mit Schreiben, Abstimmen,
-  Auflösung und Ergebnis, Abschluss und nächstes Spiel.
-- `e2e/duel.e2e.ts`: CSV-Import, Einsätze, Aufgeben, Schätzungen, Auflösung, Topf, Geld ändern,
-  Wiedereinstieg und Finale.
+| Spiel | Ganzer Abend | Störfälle und Randfälle |
+| --- | --- | --- |
+| Quizmaster | `quizmaster.e2e.ts` | `comeback-`, `draft-`, `edge-`, `empty-`, `flaky-`, `odd-`, `stress-quizmaster` |
+| Duell um die Geld | `duel.e2e.ts` | `edge-`, `laptop-`, `lost-answer-`, `phone-`, `side-pot-`, `stress-duel` |
+| Zeitauktion | `zeitauktion.e2e.ts` | im selben Test |
+| Heiße Leitung | `leitung.e2e.ts` | im selben Test |
 
-Sie schlagen auch fehl, wenn eine Seite abstürzt, der Server mit einem Fehler antwortet oder etwas
-nicht mehr auf einen 720p-Fernseher passt. In der CI laufen sie bei jedem Pull Request.
+Dazu kommen die gemeinsame Lobby (`lobby`), die Test-Mitspieler (`test-players`), das App-Symbol
+(`app-icon`) und das Fehlerprotokoll (`error-log`).
+
+Sie schlagen auch fehl, wenn eine Seite abstürzt oder der Server mit einem Fehler antwortet. In der
+CI laufen sie bei jedem Pull Request.
 
 ## Lokal ausführen
 
