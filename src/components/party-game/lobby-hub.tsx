@@ -1,9 +1,10 @@
 "use client";
 
-import { MonitorUp, Trophy, UserRoundX } from "lucide-react";
+import { Trophy, UserRoundX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { DisplayLink } from "@/components/host/party/display-link";
 import type { HostParty } from "@/components/host/party/use-host-party";
 import { JoinQr } from "@/components/ui/join-qr";
 import { EveningStanding } from "./evening-standing";
@@ -14,7 +15,7 @@ import { DEFAULT_MINUTES, DEFAULT_ROUNDS, MAX_PLAYERS } from "@/lib/zeit/game";
 // The Host's Lobby: who is there, and which of the games comes now.
 export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
     const router = useRouter();
-    const { party, roster, joiningOpen, canWrite, refresh, command, openDisplay, error } = host;
+    const { party, roster, joiningOpen, canWrite, refresh, command, error } = host;
     const players = roster.filter((member) => member.access_status === "joined");
     const [rounds, setRounds] = useState(String(DEFAULT_ROUNDS));
     const [minutes, setMinutes] = useState(String(DEFAULT_MINUTES));
@@ -72,9 +73,7 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                     <span>Lobby {party.party_code}</span>
                 </Link>
                 <nav className="duel-nav">
-                    <button className="back-link" type="button" disabled={!canWrite} onClick={() => void openDisplay()}>
-                        <MonitorUp aria-hidden="true" /> Anzeige öffnen
-                    </button>
+                    <DisplayLink partyId={party.party_id} />
                     <button
                         className="back-link"
                         type="button"

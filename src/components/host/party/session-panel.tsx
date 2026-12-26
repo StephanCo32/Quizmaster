@@ -1,10 +1,11 @@
-import { KeyRound, MonitorUp, SlidersHorizontal } from "lucide-react";
+import { KeyRound, SlidersHorizontal } from "lucide-react";
 import { OpenLobbyButton } from "@/components/host/open-lobby-button";
 import { JoinQr } from "@/components/ui/join-qr";
 import type { HostParty } from "./use-host-party";
+import { DisplayLink } from "./display-link";
 
 export function SessionPanel({ host }: { host: HostParty }) {
-    const { party, joiningOpen, canWrite, busy, error, refresh, command, openDisplay, rotateCode } = host;
+    const { party, joiningOpen, canWrite, busy, error, refresh, command, rotateCode } = host;
 
     return (
         <div className="broadcast-panel setup-panel session-panel">
@@ -52,15 +53,7 @@ export function SessionPanel({ host }: { host: HostParty }) {
                         {joiningOpen ? "Beitritt schließen" : "Beitritt öffnen"}
                     </button>
                 )}
-                <button
-                    className="back-link"
-                    type="button"
-                    disabled={!canWrite}
-                    onClick={() => void openDisplay()}
-                    title="Öffnet den Fernseher-Bildschirm in einem neuen Tab. Ein anderes Gerät wird dabei getrennt."
-                >
-                    <MonitorUp aria-hidden="true" /> Anzeige öffnen
-                </button>
+                <DisplayLink partyId={party.party_id} />
                 <button
                     className="back-link"
                     type="button"

@@ -164,28 +164,6 @@ export function useHostParty({
         setBusyMemberId(null);
     }
 
-    // The tab opens within the click, so that no popup blocker stops it.
-    async function openDisplay() {
-        setError(null);
-        const tab = window.open("", "quizmaster-display");
-        if (!tab) {
-            setError("Der Browser hat den neuen Tab blockiert. Erlaube Pop-ups für diese Seite.");
-            return;
-        }
-        const response = await send("/api/display/session", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ partyId: party.party_id, commandId: crypto.randomUUID(), keepHost: true }),
-        });
-        if (!response.ok) {
-            tab.close();
-            setError("Der Fernseher-Bildschirm konnte nicht geöffnet werden.");
-            return;
-        }
-        const { partyCode } = (await response.json()) as { partyCode: string };
-        tab.location.href = `/display/${partyCode}`;
-    }
-
     async function rotateCode() {
         setConfirmation({
             title: "Neuer Lobby-Code?",
@@ -329,7 +307,6 @@ export function useHostParty({
         refresh,
         command,
         setMemberAccess,
-        openDisplay,
         rotateCode,
         roundCommand,
         finishPhase,
