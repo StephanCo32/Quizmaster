@@ -15,7 +15,7 @@ concurrency:
 
 env:
   # The parts of the local Supabase that neither the app nor a test uses.
-  SUPABASE_UNUSED: studio,imgproxy,vector,logflare,edge-runtime,inbucket,postgres-meta
+  SUPABASE_UNUSED: studio,imgproxy,vector,logflare,edge-runtime,mailpit,postgres-meta
 
 jobs:
   checks:
