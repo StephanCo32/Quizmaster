@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 import { expect, type Page } from "@playwright/test";
 import { visit, type createHost, type createRoom } from "./support";
 
@@ -48,7 +49,8 @@ export async function openParty(room: Room, account: Host) {
     const host = await room.open("host", "desk", account.cookie);
 
     // Two templates, made the way the content desk does it: upload a photo, then save.
-    const photo = await host.screenshot();
+    // A picture from the app itself: taking a screenshot of an empty page fails now and then in CI.
+    const photo = await readFile("public/icon-512.png");
     // The catalog is shared by everyone, so earlier runs must not get in the way.
     const run = randomUUID().slice(0, 8);
     const templates = [`Sunset ${run}`, `Harbour ${run}`];
