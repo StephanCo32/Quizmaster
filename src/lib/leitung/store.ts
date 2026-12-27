@@ -2,7 +2,7 @@ import "server-only";
 import { publishLobbyInvalidation } from "@/lib/realtime/lobby-invalidation";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { CallGameRow, CallTopicRow } from "@/lib/supabase/database.types";
-import { createCallState, toCallScreen, toHostView, type CallState, type Topic } from "./game";
+import { createCallState, settle, toCallScreen, toHostView, type CallState, type Topic } from "./game";
 import { STARTER_TOPICS, type TopicInput } from "./topics";
 
 const fail = (error: unknown): never => {
@@ -23,6 +23,14 @@ export async function getCallGame(gameId: string, hostId?: string): Promise<Call
     const { data, error } = await query.maybeSingle();
     if (error) fail(error);
     return data;
+}
+
+// Who got through is stored the first time somebody reads it. Otherwise a call from within the window
+// that is saved late would draw again, after a phone was already told that it is through.
+export async function getDecidedCallGame(gameId: string, hostId?: string) {
+    const game = await getCallGame(gameId, hostId);
+    if (!game || settle(game.state, Date.now()) === game.state) return game;
+    return changeCallGame(gameId, (state) => settle(state, Date.now()), hostId);
 }
 
 export async function createCallGame(hostId: string, title: string) {

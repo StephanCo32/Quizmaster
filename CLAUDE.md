@@ -45,7 +45,8 @@ How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
   applies them again if another buzzer was faster. Phones measure their own holding time.
 
 - **Heiße Leitung:** one JSON document per game (`call_games.state`), server only, retried like
-  Zeitauktion. Who gets through is decided on read (`settle`), so pages refetch at `connectAt`.
+  Zeitauktion. Who gets through is decided on read (`settle`), so pages refetch at `connectAt`; the API
+  stores that decision at once (`getDecidedCallGame`), so a late-saved call cannot draw again.
 - **Unter dem Hammer:** one JSON document per game (`hammer_games.state`), server only, retried the same
   way. The hammer falls on read (`settle`), so pages refetch at `endsAt`. The worth of an item reaches
   phones and TV only in the settlement. Items are rows in `hammer_items`; `picture_urls_in_use()` must
