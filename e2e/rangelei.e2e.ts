@@ -76,7 +76,7 @@ test("eight Players rank in a Rangelei", async ({ browser }) => {
 
     await host.getByRole("button", { name: `Spielen: ${films.title}` }).click();
     await expect(tv.getByRole("heading", { name: films.title })).toBeVisible();
-    await expect(tv.getByText("Noch 13 in der Reserve")).toBeVisible();
+    await expect(tv.getByText(`Noch ${films.entries.length - 9} in der Reserve`)).toBeVisible();
     const offered = tv.getByRole("list", { name: "Auswahl" }).getByRole("listitem");
     await expect(offered).toHaveCount(8);
     let game = await view();
@@ -111,7 +111,7 @@ test("eight Players rank in a Rangelei", async ({ browser }) => {
     await host.getByRole("button", { name: "Auflösen" }).click();
     await expect(tv.getByRole("heading", { name: `Richtig! ${player.name} bleibt heil.` })).toBeVisible();
     await expect(tv.getByRole("list", { name: "Rangliste" }).getByRole("listitem")).toHaveCount(2);
-    await expect(tv.getByText("Noch 12 in der Reserve")).toBeVisible();
+    await expect(tv.getByText(`Noch ${films.entries.length - 10} in der Reserve`)).toBeVisible();
     await expect(offered).toHaveCount(8);
 
     // A wrong place costs a life, and the entry goes back to the selection.
