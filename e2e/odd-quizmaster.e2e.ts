@@ -55,6 +55,9 @@ test("identical captions, a latecomer and everyone leaving do not stall a round"
     await submit(ben, "Same words");
     await expect(tv.locator(".display-candidate")).toHaveCount(2, { timeout: 30_000 });
 
+    // The last caption started the vote. A click made before the Host page knows it is turned down.
+    await expect(host.getByRole("button", { name: "Zug überspringen" })).toBeVisible();
+
     for (const name of ["Anna", "Ben"]) {
         // Exactly: "Bildunterschrift von Anna entfernen" is another button.
         const remove = host.getByRole("button", { name: `${name} entfernen`, exact: true });
