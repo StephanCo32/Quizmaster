@@ -223,8 +223,8 @@ die Plus- und Minus-Knöpfe die Leben, das Personen-Symbol nimmt jemanden raus o
 Wer mitten in einer Runde dazukommt, schaut zu und spielt ab der nächsten.
 
 **Listen** verwaltest du unter `/host/rangelei` (in der Lobby „Listen verwalten“). 6 sind zum Start dabei:
-Filme, deutsche Städte, Länder nach Fläche, Berge, Gebäude, Ereignisse nach Jahr. Ihre Werte sind **gerundete
-Richtwerte aus dem Gedächtnis und nicht nachgeprüft**; wirf vor dem Abend einen Blick darauf.
+Filme, deutsche Städte, Länder nach Fläche, Berge, Gebäude, Ereignisse nach Jahr. Ihre Werte sind gerundet und
+wurden im Dezember 2026 per Websuche nachgeschlagen. Filmeinnahmen und Einwohnerzahlen ändern sich.
 
 - **Von Hand:** Name, was oben und unten steht, Einheit, Quelle und mindestens 3 Einträge mit Zahl.
 - **Viele auf einmal:** „CSV herunterladen“ als Vorlage (Spalten Liste, Eintrag, Wert, Einheit, Oben, Unten,
