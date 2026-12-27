@@ -56,9 +56,11 @@ test("identical captions, a latecomer and everyone leaving do not stall a round"
     await expect(tv.locator(".display-candidate")).toHaveCount(2, { timeout: 30_000 });
 
     for (const name of ["Anna", "Ben"]) {
-        await host.getByRole("button", { name: new RegExp(`${name} entfernen`, "i") }).click();
+        // Exactly: "Bildunterschrift von Anna entfernen" is another button.
+        const remove = host.getByRole("button", { name: `${name} entfernen`, exact: true });
+        await remove.click();
         await host.locator(".dialog-actions .broadcast-action").click();
-        await expect(host.getByRole("button", { name: new RegExp(`${name} entfernen`, "i") })).toHaveCount(0);
+        await expect(remove).toHaveCount(0);
     }
     // Nobody is left to vote: the Host can still reveal and finish the round.
     await revealAll(host);

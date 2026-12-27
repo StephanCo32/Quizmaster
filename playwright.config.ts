@@ -3,12 +3,19 @@ import { defineConfig } from "@playwright/test";
 import { appEnvironment, BASE_URL } from "./e2e/env";
 import { METER_FILE } from "./e2e/usage";
 
-// Plays both games against a local Supabase (`npx supabase start`). See docs/e2e.md.
+// These two count every request the server makes (e2e/usage.ts), so nothing else may run beside them.
+const COUNTED = /[\\/](quizmaster|duel)\.e2e\.ts$/;
+
+// Plays the games against a local Supabase (`npx supabase start`). See docs/e2e.md.
 export default defineConfig({
     testDir: "e2e",
     testMatch: "**/*.e2e.ts",
-    // Both games share one server and database, and a full evening takes a while.
-    workers: 1,
+    // Every test has its own Host and Lobby, so three files run at a time on the one server and database.
+    workers: 3,
+    projects: [
+        { name: "counted", testMatch: COUNTED, workers: 1 },
+        { name: "together", testIgnore: COUNTED, dependencies: ["counted"] },
+    ],
     timeout: 240_000,
     expect: { timeout: 15_000 },
     forbidOnly: Boolean(process.env.CI),
