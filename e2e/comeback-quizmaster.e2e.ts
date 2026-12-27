@@ -25,9 +25,10 @@ test("a removed Player is told so and can be let back in", async ({ browser }) =
     await expect(second.getByRole("heading", { name: "Mach dich bereit" })).toBeVisible();
 
     await host.getByRole("button", { name: "Anna wieder reinlassen" }).click();
+    // Only once the server has stored it: a page opened before that does not come back.
+    await expect(host.getByRole("button", { name: "Anna entfernen" })).toBeVisible();
     await visit(anna, playUrl);
     await expect(anna.getByRole("heading", { name: "Mach dich bereit" })).toBeVisible();
-    await expect(host.getByRole("button", { name: "Anna entfernen" })).toBeVisible();
 
     // A mistyped code leads back to the code entry, not into a dead end.
     await visit(anna, "/join/ZZZZZZ");

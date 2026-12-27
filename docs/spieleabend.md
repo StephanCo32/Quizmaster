@@ -4,10 +4,10 @@
 
 1. Host: `/host`, „Neue Lobby“. Die Lobby öffnet sich mit QR-Code; „Anzeige öffnen“ für den Fernseher.
 2. Alle scannen den QR-Code und geben einmal ihren Namen ein.
-3. Spiel wählen: Quizmaster, Duell um die Geld, Zeitauktion, Heiße Leitung oder
-   Unter dem Hammer. Handys und Fernseher wechseln mit.
+3. Spiel wählen: Quizmaster, Duell um die Geld, Zeitauktion, Heiße Leitung,
+   Unter dem Hammer oder Rangelei. Handys und Fernseher wechseln mit.
 4. „Spiel wechseln“ (bei Quizmaster „Change game“) führt zurück zur Auswahl. Das letzte Duell, die letzte
-   Zeitauktion, die letzte Leitung und die letzte Auktion lassen sich weiterspielen.
+   Zeitauktion, die letzte Leitung, die letzte Auktion und die letzte Rangelei lassen sich weiterspielen.
 
 Alle Spiele außer Quizmaster gehen mit höchstens 8 Spielern. Neue Leute kommen nur dazu, solange der Beitritt
 offen ist und noch keine Quizmaster-Runde läuft.
@@ -75,15 +75,15 @@ Die Spieler brauchen nur Stift, Zettel oder Tafel und Spielgeld. Kein Handy.
    Spielerfeld an.
 2. „Anzeige öffnen“ und das Fenster auf den Fernseher ziehen.
 3. Pro Frage:
-   - Frage auswählen und „Frage zeigen“, bei Bedarf „Von allen einziehen“ (Grundeinsatz).
-   - Schreibzeit starten (30, 60 oder 90 Sekunden).
-   - Hinweise einzeln zeigen und dazwischen setzen lassen: Mitgehen, Chips, All-in, Aufgeben.
-   - „Antwort aufdecken“, dann die Schätzungen in die Felder der Spieler tippen. Wer am nächsten
-     liegt, ist für den Topf schon ausgewählt.
-   - Tippst du mehr ein, als jemand hat, wird vor dem All-in nachgefragt.
-   - Side-Pot: Wer All-in ist, gewinnt von jedem höchstens so viel, wie er selbst gesetzt hat. Bleibt
-     etwas im Topf, tippst du dafür den nächsten Gewinner an. Kann es nur noch einer bekommen,
-     geht es automatisch an ihn.
+    - Frage auswählen und „Frage zeigen“, bei Bedarf „Von allen einziehen“ (Grundeinsatz).
+    - Schreibzeit starten (30, 60 oder 90 Sekunden).
+    - Hinweise einzeln zeigen und dazwischen setzen lassen: Mitgehen, Chips, All-in, Aufgeben.
+    - „Antwort aufdecken“, dann die Schätzungen in die Felder der Spieler tippen. Wer am nächsten
+      liegt, ist für den Topf schon ausgewählt.
+    - Tippst du mehr ein, als jemand hat, wird vor dem All-in nachgefragt.
+    - Side-Pot: Wer All-in ist, gewinnt von jedem höchstens so viel, wie er selbst gesetzt hat. Bleibt
+      etwas im Topf, tippst du dafür den nächsten Gewinner an. Kann es nur noch einer bekommen,
+      geht es automatisch an ihn.
 4. „Spiel beenden“ zeigt die Siegertafel.
 
 Vertippt? „Rückgängig“ nimmt Schritt für Schritt zurück. Ein Klick auf den Kontostand korrigiert ihn.
@@ -97,7 +97,8 @@ Kostenlose Supabase-Projekte werden nach längerer Pause angehalten. Deshalb ruf
 
 `/host/abend` (auch als Knopf auf der Startseite) zählt alle Spiele der letzten 18 Stunden
 zusammen: Quizmaster-Räume, Duelle, Zeitauktionen (dort zählen die gewonnenen Runden), Heiße Leitungen (dort zählt
-das Geld) und abgerechnete Auktionen (Restgeld plus Wert der Stücke). Für jeden Gegner, den man in einem Spiel hinter sich lässt,
+das Geld), abgerechnete Auktionen (Restgeld plus Wert der Stücke) und Rangeleien (die letzte beendete Runde:
+nur wer gewonnen hat, liegt vorn). Für jeden Gegner, den man in einem Spiel hinter sich lässt,
 gibt es einen Punkt. Wer in mehreren Spielen mitmacht, sollte überall denselben Namen verwenden.
 Leg dafür an jedem Abend eine neue Lobby an: Gezählt werden nur Räume, die in diesem Zeitraum
 erstellt wurden, und innerhalb einer Lobby laufen die Punkte von Runde zu Runde weiter.
@@ -171,7 +172,7 @@ entscheidest du (Kontostand von Hand).
 Alle bieten mit Spielgeld auf Gegenstände, deren wahren Wert keiner kennt. Am Ende zählt das Restgeld plus
 der wahre Wert aller ersteigerten Stücke.
 
-1. In der Lobby Budget eintragen (Start: 100 €), „Auktion eröffnen“, dann „Anzeige öffnen“ und das Fenster auf
+1. In der Lobby das Startgeld eintragen (voreingestellt: 1.000 €), „Auktion eröffnen“, dann „Anzeige öffnen“ und das Fenster auf
    den Fernseher ziehen.
 2. Einen Gegenstand aussuchen und „Aufrufen“. Name, Bild, Sterne und Beschreibung sehen alle, den Wert nur du
    („Werte anzeigen“, Vorsicht, wenn jemand auf deinen Bildschirm schaut).
@@ -182,7 +183,7 @@ der wahre Wert aller ersteigerten Stücke.
    steht der Sieger fest.
 
 Vertippt? „Letzten Zuschlag zurücknehmen“ gibt das Geld zurück. Der Stift ändert einen Kontostand, das
-Personen-Symbol nimmt jemanden raus oder holt die Person wieder rein. Unter „Einstellungen“: Budget,
+Personen-Symbol nimmt jemanden raus oder holt die Person wieder rein. Unter „Einstellungen“: Startgeld,
 Countdown, kleinster Schritt und ob früher versteigerte Gegenstände wiederkommen dürfen. Das Geld der anderen
 sehen die Spieler nicht.
 
@@ -197,3 +198,34 @@ nicht auf den Seiten selbst geprüft habe; die Sterne und Bewertungszahlen sind 
   am Rechner, und wenn Amazon seine Seite umbaut, kann Feld für Feld etwas fehlen.
 - **Viele auf einmal:** „CSV herunterladen“ als Vorlage (Spalten Name, Beschreibung, Sterne, Bewertungen,
   Wert, Bild-Link, Quelle; nötig sind nur Name und Wert), ergänzen und die neuen Zeilen „CSV importieren“.
+
+## Rangelei
+
+Reihum setzt jede Person einen Eintrag aus der gemeinsamen Auswahl in eine Rangliste: darüber, darunter oder
+dazwischen. Stimmt es, bleibt sie heil; liegt sie falsch, kostet es ein Leben, und der Eintrag geht zurück in
+die Auswahl. Wer am Ende die meisten Leben hat, gewinnt.
+
+1. In der Lobby Leben eintragen (Start: 3), „Rangelei starten“, dann „Anzeige öffnen“ und das Fenster auf den
+   Fernseher ziehen.
+2. Eine Liste aussuchen und „Spielen“. Ein Eintrag liegt schon in der Rangliste, 8 stehen zur Auswahl, der Rest
+   wartet in der Reserve und rückt nach.
+3. Wer dran ist, tippt am Handy den Eintrag und die Stelle an und drückt „Festlegen“. Der Fernseher zeigt
+   mit, was angetippt ist. Läuft die Bedenkzeit (Start: 1 Minute) ab, zählt das Angetippte; ist noch nichts
+   an seinem Platz, ist ein Leben weg.
+4. Du drückst „Auflösen“, dann „Weiter“.
+
+Die Werte siehst nur du. „Werte im Ranking: Verdeckt“ deckt sie für alle auf; ein falsch gesetzter Eintrag
+zeigt seinen Wert auch dann nicht.
+
+Vertippt? „Doch zurücknehmen“ vor dem Auflösen, „Zug zurück“ danach (das Leben kommt wieder). „Für … setzen“
+hilft, wenn ein Handy fehlt, „Überspringen“, wenn jemand gerade weg ist. „Pause“ und „± 15 s“ ändern die Uhr,
+die Plus- und Minus-Knöpfe die Leben, das Personen-Symbol nimmt jemanden raus oder holt die Person wieder rein.
+Wer mitten in einer Runde dazukommt, schaut zu und spielt ab der nächsten.
+
+**Listen** verwaltest du unter `/host/rangelei` (in der Lobby „Listen verwalten“). 6 sind zum Start dabei:
+Filme, deutsche Städte, Länder nach Fläche, Berge, Gebäude, Ereignisse nach Jahr. Ihre Werte sind **gerundete
+Richtwerte aus dem Gedächtnis und nicht nachgeprüft**; wirf vor dem Abend einen Blick darauf.
+
+- **Von Hand:** Name, was oben und unten steht, Einheit, Quelle und mindestens 3 Einträge mit Zahl.
+- **Viele auf einmal:** „CSV herunterladen“ als Vorlage (Spalten Liste, Eintrag, Wert, Einheit, Oben, Unten,
+  Quelle; eine Zeile pro Eintrag), ergänzen und die neuen Zeilen „CSV importieren“.

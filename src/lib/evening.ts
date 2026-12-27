@@ -43,6 +43,8 @@ const TITLES = {
     duell: "Geld-Champion",
     zeit: "Buzzer-Champion",
     leitung: "Leitungs-Champion",
+    hammer: "Auktions-Champion",
+    rangelei: "Rang-Champion",
 } as const;
 
 export function ceremony(games: GameStanding[]): CeremonyData {

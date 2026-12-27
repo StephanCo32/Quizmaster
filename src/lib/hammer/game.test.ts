@@ -27,7 +27,7 @@ const item = (id: string, value = 40): Item => ({
 let ids = 0;
 const join = (state: HammerState, name: string) =>
     applyPlayerAction(state, name, { type: "join", name }, 0, () => `p${++ids}`);
-const table = (...names: string[]) => names.reduce(join, createHammerState());
+const table = (...names: string[]) => names.reduce(join, createHammerState({ startMoney: 100 }));
 const call = (state: HammerState, id = "a", value = 40, now = 0) =>
     applyHostAction(state, { type: "call", number: state.lots + 1, itemId: id }, now, item(id, value));
 const bid = (state: HammerState, name: string, amount: number, now = 1000) =>

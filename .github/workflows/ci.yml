@@ -33,7 +33,7 @@ jobs:
         run: scripts/ci-env.sh
       - run: npm run check
 
-  # A third of the end-to-end tests each, on its own machine and database.
+  # A third of the end-to-end tests each, on its own machine and database, three at a time.
   e2e:
     runs-on: ubuntu-latest
     strategy:
@@ -53,7 +53,14 @@ jobs:
         run: scripts/ci-env.sh
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e -- --shard=${{ matrix.shard }}/3
+      # The tests that count requests run once, alone; the rest is split over the three machines.
+      - if: matrix.shard == 1
+        run: npm run test:e2e -- --project=counted --output=counted-results
+        # A report of its own, which the next step does not overwrite.
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: counted-report
+      - if: ${{ !cancelled() }}
+        run: npm run test:e2e -- --project=together --no-deps --shard=${{ matrix.shard }}/3
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -61,6 +68,8 @@ jobs:
           path: |
             playwright-report/
             test-results/
+            counted-report/
+            counted-results/
           if-no-files-found: ignore
 
   # One name for "all of it passed", which is what a pull request waits for.

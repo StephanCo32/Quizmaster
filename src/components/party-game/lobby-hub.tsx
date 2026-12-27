@@ -11,6 +11,7 @@ import { EveningStanding } from "./evening-standing";
 import type { PartyGame } from "@/lib/party-game/types";
 import { send } from "@/lib/ui/send";
 import { DEFAULT_SETTINGS } from "@/lib/hammer/game";
+import { DEFAULT_SETTINGS as RANK_SETTINGS } from "@/lib/rangelei/game";
 import { DEFAULT_MINUTES, DEFAULT_ROUNDS, MAX_PLAYERS } from "@/lib/zeit/game";
 
 // The Host's Lobby: who is there, and which of the games comes now.
@@ -22,6 +23,7 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
     const [minutes, setMinutes] = useState(String(DEFAULT_MINUTES));
     const [money, setMoney] = useState("1000");
     const [budget, setBudget] = useState(String(DEFAULT_SETTINGS.startMoney));
+    const [lives, setLives] = useState(String(RANK_SETTINGS.lives));
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState("");
 
@@ -269,7 +271,7 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                             <h2>Unter dem Hammer</h2>
                             <p>Auf Gegenstände bieten, deren wahren Wert keiner kennt.</p>
                             <label>
-                                Budget in €
+                                Startgeld in €
                                 <input
                                     type="number"
                                     min={1}
@@ -298,6 +300,42 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                             )}
                             <Link className="back-link" href="/host/hammer">
                                 Gegenstände verwalten
+                            </Link>
+                        </article>
+                        <article className="broadcast-panel duel-form">
+                            <h2>Rangelei</h2>
+                            <p>Reihum in eine Rangliste einsortieren. Daneben kostet ein Leben.</p>
+                            <label>
+                                Leben pro Person
+                                <input
+                                    type="number"
+                                    min={1}
+                                    max={9}
+                                    value={lives}
+                                    onChange={(e) => setLives(e.target.value)}
+                                />
+                            </label>
+                            <button
+                                className="broadcast-action"
+                                type="button"
+                                disabled={busy || tooMany || players.length < 1}
+                                onClick={() => void choose({ kind: "rangelei", lives: Number(lives) })}
+                            >
+                                Rangelei starten
+                            </button>
+                            {missing(1)}
+                            {game.rankGameId && (
+                                <button
+                                    className="back-link"
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => void choose({ kind: "rangelei", resume: true })}
+                                >
+                                    Letzte Rangelei weiterspielen
+                                </button>
+                            )}
+                            <Link className="back-link" href="/host/rangelei">
+                                Listen verwalten
                             </Link>
                         </article>
                         {tooMany && (

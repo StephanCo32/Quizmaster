@@ -30,7 +30,7 @@ async function openAuction(browser: Browser, names: string[]) {
         names.length,
     );
     await host.screenshot({ path: "test-results/hammer-lobby.png", fullPage: true });
-    // All five games and their start buttons fit the Host's laptop.
+    // The games and their start buttons fit the Host's laptop.
     await expect(host.getByRole("button", { name: "Auktion eröffnen" })).toBeInViewport({ ratio: 1 });
     await expect(host.getByRole("link", { name: "Gegenstände verwalten" })).toBeInViewport({ ratio: 1 });
     await host.screenshot({ path: "test-results/hammer-lobby-laptop.png" });
@@ -60,7 +60,7 @@ async function bid(phone: Page, amount: number) {
 test("eight Players bid Unter dem Hammer", async ({ browser }) => {
     const { room, host, tv, phones, gameId } = await openAuction(browser, NAMES);
     await expect(host.getByRole("row")).toHaveCount(8);
-    await expect(tv.getByText("Jeder startet mit 100 €")).toBeVisible();
+    await expect(tv.getByText("Jeder startet mit 1.000 €")).toBeVisible();
     await expectFitsScreen(tv);
     await tv.screenshot({ path: "test-results/hammer-tv-start.png" });
     await host.screenshot({ path: "test-results/hammer-host-start.png" });
@@ -107,7 +107,7 @@ test("eight Players bid Unter dem Hammer", async ({ browser }) => {
     await expect(tv.getByRole("heading", { name: "Verkauft!" })).toBeVisible();
     await expect(tv.getByRole("heading", { name: "Ben zahlt 25 €" })).toBeVisible();
     await expect(phones[1].getByRole("heading", { name: "Gehört dir!" })).toBeVisible();
-    await expect(moneyOf(host, "Ben")).toHaveText("75 €");
+    await expect(moneyOf(host, "Ben")).toHaveText("975 €");
     await expectFitsScreen(tv);
     await tv.screenshot({ path: "test-results/hammer-tv-sold.png" });
     await phones[1].screenshot({ path: "test-results/hammer-phone-won.png" });
@@ -115,13 +115,13 @@ test("eight Players bid Unter dem Hammer", async ({ browser }) => {
     // A wrong hammer is taken back, and the item can come up again.
     await host.getByRole("button", { name: "Letzten Zuschlag zurücknehmen" }).click();
     await host.getByRole("button", { name: "Zurücknehmen", exact: true }).click();
-    await expect(moneyOf(host, "Ben")).toHaveText("100 €");
+    await expect(moneyOf(host, "Ben")).toHaveText("1.000 €");
     await call(host, uno.title);
     await expect(phones[1].getByRole("button", { name: "1 € bieten" })).toBeEnabled();
     await bid(phones[1], 10);
     await expect(tv.locator(".ham-bidbox strong")).toHaveText("10 €");
     await host.getByRole("button", { name: "Zuschlag jetzt" }).click();
-    await expect(moneyOf(host, "Ben")).toHaveText("90 €");
+    await expect(moneyOf(host, "Ben")).toHaveText("990 €");
     await expect(host.getByRole("button", { name: `Aufrufen: ${uno.title}` })).toHaveCount(0);
 
     // Left alone, the hammer falls by itself.
@@ -131,7 +131,7 @@ test("eight Players bid Unter dem Hammer", async ({ browser }) => {
     await bid(phones[0], 40);
     await expect(tv.getByRole("heading", { name: "Anna zahlt 40 €" })).toBeVisible({ timeout: 20_000 });
     await expect(phones[0].getByRole("heading", { name: "Gehört dir!" })).toBeVisible();
-    await expect(moneyOf(host, "Anna")).toHaveText("60 €");
+    await expect(moneyOf(host, "Anna")).toHaveText("960 €");
 
     // Without a bid nothing happens until the Host calls it off.
     await call(host, pet.title);
@@ -145,9 +145,9 @@ test("eight Players bid Unter dem Hammer", async ({ browser }) => {
 
     // Money by hand, and a Player out and in again.
     await host.getByRole("button", { name: "Geld ändern: Carla" }).click();
-    await host.getByLabel("Geld in €").fill("150");
+    await host.getByLabel("Geld in €", { exact: true }).fill("1500");
     await host.getByRole("button", { name: "Speichern", exact: true }).click();
-    await expect(moneyOf(host, "Carla")).toHaveText("150 €");
+    await expect(moneyOf(host, "Carla")).toHaveText("1.500 €");
     await host.getByRole("button", { name: "Rausnehmen: David" }).click();
     await expect(phones[3].getByText("Du schaust gerade zu.")).toBeVisible();
     await host.getByRole("button", { name: "Wieder reinholen: David" }).click();
@@ -163,7 +163,7 @@ test("eight Players bid Unter dem Hammer", async ({ browser }) => {
     await expectFitsScreen(tv);
     await tv.screenshot({ path: "test-results/hammer-tv-reveal.png" });
     await host.getByRole("button", { name: "Nächstes Stück aufdecken" }).click();
-    // Ben: 90 + 13, Anna: 60 + 20, Carla: 150.
+    // Ben: 990 + 13, Anna: 960 + 20, Carla: 1500.
     await expect(tv.getByRole("heading", { name: "Carla gewinnt!" })).toBeVisible();
     await expect(tv.getByRole("listitem")).toHaveCount(8);
     await expect(phones[2].getByRole("heading", { name: "Platz 1!" })).toBeVisible();
@@ -273,7 +273,7 @@ test("Unter dem Hammer survives a lost network and reloads", async ({ browser })
     await carla.getByRole("button", { name: "1 € bieten" }).click();
     await expect(host.getByText("Carla führt mit 1 €")).toBeVisible();
     await host.getByRole("button", { name: "Zuschlag jetzt" }).dblclick();
-    await expect(moneyOf(host, "Carla")).toHaveText("99 €");
+    await expect(moneyOf(host, "Carla")).toHaveText("999 €");
     await expect(carla.getByRole("heading", { name: "Gehört dir!" })).toBeVisible();
     // The failed requests of the outage are expected, crashes are not.
     expect(room.errors).toEqual([]);

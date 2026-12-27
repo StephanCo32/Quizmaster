@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getHost } from "@/lib/host/session";
 import { applyHostAction, CallRuleError, hostActionSchema, toHostView } from "@/lib/leitung/game";
-import { changeCallGame, getCallGame, markPlayed, pickTopic } from "@/lib/leitung/store";
+import { changeCallGame, getCallGame, getDecidedCallGame, markPlayed, pickTopic } from "@/lib/leitung/store";
 
 type Context = { params: Promise<{ gameId: string }> };
 const notFound = () => NextResponse.json({ error: "not_found" }, { status: 404 });
@@ -18,7 +18,7 @@ async function authorize(context: Context) {
 
 export async function GET(_request: Request, context: Context) {
     const access = await authorize(context);
-    const game = access && (await getCallGame(access.gameId, access.hostId));
+    const game = access && (await getDecidedCallGame(access.gameId, access.hostId));
     if (!game) return notFound();
     return NextResponse.json(toHostView(game.revision, game.state, Date.now()));
 }

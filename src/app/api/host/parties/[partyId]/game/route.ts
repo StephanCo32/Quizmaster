@@ -9,6 +9,8 @@ import { applyPlayerAction as seatCaller } from "@/lib/leitung/game";
 import { changeCallGame, createCallGame } from "@/lib/leitung/store";
 import { choosePartyGame, getPartyGame, ownsParty, partyPlayers, seatToken, setCeremony } from "@/lib/party-game/store";
 import { gameIdOf } from "@/lib/party-game/types";
+import { applyPlayerAction as seatRanker } from "@/lib/rangelei/game";
+import { changeRankGame, createRankGame } from "@/lib/rangelei/store";
 import { applyPlayerAction, DEFAULT_MINUTES, DEFAULT_ROUNDS, MAX_PLAYERS } from "@/lib/zeit/game";
 import { changeTimeGame, createTimeGame } from "@/lib/zeit/store";
 
@@ -29,6 +31,11 @@ const schema = z.discriminatedUnion("kind", [
         minutes: z.number().int().min(1).max(120).optional(),
     }),
     z.object({ kind: z.literal("leitung"), resume: z.boolean().optional() }),
+    z.object({
+        kind: z.literal("rangelei"),
+        resume: z.boolean().optional(),
+        lives: z.number().int().min(1).max(9).optional(),
+    }),
     z.object({
         kind: z.literal("hammer"),
         resume: z.boolean().optional(),
@@ -93,6 +100,20 @@ export async function POST(request: Request, context: { params: Promise<{ partyI
         );
         await choosePartyGame(id, "leitung", { callGameId: gameId });
         return NextResponse.json({ url: `/host/leitung/${gameId}` });
+    }
+    if (choice.kind === "rangelei") {
+        const gameId = await createRankGame(host.id, "Spieleabend", choice.lives ? { lives: choice.lives } : {});
+        await changeRankGame(gameId, (state) =>
+            players.reduce(
+                (next, player) =>
+                    seatRanker(next, seatToken(player.playerId), { type: "join", name: player.name }, Date.now(), () =>
+                        crypto.randomUUID(),
+                    ),
+                state,
+            ),
+        );
+        await choosePartyGame(id, "rangelei", { rankGameId: gameId });
+        return NextResponse.json({ url: `/host/rangelei/${gameId}` });
     }
     if (choice.kind === "hammer") {
         const startMoney = choice.startMoney ?? DEFAULT_SETTINGS.startMoney;
