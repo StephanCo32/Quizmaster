@@ -25,8 +25,14 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
+      # The installed packages, kept as long as the lock file is the same: unpacking them beats installing.
+      - uses: actions/cache@v5
+        id: packages
+        with:
+          path: node_modules
+          key: node_modules-${{ runner.os }}-node24-${{ hashFiles('package-lock.json') }}
+      - if: steps.packages.outputs.cache-hit != 'true'
+        run: npm ci
       # Starting applies all migrations, so the database tests find an empty, current schema.
       - run: npx supabase start -x "$SUPABASE_UNUSED"
       - name: Point the app at the local Supabase
@@ -45,8 +51,14 @@ jobs:
       - uses: actions/setup-node@v6
         with:
           node-version: 24
-          cache: npm
-      - run: npm ci
+      # The installed packages, kept as long as the lock file is the same: unpacking them beats installing.
+      - uses: actions/cache@v5
+        id: packages
+        with:
+          path: node_modules
+          key: node_modules-${{ runner.os }}-node24-${{ hashFiles('package-lock.json') }}
+      - if: steps.packages.outputs.cache-hit != 'true'
+        run: npm ci
       - run: npx supabase start -x "$SUPABASE_UNUSED"
       # The end-to-end tests need an app that was built against the running local Supabase.
       - name: Point the app at the local Supabase
