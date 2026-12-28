@@ -12,7 +12,7 @@ import {
     type Side,
     type WallView,
 } from "@/lib/wall/game";
-import { Board, clockText, colorOf, headline, SIDE_NAMES, Standing } from "./board";
+import { Board, clockText, colorVars, headline, SIDE_NAMES, Standing } from "./board";
 import { useWall } from "./use-wall";
 
 type Send = (action: object) => Promise<void>;
@@ -49,7 +49,7 @@ export function WallPhone({ gameId, seat }: { gameId: string; seat: { token: str
         <main className="wall-phone" lang="de">
             <header>
                 <strong>
-                    {playing && <span style={{ background: colorOf(game, view.you) }} aria-hidden="true" />}
+                    {playing && <span className="wall-dot" style={colorVars(game, view.you)} aria-hidden="true" />}
                     {seat.name}
                 </strong>
                 {left !== null && <span className="wall-clock">{clockText(left)}</span>}

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import {
     colOf,
     edgeKey,
@@ -12,10 +13,20 @@ import {
     type WallView,
 } from "@/lib/wall/game";
 
-export const COLORS = ["#ffc95c", "#ff7590", "#5ad7ff", "#8ff0b4"];
+// Tan, white, terracotta and blue-grey: the face of a stone or wall, its side, and the letter on it.
+const COLORS = [
+    { face: "#d2ab82", edge: "#9c7a55", ink: "#241708" },
+    { face: "#f7f5f0", edge: "#bdb9b0", ink: "#1c1c1c" },
+    { face: "#b35436", edge: "#7d3620", ink: "#ffffff" },
+    { face: "#7f9db3", edge: "#54708a", ink: "#0f1c26" },
+];
 export const SIDE_NAMES: Record<Side, string> = { n: "Oben", e: "Rechts", s: "Unten", w: "Links" };
 
-export const colorOf = (game: Game, playerId: string) => COLORS[Math.max(0, game.seats.indexOf(playerId))];
+const colorOf = (game: Game, playerId: string) => COLORS[Math.max(0, game.seats.indexOf(playerId))];
+export const colorVars = (game: Game, playerId: string) => {
+    const { face, edge, ink } = colorOf(game, playerId);
+    return { "--face": face, "--edge": edge, "--ink": ink } as CSSProperties;
+};
 export const nameOf = (view: WallView, playerId: string) => view.players.find((p) => p.id === playerId)?.name ?? "?";
 export const squareName = (cell: number) => `${"ABCDEFG"[colOf(cell)]}${rowOf(cell) + 1}`;
 
@@ -43,8 +54,8 @@ export const clockText = (milliseconds: number) => {
 const at = (cell: number) => ({ left: `${(colOf(cell) * 100) / SIZE}%`, top: `${(rowOf(cell) * 100) / SIZE}%` });
 
 // The place of a wall: a bar on one side of a square.
-function Wall({ cell, side, color, preview }: { cell: number; side: Side; color: string; preview?: string }) {
-    return <i className={`wall-bar ${side}${preview ? ` ${preview}` : ""}`} style={{ ...at(cell), color }} />;
+function Wall({ cell, side, colors, preview }: { cell: number; side: Side; colors: CSSProperties; preview?: string }) {
+    return <i className={`wall-bar ${side}${preview ? ` ${preview}` : ""}`} style={{ ...at(cell), ...colors }} />;
 }
 
 export function Board(props: {
@@ -88,7 +99,7 @@ export function Board(props: {
                         key={cell}
                         type="button"
                         className={`wall-square${target ? " target" : ""}`}
-                        style={owner ? { background: `${colorOf(game, owner)}33` } : undefined}
+                        style={owner ? ({ "--owner": `${colorOf(game, owner).face}33` } as CSSProperties) : undefined}
                         aria-label={label.filter(Boolean).join(", ")}
                         disabled={!target}
                         onClick={() => onSquare?.(cell)}
@@ -96,7 +107,7 @@ export function Board(props: {
                         {shown && (
                             <span
                                 className={`wall-piece${shown.id === selected ? " selected" : ""}`}
-                                style={{ background: colorOf(game, shown.owner) }}
+                                style={colorVars(game, shown.owner)}
                             >
                                 {nameOf(view, shown.owner).slice(0, 1).toUpperCase()}
                             </span>
@@ -108,10 +119,10 @@ export function Board(props: {
                 if (key === broken) return null;
                 const [a, b] = key.split("-").map(Number);
                 const side = SIDES.find((s) => neighbour(a, s) === b)!;
-                return <Wall key={key} cell={a} side={side} color={colorOf(game, owner)} />;
+                return <Wall key={key} cell={a} side={side} colors={colorVars(game, owner)} />;
             })}
             {preview?.side && view.you && (
-                <Wall cell={preview.to} side={preview.side} color={colorOf(game, view.you)} preview="planned" />
+                <Wall cell={preview.to} side={preview.side} colors={colorVars(game, view.you)} preview="planned" />
             )}
         </div>
     );
@@ -130,12 +141,8 @@ export function Standing({ view }: { view: WallView }) {
                 const total = own.reduce((sum, part) => sum + part.cells.length, 0);
                 const turn = game.phase !== "over" && game.turn.playerId === id;
                 return (
-                    <li
-                        key={id}
-                        className={turn ? "turn" : view.players.find((p) => p.id === id)?.out ? "gone" : ""}
-                        style={{ borderColor: colorOf(game, id) }}
-                    >
-                        <span style={{ background: colorOf(game, id) }} aria-hidden="true" />
+                    <li key={id} className={turn ? "turn" : view.players.find((p) => p.id === id)?.out ? "gone" : ""}>
+                        <span className="wall-dot" style={colorVars(game, id)} aria-hidden="true" />
                         <strong>{nameOf(view, id)}</strong>
                         {game.breakers.includes(id) && (
                             <small title="So oft darf noch eine Mauer weg">

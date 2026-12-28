@@ -1,4 +1,7 @@
-/* "Wall Go": a 7×7 board with walls, on the violet stage of the app. */
+/*
+ * Wall Go looks like the game on a table: a black board with raised squares, block walls with cut ends
+ * and flat round stones, on light paper for phone and TV. The Host page stays in the app's violet.
+ */
 .wall-board {
     position: relative;
     display: grid;
@@ -7,12 +10,17 @@
     width: 100%;
     aspect-ratio: 1;
     flex: none;
-    background: var(--panel);
-    border: 4px solid var(--line-strong);
-    border-radius: 10px;
-    box-sizing: content-box;
+    background: #0c0c0c;
+    border: 8px solid #242322;
+    border-radius: 8px;
+    box-sizing: border-box;
+    box-shadow:
+        0 8px 0 #111010,
+        0 18px 30px rgb(30 25 20 / 0.35);
+    color: #fff;
 }
 .wall-square {
+    position: relative;
     display: grid;
     place-items: center;
     min-width: 0;
@@ -20,8 +28,19 @@
     padding: 0;
     color: inherit;
     background: transparent;
-    border: 1px solid var(--line);
+    border: 0;
     font: inherit;
+}
+.wall-square::before {
+    position: absolute;
+    inset: 7%;
+    content: "";
+    background:
+        linear-gradient(var(--owner, transparent), var(--owner, transparent)), linear-gradient(160deg, #302e2d, #252423);
+    border-radius: 3px;
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.1),
+        0 2px 0 #050505;
 }
 .wall-board .wall-square:disabled {
     filter: none;
@@ -29,28 +48,37 @@
     cursor: default;
 }
 .wall-square.target {
-    outline: 2px dashed rgb(255 255 255 / 0.45);
-    outline-offset: -4px;
     cursor: pointer;
 }
+.wall-square.target:not(:empty)::before {
+    outline: 2px dashed rgb(255 255 255 / 0.6);
+    outline-offset: -2px;
+}
 .wall-square.target:empty::after {
-    width: 24%;
+    position: relative;
+    width: 30%;
     aspect-ratio: 1;
     content: "";
-    background: var(--gold);
+    border: 3px solid #d2ab82;
     border-radius: 50%;
-    opacity: 0.6;
 }
+/* Small enough to leave room beside a wall on every side. */
 .wall-piece {
+    position: relative;
     display: grid;
     place-items: center;
-    width: 72%;
+    width: 58%;
     aspect-ratio: 1;
-    color: var(--on-accent);
+    color: var(--ink);
+    background: var(--face);
     border-radius: 50%;
     font-family: var(--font-display);
     font-weight: 800;
-    box-shadow: 0 4px 0 rgb(0 0 0 / 0.35);
+    font-size: 0.85em;
+    box-shadow:
+        0 3px 0 var(--edge),
+        0 5px 6px rgb(0 0 0 / 0.6),
+        inset 0 1px 0 rgb(255 255 255 / 0.55);
 }
 .wall-piece.selected {
     outline: 3px solid #fff;
@@ -62,42 +90,45 @@
     width: calc(100% / 7);
     height: calc(100% / 7);
     pointer-events: none;
+    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.65));
 }
 .wall-bar::after {
     position: absolute;
     content: "";
-    background: currentColor;
-    border-radius: 4px;
-    box-shadow: 0 0 8px currentColor;
     animation: wall-grow 0.35s ease-out;
 }
 .wall-bar.n::after,
 .wall-bar.s::after {
-    right: 2%;
-    left: 2%;
-    height: 10%;
+    right: 3%;
+    left: 3%;
+    height: 18%;
+    background: linear-gradient(180deg, var(--face) 0 62%, var(--edge) 62%);
+    clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
 }
 .wall-bar.e::after,
 .wall-bar.w::after {
-    top: 2%;
-    bottom: 2%;
-    width: 10%;
+    top: 3%;
+    bottom: 3%;
+    width: 18%;
+    background: linear-gradient(90deg, var(--face) 0 62%, var(--edge) 62%);
+    clip-path: polygon(50% 0, 100% 6px, 100% calc(100% - 6px), 50% 100%, 0 calc(100% - 6px), 0 6px);
 }
 .wall-bar.n::after {
-    top: -5%;
+    top: -9%;
 }
 .wall-bar.s::after {
-    bottom: -5%;
+    bottom: -9%;
 }
 .wall-bar.e::after {
-    right: -5%;
+    right: -9%;
 }
 .wall-bar.w::after {
-    left: -5%;
+    left: -9%;
+}
+.wall-bar.planned {
+    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #fff);
 }
 .wall-bar.planned::after {
-    outline: 2px solid #fff;
-    opacity: 1;
     animation: wall-blink 0.9s ease-in-out infinite alternate;
 }
 @keyframes wall-grow {
@@ -106,27 +137,28 @@
         transform: scale(0.2);
     }
 }
-.wall-bar.planned.n::after,
-.wall-bar.planned.s::after {
-    height: 16%;
-}
-.wall-bar.planned.e::after,
-.wall-bar.planned.w::after {
-    width: 16%;
-}
 @keyframes wall-blink {
     to {
-        opacity: 0.55;
+        opacity: 0.6;
     }
 }
 @media (prefers-reduced-motion: reduce) {
     .wall-bar::after,
     .wall-bar.planned::after {
-    outline: 2px solid #fff;
         animation: none;
     }
 }
 
+.wall-dot {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    background: var(--face);
+    border-radius: 50%;
+    box-shadow:
+        0 2px 0 var(--edge),
+        0 0 0 1px rgb(0 0 0 / 0.25);
+}
 .wall-standing {
     display: grid;
     gap: 6px;
@@ -141,14 +173,8 @@
     min-width: 0;
     padding: 7px 12px;
     background: var(--raised);
-    border: 2px solid;
+    border: 2px solid var(--line);
     border-radius: var(--radius-s);
-}
-.wall-standing li > span {
-    width: 14px;
-    height: 14px;
-    flex: none;
-    border-radius: 50%;
 }
 .wall-standing strong {
     flex: 1;
@@ -159,10 +185,31 @@
     white-space: nowrap;
 }
 .wall-standing li.turn {
-    background: var(--line-strong);
+    color: #fff;
+    background: #242322;
+    border-color: #d2ab82;
 }
 .wall-standing li.gone {
     opacity: 0.45;
+}
+
+/* Light paper under phone and TV */
+.wall-phone,
+.wall-screen {
+    --paper: #1d1c1a;
+    --muted: #5c574f;
+    --raised: #fff;
+    --line: #d8d4cd;
+    --line-strong: #bdb8ae;
+    --gold: #7a5430;
+    --accent: #242322;
+    --accent-2: #7a5430;
+    --on-accent: #fff;
+    color: var(--paper);
+    color-scheme: light;
+}
+body:has(.wall-phone) {
+    background: #e9e7e3;
 }
 
 /* Phone */
@@ -170,10 +217,10 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    max-width: 520px;
     min-height: 100svh;
-    margin: 0 auto;
-    padding: 14px;
+    margin: 0;
+    padding: 14px max(14px, calc(50% - 246px));
+    background: radial-gradient(circle at 40% 20%, #fff, #e9e7e3);
     box-sizing: border-box;
 }
 .wall-phone > header {
@@ -186,11 +233,6 @@
     display: flex;
     align-items: center;
     gap: 8px;
-}
-.wall-phone > header strong span {
-    width: 16px;
-    height: 16px;
-    border-radius: 50%;
 }
 .wall-clock {
     color: var(--gold);
@@ -212,16 +254,17 @@
 .wall-sides button {
     min-height: 48px;
     padding: 4px;
-    color: var(--gold);
-    background: transparent;
-    border: 2px dashed var(--gold);
+    color: var(--paper);
+    background: #fff;
+    border: 2px dashed var(--line-strong);
     border-radius: var(--radius-s);
     font: inherit;
     font-weight: 800;
 }
 .wall-sides button[aria-pressed="true"] {
-    color: var(--on-accent);
-    background: var(--gold);
+    color: #241708;
+    background: #d2ab82;
+    border: 2px solid #242322;
 }
 .wall-sides button:disabled {
     opacity: 0.3;
@@ -242,7 +285,7 @@
     padding: 3vmin;
     overflow: hidden;
     box-sizing: border-box;
-    background: radial-gradient(circle at 50% 0, #3a2070, var(--bg) 70%);
+    background: radial-gradient(circle at 40% 30%, #fff, #e9e7e3);
 }
 .wall-screen .wall-board {
     width: min(92vmin, 56vw);
