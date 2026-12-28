@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
-import { computerAction, LEVEL_NAMES, LEVELS, type Level } from "@/lib/wall/computer";
+import { computerAction, LEVELS, type Level } from "@/lib/wall/computer";
 import {
     applyHostAction,
     applyPlayerAction,
@@ -17,8 +17,8 @@ import { useWallSounds } from "./use-sounds";
 
 const YOU = "you";
 const COMPUTER = "computer";
-// Long enough to see what happened before the next move.
-const THINKING_MS = 900;
+// The computer is done at once; the wait lets the player see what happened and breathe.
+const THINKING_MS = { placing: [2000, 4000], moving: [3000, 6000] } as const;
 
 // No clock and no server: the whole round lives on this one phone.
 function newRound(): WallState {
@@ -47,10 +47,17 @@ export function SoloWall() {
     const waiting = Boolean(game && game.phase !== "over" && game.turn.playerId === COMPUTER);
     useEffect(() => {
         if (!waiting || !state || !level) return;
-        const timer = window.setTimeout(
-            () => setState(applyPlayerAction(state, COMPUTER, computerAction(state, level), 0, () => COMPUTER)),
-            THINKING_MS,
-        );
+        const [least, most] = THINKING_MS[state.game!.phase === "placing" ? "placing" : "moving"];
+        const wait = least + Math.random() * (most - least);
+        const started = Date.now();
+        // First the board is drawn, then the computer thinks; its thinking counts towards the wait.
+        let timer = window.setTimeout(() => {
+            const action = computerAction(state, level);
+            timer = window.setTimeout(
+                () => setState(applyPlayerAction(state, COMPUTER, action, 0, () => COMPUTER)),
+                Math.max(0, wait - (Date.now() - started)),
+            );
+        }, 300);
         return () => window.clearTimeout(timer);
     }, [waiting, state, level]);
 
@@ -58,20 +65,21 @@ export function SoloWall() {
         return (
             <main className="wall-phone" lang="de">
                 <h1>Gegen den Computer</h1>
-                <p>Wähle, wie stark er spielt.</p>
-                {LEVELS.map((choice) => (
-                    <button
-                        key={choice}
-                        className="broadcast-action"
-                        type="button"
-                        onClick={() => {
-                            setLevel(choice);
-                            setState(newRound());
-                        }}
-                    >
-                        {LEVEL_NAMES[choice]}
-                    </button>
-                ))}
+                <p>Wie stark soll er spielen? 1 ist ganz leicht, 10 am stärksten.</p>
+                <div className="wall-levels" role="group" aria-label="Stufe">
+                    {LEVELS.map((choice) => (
+                        <button
+                            key={choice}
+                            type="button"
+                            onClick={() => {
+                                setLevel(choice);
+                                setState(newRound());
+                            }}
+                        >
+                            {choice}
+                        </button>
+                    ))}
+                </div>
                 <Link className="back-link" href="/">
                     Zur Startseite
                 </Link>
@@ -79,7 +87,7 @@ export function SoloWall() {
         );
 
     return (
-        <PhoneGame view={view} name={`Du · ${LEVEL_NAMES[level!]}`} left={null} sound={sound} send={send}>
+        <PhoneGame view={view} name={`Du · Stufe ${level}`} left={null} sound={sound} send={send}>
             {game.phase === "over" && (
                 <button
                     className="broadcast-action"

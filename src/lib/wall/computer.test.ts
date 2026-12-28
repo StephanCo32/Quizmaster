@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computerAction, type Level } from "./computer";
+import { computerAction, LEVELS, type Level } from "./computer";
 import { applyHostAction, applyPlayerAction, createWallState, winners, type WallState } from "./game";
 
 // The same numbers every run.
@@ -34,12 +34,12 @@ const points = (first: Level, second: Level, games: number) =>
 
 describe("the computer opponent", () => {
     it("plays whole games at every level and with several opponents", () => {
-        for (const level of ["easy", "medium", "hard"] as const) expect(() => match(level, level, 7)).not.toThrow();
-        expect(() => match("medium", "easy", 3, 4)).not.toThrow();
-    });
+        for (const level of LEVELS) expect(() => match(level, 1, 7)).not.toThrow();
+        expect(() => match(6, 2, 3, 4)).not.toThrow();
+    }, 120000);
 
     it("is stronger the higher the level", () => {
-        expect(points("medium", "easy", 6)).toBeGreaterThanOrEqual(0.7);
-        expect(points("hard", "medium", 6)).toBeGreaterThanOrEqual(0.6);
-    }, 60000);
+        expect(points(5, 1, 8)).toBeGreaterThanOrEqual(0.75);
+        expect(points(8, 4, 6)).toBeGreaterThanOrEqual(0.75);
+    }, 120000);
 });

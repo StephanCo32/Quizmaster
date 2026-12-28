@@ -193,12 +193,22 @@ function Turn({ view, send }: { view: WallView; send: Send }) {
         const free = [...Array(SIZE * SIZE).keys()].filter((cell) => !taken.has(cell));
         return (
             <>
-                <p>Tippe auf ein freies Feld für deine Figur.</p>
-                <Board
-                    view={view}
-                    targets={busy ? [] : free}
-                    onSquare={(cell) => void submit({ type: "place", turn, cell })}
-                />
+                <p>
+                    {to === null
+                        ? "Tippe auf ein freies Feld für deine Figur."
+                        : "Passt das? Sonst tippe auf ein anderes Feld."}
+                </p>
+                <Board view={view} targets={busy ? [] : free} ghost={to} onSquare={setTo} />
+                <div className="wall-confirm">
+                    <button
+                        className="broadcast-action"
+                        type="button"
+                        disabled={busy || to === null}
+                        onClick={() => void submit({ type: "place", turn, cell: to })}
+                    >
+                        Figur setzen
+                    </button>
+                </div>
                 <Standing view={view} />
             </>
         );
