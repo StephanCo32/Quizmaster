@@ -156,7 +156,7 @@ diesem Thema wieder ab. Der Stift ändert den Kontostand von Hand; das Personen-
 jemanden raus oder holt die Person wieder rein. Unter „Einstellungen“: Geldwerte und ob schon
 gespielte Themen wiederkommen dürfen.
 
-**Töne:** Auf der Anzeige „Ton an“ klicken. Es klingelt, die Kasse klingelt, bei „Falsch“ brummt es.
+**Töne:** Auf der Anzeige „Ton an“ klicken. Es klingelt wie ein altes Telefon (laut und dreimal), die Kasse klingelt, bei „Falsch“ brummt es.
 Unter „Eigene Töne“ wählst du für jeden Moment eigene Audiodateien (bei mehreren wird zufällig eine
 gespielt). Sie bleiben nur im Browser des Fernsehers, also dort einmal einrichten.
 
@@ -250,3 +250,7 @@ Jeder Zug hat 90 Sekunden. Läuft die Zeit ab, wird zufällig aufgestellt oder a
 tut eine ganze Runde lang niemand etwas, wird das Spiel abgebrochen. „Noch eine Runde“ geht von jedem
 Mitspieler-Handy. Hakt es, hilfst du am Laptop mit „Zug überspringen“, „Pause“, „Raus“ / „Wieder rein“ oder
 änderst die Sekunden. Punkte von Hand ändern gibt es hier nicht: Die Felder ergeben sich aus dem Brett.
+
+Der letzte Zug ist vier Sekunden lang auf dem Brett markiert: ein Pfeil zeigt den Weg der Figur (blieb sie stehen, hat sie
+einen goldenen Ring), die neue Mauer leuchtet, auf einer eingerissenen liegt ⚒. **Ton:** auf der Anzeige „Ton an“
+für die Geräusche und „Musik an“ für die Spannungsmusik (eigene Komposition), am Handy „Ton aus“ antippen.

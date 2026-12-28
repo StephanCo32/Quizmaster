@@ -146,7 +146,10 @@ describe("tearing walls down", () => {
         const off = applyHostAction(state, { type: "settings", breaks: 0 }, 1000);
         expect(off.game).toBe(state.game);
         const move = { type: "move", turn: off.game!.turn.number, pieceId: "p1:0", to: 2, side: "s" } as const;
-        expect(act(off, { ...move, breakSide: "e" }).game!.breakers).toEqual(["p1", "p2", "p2", "p3", "p3"]);
+        const after = act(off, { ...move, breakSide: "e" }).game!;
+        // Shown on the board afterwards: where from, where to, the new wall and the one that went.
+        expect(after.last).toMatchObject({ from: 0, to: 2, wall: edgeKey(2, 9), broke: edgeKey(0, 1) });
+        expect(after.breakers).toEqual(["p1", "p2", "p2", "p3", "p3"]);
     });
 });
 

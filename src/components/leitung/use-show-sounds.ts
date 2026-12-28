@@ -1,23 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ringPhone } from "./ring-phone";
 import { ownSounds, type SoundSlot } from "./sound-store";
 
 // frequency, start, length, wave
 type Note = [number, number, number, OscillatorType?];
 
 // The built-in sounds are made on the spot, so there are no audio files to ship.
-const ring = (from: number): Note[] =>
-    Array.from({ length: 8 }, (_, i) => [i % 2 ? 1180 : 940, from + i * 0.05, 0.05, "square"]);
-const BUILT_IN: Record<SoundSlot, Note[]> = {
+const BUILT_IN: Record<Exclude<SoundSlot, "call">, Note[]> = {
     topic: [
         [392, 0, 0.15, "triangle"],
         [523, 0.15, 0.15, "triangle"],
         [659, 0.3, 0.15, "triangle"],
         [784, 0.45, 0.4, "triangle"],
     ],
-    // A telephone: two bursts.
-    call: [...ring(0), ...ring(0.6)],
     // A cash register: two clicks and a bell.
     right: [
         [180, 0, 0.04, "square"],
@@ -39,6 +36,9 @@ const BUILT_IN: Record<SoundSlot, Note[]> = {
         [784, 0.24, 0.8],
     ],
 };
+
+const builtIn = (context: AudioContext, slot: SoundSlot) =>
+    slot === "call" ? ringPhone(context) : synthesize(context, BUILT_IN[slot]);
 
 function synthesize(context: AudioContext, notes: Note[]) {
     for (const [frequency, delay, seconds, wave = "sine"] of notes) {
@@ -67,14 +67,14 @@ export function useShowSounds(counts: Record<SoundSlot, number>) {
         try {
             const own = await ownSounds(slot);
             const chosen = own[Math.floor(Math.random() * own.length)];
-            if (!chosen) return synthesize(context, BUILT_IN[slot]);
+            if (!chosen) return builtIn(context, slot);
             const source = context.createBufferSource();
             source.buffer = await context.decodeAudioData(await chosen.data.arrayBuffer());
             source.connect(context.destination);
             source.start();
         } catch {
             // A file the browser cannot read, or no storage: the built-in sound instead.
-            synthesize(context, BUILT_IN[slot]);
+            builtIn(context, slot);
         }
     }
 

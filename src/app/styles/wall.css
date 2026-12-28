@@ -149,6 +149,77 @@
     }
 }
 
+/* The last turn: an arrow along the way the stone went, a ring if it stayed where it is. */
+.wall-trail {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    fill: var(--gold);
+    pointer-events: none;
+}
+.wall-trail polyline {
+    fill: none;
+    stroke: var(--gold);
+    stroke-width: 9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 2 20;
+}
+.wall-hammer {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    place-items: center;
+    width: 7%;
+    min-width: 20px;
+    aspect-ratio: 1;
+    color: var(--on-accent);
+    background: var(--danger);
+    border-radius: 50%;
+    font-size: 0.85em;
+    line-height: 1;
+    box-shadow: 0 0 10px var(--danger);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+.wall-square.last-to .wall-piece {
+    outline: 3px solid var(--gold);
+    outline-offset: 2px;
+}
+.wall-bar.fresh {
+    filter: drop-shadow(0 0 2px var(--gold)) drop-shadow(0 0 5px var(--gold));
+}
+.wall-bar.broken {
+    filter: none;
+}
+.wall-bar.broken::after {
+    background: none;
+    clip-path: none;
+    border: 2px dashed var(--danger);
+    animation: none;
+}
+.wall-last {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+}
+.wall-screen-side p.wall-last {
+    color: var(--paper);
+}
+.wall-sound {
+    min-height: 32px;
+    padding: 2px 12px;
+    color: var(--muted);
+    background: none;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font: inherit;
+    font-size: 13px;
+}
+
 .wall-dot {
     width: 16px;
     height: 16px;
@@ -252,6 +323,16 @@
 .wall-confirm {
     display: grid;
     gap: 6px;
+}
+.wall-break {
+    min-height: 48px;
+    color: var(--paper);
+    background: var(--raised);
+    border: 2px solid var(--danger);
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
 }
 
 /* TV: the board as high as the screen, the rest beside it. */

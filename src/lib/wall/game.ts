@@ -39,7 +39,15 @@ export type Game = {
     // Turns in a row that ran out without anybody doing anything.
     idle: number;
     aborted: boolean;
-    last: { playerId: string; pieceId: string; from: number; to: number; wall: string | null } | null;
+    // What happened last, to be shown on the board: `broke` is the wall that was torn down.
+    last: {
+        playerId: string;
+        pieceId: string;
+        from: number;
+        to: number;
+        wall: string | null;
+        broke: string | null;
+    } | null;
 };
 export type WallState = { settings: Settings; players: Player[]; games: number; game: Game | null };
 
@@ -246,7 +254,7 @@ function place(state: WallState, cell: number, now: number): WallState {
         ...game,
         pieces: [...game.pieces, { id, owner, at: cell }],
         queue: game.queue.filter((_, i) => i !== at),
-        last: { playerId: owner, pieceId: id, from: cell, to: cell, wall: null },
+        last: { playerId: owner, pieceId: id, from: cell, to: cell, wall: null, broke: null },
     };
     return advance(state, next, now);
 }
@@ -259,9 +267,11 @@ function move(state: WallState, action: Move, now: number): WallState {
     const piece = game.pieces.find((p) => p.id === action.pieceId && p.owner === playerId);
     if (!piece) throw new WallRuleError("Das ist nicht deine Figur.");
     let { walls, breakers } = game;
+    let broke: string | null = null;
     if (action.breakSide) {
         if (!breakers.includes(playerId) || !walledSides(walls, piece.at).includes(action.breakSide))
             throw new WallRuleError("Hier kannst du nichts einreißen.");
+        broke = edgeKey(piece.at, neighbour(piece.at, action.breakSide)!);
         walls = without(walls, piece.at, action.breakSide);
         const used = breakers.indexOf(playerId);
         breakers = breakers.filter((_, i) => i !== used);
@@ -275,7 +285,7 @@ function move(state: WallState, action: Move, now: number): WallState {
         walls: { ...walls, [wall]: playerId },
         breakers,
         pieces: game.pieces.map((p) => (p.id === piece.id ? { ...p, at: action.to } : p)),
-        last: { playerId, pieceId: piece.id, from: piece.at, to: action.to, wall },
+        last: { playerId, pieceId: piece.id, from: piece.at, to: action.to, wall, broke },
     };
     return advance(state, next, now);
 }

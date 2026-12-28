@@ -12,7 +12,8 @@ import {
     type Side,
     type WallView,
 } from "@/lib/wall/game";
-import { Board, clockText, colorVars, headline, SIDE_NAMES, Standing } from "./board";
+import { Board, clockText, colorVars, headline, LastTurn, SIDE_NAMES, Standing } from "./board";
+import { useWallSounds } from "./use-sounds";
 import { useWall } from "./use-wall";
 
 type Send = (action: object) => Promise<void>;
@@ -35,6 +36,8 @@ export function WallPhone({ gameId, seat }: { gameId: string; seat: { token: str
         void send({ type: "join", name: seat.name });
     }, [view, send, seat.name]);
 
+    const sound = useWallSounds(view, left);
+
     // The phone buzzes when its turn comes.
     const mine = Boolean(view?.you && view.game?.phase !== "over" && view.game?.turn.playerId === view.you);
     useEffect(() => {
@@ -52,11 +55,20 @@ export function WallPhone({ gameId, seat }: { gameId: string; seat: { token: str
                     {playing && <span className="wall-dot" style={colorVars(game, view.you)} aria-hidden="true" />}
                     {seat.name}
                 </strong>
+                <button
+                    className="wall-sound"
+                    type="button"
+                    aria-pressed={sound.effects.enabled}
+                    onClick={sound.effects.toggle}
+                >
+                    {sound.effects.enabled ? "Ton an" : "Ton aus"}
+                </button>
                 {left !== null && <span className="wall-clock">{clockText(left)}</span>}
             </header>
             <p className="wall-says" role="status">
                 {headline(view)}
             </p>
+            <LastTurn view={view} />
             {!playing && <p>Diese Runde schaust du zu. In der nächsten bist du dabei.</p>}
             {mine ? (
                 <Turn key={game.turn.number} view={view} send={send} />
@@ -191,7 +203,7 @@ function Turn({ view, send }: { view: WallView; send: Send }) {
                 </button>
                 {mayBreak && !breaking && (
                     <button
-                        className="back-link"
+                        className="wall-break"
                         type="button"
                         onClick={() => {
                             setBreaking(true);
@@ -199,7 +211,7 @@ function Turn({ view, send }: { view: WallView; send: Send }) {
                             setSide(null);
                         }}
                     >
-                        ⚒ Vorher eine Mauer einreißen (noch {game.breakers.filter((id) => id === you).length}×)
+                        ⚒ Mauer einreißen (noch {game.breakers.filter((id) => id === you).length}×)
                     </button>
                 )}
                 {(breaking || to !== null) && (
