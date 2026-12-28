@@ -10,5 +10,5 @@ export default async function WallDisplayPage({ params }: { params: Promise<{ ga
     const { gameId } = await params;
     const game = z.string().uuid().safeParse(gameId).success ? await getSettledWallGame(gameId) : null;
     if (!game) notFound();
-    return <WallScreen gameId={game.id} initial={firstWallView(game)} />;
+    return <WallScreen gameId={game.id} initial={firstWallView(game)} code={game.code} />;
 }

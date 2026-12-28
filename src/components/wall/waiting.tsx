@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { QrCode } from "@/components/ui/join-qr";
 import { MAX_SEATS, type WallView } from "@/lib/wall/game";
 
 // Before the first game of a round without a Host: who is here, how to invite, and the start.
@@ -26,6 +27,7 @@ export function WaitingRoom({ view, code, onStart }: { view: WallView; code: str
             <p>
                 Code: <strong>{code}</strong>
             </p>
+            <QrCode path={`/wall/${code}`} label="QR-Code zum Mitspielen" caption="Scannen und mitspielen" />
             <button className="wall-invite" type="button" onClick={() => void invite()}>
                 {copied ? "Link kopiert" : "Link teilen"}
             </button>

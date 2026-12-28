@@ -27,6 +27,7 @@ test("two people play a Wall Go without a Host", async ({ browser }) => {
     await expect(ben.getByText("Anna startet die Runde.")).toBeVisible();
     // Anna sees him come in without doing anything.
     await expect(anna.getByRole("list", { name: "Dabei" }).getByText("Ben")).toBeVisible({ timeout: 3000 });
+    await expect(anna.getByRole("img", { name: new RegExp(`/wall/${code}$`) })).toBeVisible();
     await expectNoSidewaysScroll(anna, ben);
     await anna.screenshot({ path: "test-results/wall-open-waiting.png" });
 
