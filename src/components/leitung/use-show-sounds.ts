@@ -1,5 +1,6 @@
 "use client";
 
+import { openAudio } from "@/lib/ui/audio";
 import { useEffect, useRef, useState } from "react";
 import { ringPhone } from "./ring-phone";
 import { ownSounds, type SoundSlot } from "./sound-store";
@@ -80,9 +81,7 @@ export function useShowSounds(counts: Record<SoundSlot, number>) {
 
     function toggle() {
         if (!enabled) {
-            audio.current ??= new AudioContext();
-            void audio.current.resume();
-            synthesize(audio.current, [[660, 0, 0.2]]);
+            synthesize(openAudio(audio), [[660, 0, 0.2]]);
         }
         setEnabled(!enabled);
     }

@@ -84,6 +84,14 @@ export function WallPhone(props: {
                 >
                     {sound.effects.enabled ? "Ton an" : "Ton aus"}
                 </button>
+                <button
+                    className="wall-sound"
+                    type="button"
+                    aria-pressed={sound.music.enabled}
+                    onClick={sound.music.toggle}
+                >
+                    {sound.music.enabled ? "Musik an" : "Musik aus"}
+                </button>
                 {left !== null && <span className="wall-clock">{clockText(left)}</span>}
             </header>
             <p className="wall-says" role="status">

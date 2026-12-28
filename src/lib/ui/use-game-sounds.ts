@@ -1,5 +1,6 @@
 "use client";
 
+import { openAudio } from "@/lib/ui/audio";
 import { useEffect, useRef, useState } from "react";
 
 // Short synthesised tones, so there are no audio files. Browsers only allow sound after a click.
@@ -26,8 +27,7 @@ export function useGameSounds(secondsLeft: number | null, celebrate: boolean, st
 
     function toggle() {
         if (!enabled) {
-            audio.current ??= new AudioContext();
-            void audio.current.resume();
+            openAudio(audio);
             tone(660, 0.2);
         }
         setEnabled(!enabled);
