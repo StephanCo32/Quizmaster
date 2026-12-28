@@ -10,8 +10,13 @@ export async function createSupabaseServerClient() {
         cookies: {
             getAll: () => cookieStore.getAll(),
             setAll: (cookiesToSet) => {
-                for (const { name, value, options } of cookiesToSet) {
-                    cookieStore.set(name, value, options);
+                try {
+                    for (const { name, value, options } of cookiesToSet) {
+                        cookieStore.set(name, value, options);
+                    }
+                } catch {
+                    // A page being built may not set cookies; thrown from here it would take the server down.
+                    // src/proxy.ts saves a renewed login before the page is built.
                 }
             },
         },

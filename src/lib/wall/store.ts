@@ -8,6 +8,7 @@ import {
     settle,
     startGame,
     toWallView,
+    WallRuleError,
     type Settings,
     type WallState,
 } from "./game";
@@ -50,6 +51,46 @@ export async function createWallGame(
         .single();
     if (error) fail(error);
     return data!.id;
+}
+
+// No letters or digits that look alike, because the code is read off another screen.
+const LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+const DAY = 24 * 60 * 60 * 1000;
+
+// A round without a Host: it waits until whoever opened it starts it.
+export async function createOpenWallGame(seat: { token: string; name: string }, settings: Partial<Settings> = {}) {
+    // Old rounds belong to nobody, so opening a new one clears them away.
+    const old = await games()
+        .delete()
+        .is("host_id", null)
+        .lt("created_at", new Date(Date.now() - 2 * DAY).toISOString());
+    if (old.error) fail(old.error);
+    // Anybody can open one without signing in, so there is a ceiling.
+    const count = await games().select("id", { count: "exact", head: true }).is("host_id", null);
+    if (count.error) fail(count.error);
+    if ((count.count ?? 0) >= 500) throw new WallRuleError("Gerade sind zu viele Runden offen.");
+
+    const state = applyPlayerAction(
+        { ...createWallState(settings), open: true },
+        seat.token,
+        { type: "join", name: seat.name },
+        Date.now(),
+        () => crypto.randomUUID(),
+    );
+    for (let attempt = 0; attempt < 5; attempt++) {
+        const code = Array.from(crypto.getRandomValues(new Uint8Array(6)), (n) => LETTERS[n % LETTERS.length]).join("");
+        const { error } = await games().insert({ host_id: null, title: "Wall Go", state, code });
+        if (!error) return code;
+        // Somebody has that code already.
+        if (error.code !== "23505") fail(error);
+    }
+    return fail("no_code");
+}
+
+export async function findOpenWallGame(code: string): Promise<string | null> {
+    const { data, error } = await games().select("id").eq("code", code.toUpperCase()).maybeSingle();
+    if (error) fail(error);
+    return data?.id ?? null;
 }
 
 // Phones tap at the same moment, so a change is applied again on the newest state until it goes through.

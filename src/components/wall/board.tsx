@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import {
     colOf,
     edgeKey,
@@ -53,10 +53,97 @@ export const clockText = (milliseconds: number) => {
 
 const at = (cell: number) => ({ left: `${(colOf(cell) * 100) / SIZE}%`, top: `${(rowOf(cell) * 100) / SIZE}%` });
 
-// The place of a wall: a bar on one side of a square.
-function Wall({ cell, side, colors, preview }: { cell: number; side: Side; colors: CSSProperties; preview?: string }) {
-    return <i className={`wall-bar ${side}${preview ? ` ${preview}` : ""}`} style={{ ...at(cell), ...colors }} />;
+const sideOf = (cell: number, key: string) => {
+    const [a, b] = key.split("-").map(Number);
+    const other = a === cell ? b : a;
+    return SIDES.find((s) => neighbour(cell, s) === other)!;
+};
+// A wall as seen from its first square.
+const edge = (key: string) => {
+    const cell = Number(key.split("-")[0]);
+    return { cell, side: sideOf(cell, key) };
+};
+
+const centre = (cell: number) => [colOf(cell) * 100 + 50, rowOf(cell) * 100 + 50];
+
+// The way the last piece went, round the corner if it had to: a dot where it started, an arrow up to it.
+function Trail({ game }: { game: Game }) {
+    const { from, to, pieceId, wall } = game.last!;
+    // The wall was built after the piece had arrived, so it was not in the way.
+    const walls = Object.fromEntries(Object.entries(game.walls).filter(([key]) => key !== wall));
+    const taken = game.pieces.filter((piece) => piece.id !== pieceId).map((piece) => piece.at);
+    const open = (cell: number, next: number) =>
+        SIDES.some((side) => neighbour(cell, side) === next) && !walls[edgeKey(cell, next)] && !taken.includes(next);
+    const corner = open(from, to)
+        ? undefined
+        : SIDES.map((side) => neighbour(from, side)).find((m) => m !== null && open(from, m) && open(m, to));
+    const points = [from, ...(typeof corner === "number" ? [corner] : []), to].map(centre);
+    // The arrow stops short of the piece.
+    const [bx, by] = points[points.length - 2];
+    const [x, y] = points[points.length - 1];
+    const length = Math.hypot(x - bx, y - by);
+    points[points.length - 1] = [x - ((x - bx) / length) * 38, y - ((y - by) / length) * 38];
+    return (
+        <svg className="wall-trail" viewBox={`0 0 ${SIZE * 100} ${SIZE * 100}`} aria-hidden="true">
+            <marker
+                id="wall-arrow"
+                viewBox="0 0 10 10"
+                refX="6"
+                refY="5"
+                markerWidth="4"
+                markerHeight="4"
+                orient="auto"
+            >
+                <path d="M0 0L10 5L0 10z" />
+            </marker>
+            <circle cx={points[0][0]} cy={points[0][1]} r="12" />
+            <polyline points={points.join(" ")} markerEnd="url(#wall-arrow)" />
+        </svg>
+    );
 }
+
+// The hammer, right on the line where a wall has been torn down.
+function Hammer({ edgeOf }: { edgeOf: string }) {
+    const [a, b] = edgeOf.split("-").map(Number);
+    const [ax, ay] = centre(a);
+    const [bx, by] = centre(b);
+    return (
+        <span
+            className="wall-hammer"
+            style={{ left: `${(ax + bx) / 2 / SIZE}%`, top: `${(ay + by) / 2 / SIZE}%` }}
+            aria-hidden="true"
+        >
+            ⚒
+        </span>
+    );
+}
+
+// The last turn in words, under the headline.
+export function LastTurn({ view }: { view: WallView }) {
+    const game = view.game;
+    const last = game?.last;
+    if (!game || !last) return null;
+    return (
+        <p className="wall-last">
+            <span className="wall-dot" style={colorVars(game, last.playerId)} aria-hidden="true" />
+            <span>
+                {nameOf(view, last.playerId)}:{" "}
+                {!last.wall
+                    ? `Figur auf ${squareName(last.to)}`
+                    : `${last.from === last.to ? `bleibt auf ${squareName(last.to)}` : `${squareName(last.from)} → ${squareName(last.to)}`}, Mauer ${SIDE_NAMES[sideOf(last.to, last.wall)].toLowerCase()}`}
+                {last.broke && <b> · ⚒ Mauer eingerissen</b>}
+            </span>
+        </p>
+    );
+}
+
+// The place of a wall: a bar on one side of a square.
+function Wall({ cell, side, colors, mark }: { cell: number; side: Side; colors: CSSProperties; mark?: string }) {
+    return <i className={`wall-bar ${side}${mark ? ` ${mark}` : ""}`} style={{ ...at(cell), ...colors }} />;
+}
+
+// How long the board shows what happened last.
+const MARK_MS = 4000;
 
 export function Board(props: {
     view: WallView;
@@ -75,6 +162,15 @@ export function Board(props: {
         if (part.owners.length === 1 && Object.keys(game.walls).length)
             for (const cell of part.cells) owned.set(cell, part.owners[0]);
     const moving = game.pieces.find((piece) => piece.id === selected);
+    const turnKey = `${game.number}:${game.turn.number}:${game.phase}`;
+    const [fadedKey, setFadedKey] = useState("");
+    useEffect(() => {
+        const timer = setTimeout(() => setFadedKey(turnKey), MARK_MS);
+        return () => clearTimeout(timer);
+    }, [turnKey]);
+    const faded = fadedKey === turnKey;
+    // While somebody is planning, the marks of the last turn would only be in the way.
+    const last = selected || faded ? null : game.last;
     const broken =
         preview?.breakSide && moving ? edgeKey(moving.at, neighbour(moving.at, preview.breakSide) ?? moving.at) : null;
 
@@ -98,7 +194,7 @@ export function Board(props: {
                     <button
                         key={cell}
                         type="button"
-                        className={`wall-square${target ? " target" : ""}`}
+                        className={`wall-square${target ? " target" : ""}${last?.to === cell && last.from === cell ? " last-to" : ""}`}
                         style={owner ? ({ "--owner": `${colorOf(game, owner).face}33` } as CSSProperties) : undefined}
                         aria-label={label.filter(Boolean).join(", ")}
                         disabled={!target}
@@ -117,12 +213,16 @@ export function Board(props: {
             })}
             {Object.entries(game.walls).map(([key, owner]) => {
                 if (key === broken) return null;
-                const [a, b] = key.split("-").map(Number);
-                const side = SIDES.find((s) => neighbour(a, s) === b)!;
-                return <Wall key={key} cell={a} side={side} colors={colorVars(game, owner)} />;
+                const fresh = key === last?.wall ? "fresh" : undefined;
+                return <Wall key={key} {...edge(key)} colors={colorVars(game, owner)} mark={fresh} />;
             })}
+            {last?.broke && !game.walls[last.broke] && (
+                <Wall key={`broke:${last.broke}`} {...edge(last.broke)} colors={{}} mark="broken" />
+            )}
+            {last && last.from !== last.to && <Trail game={game} />}
+            {last?.broke && <Hammer edgeOf={last.broke} />}
             {preview?.side && view.you && (
-                <Wall cell={preview.to} side={preview.side} colors={colorVars(game, view.you)} preview="planned" />
+                <Wall cell={preview.to} side={preview.side} colors={colorVars(game, view.you)} mark="planned" />
             )}
         </div>
     );

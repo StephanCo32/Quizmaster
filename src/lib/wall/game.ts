@@ -39,9 +39,24 @@ export type Game = {
     // Turns in a row that ran out without anybody doing anything.
     idle: number;
     aborted: boolean;
-    last: { playerId: string; pieceId: string; from: number; to: number; wall: string | null } | null;
+    // What happened last, to be shown on the board: `broke` is the wall that was torn down.
+    last: {
+        playerId: string;
+        pieceId: string;
+        from: number;
+        to: number;
+        wall: string | null;
+        broke: string | null;
+    } | null;
 };
-export type WallState = { settings: Settings; players: Player[]; games: number; game: Game | null };
+export type WallState = {
+    settings: Settings;
+    players: Player[];
+    games: number;
+    game: Game | null;
+    // Opened from a phone, without a Host: whoever came first starts it, and nobody watches.
+    open?: boolean;
+};
 
 export class WallRuleError extends Error {}
 
@@ -246,7 +261,7 @@ function place(state: WallState, cell: number, now: number): WallState {
         ...game,
         pieces: [...game.pieces, { id, owner, at: cell }],
         queue: game.queue.filter((_, i) => i !== at),
-        last: { playerId: owner, pieceId: id, from: cell, to: cell, wall: null },
+        last: { playerId: owner, pieceId: id, from: cell, to: cell, wall: null, broke: null },
     };
     return advance(state, next, now);
 }
@@ -259,9 +274,11 @@ function move(state: WallState, action: Move, now: number): WallState {
     const piece = game.pieces.find((p) => p.id === action.pieceId && p.owner === playerId);
     if (!piece) throw new WallRuleError("Das ist nicht deine Figur.");
     let { walls, breakers } = game;
+    let broke: string | null = null;
     if (action.breakSide) {
         if (!breakers.includes(playerId) || !walledSides(walls, piece.at).includes(action.breakSide))
             throw new WallRuleError("Hier kannst du nichts einreißen.");
+        broke = edgeKey(piece.at, neighbour(piece.at, action.breakSide)!);
         walls = without(walls, piece.at, action.breakSide);
         const used = breakers.indexOf(playerId);
         breakers = breakers.filter((_, i) => i !== used);
@@ -275,7 +292,7 @@ function move(state: WallState, action: Move, now: number): WallState {
         walls: { ...walls, [wall]: playerId },
         breakers,
         pieces: game.pieces.map((p) => (p.id === piece.id ? { ...p, at: action.to } : p)),
-        last: { playerId, pieceId: piece.id, from: piece.at, to: action.to, wall },
+        last: { playerId, pieceId: piece.id, from: piece.at, to: action.to, wall, broke },
     };
     return advance(state, next, now);
 }
@@ -344,6 +361,8 @@ export const playerActionSchema = z.discriminatedUnion("type", [
     }),
     // Only for somebody who could do nothing but tear a wall down and does not want to.
     z.object({ type: z.literal("pass"), turn }),
+    // Begins a round without a Host.
+    z.object({ type: z.literal("start") }),
     // The next game, asked for from a phone so that the Host is not needed.
     z.object({ type: z.literal("again"), game: z.number().int().min(1) }),
 ]);
@@ -360,9 +379,18 @@ export function applyPlayerAction(
     const you = state.players.find((p) => p.token === token);
     if (action.type === "join") {
         if (you) return state;
+        if (state.open) {
+            if (state.players.length >= MAX_SEATS) throw new WallRuleError("Die Runde ist voll.");
+            if (state.players.some((p) => p.name.toLowerCase() === action.name.toLowerCase()))
+                throw new WallRuleError("Den Namen hat schon jemand.");
+        }
         return { ...state, players: [...state.players, { id: newId(), token, name: action.name, out: false }] };
     }
     if (!you || you.out) return state;
+    if (action.type === "start") {
+        if (!state.open || state.game || state.players[0]?.id !== you.id) return state;
+        return startGame(state, now);
+    }
     if (action.type === "again") {
         if (state.game?.phase !== "over" || state.game.number !== action.game) return state;
         return startGame(state, now);
@@ -450,6 +478,7 @@ export function toWallView(revision: number, state: WallState, now: number, toke
         game: state.game,
         players: state.players.map(({ id, name, out }) => ({ id, name, out })),
         you: you?.id ?? null,
+        open: state.open ?? false,
     };
 }
 export type WallView = ReturnType<typeof toWallView>;

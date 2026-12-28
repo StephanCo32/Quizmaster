@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
     canMove,
@@ -12,13 +13,21 @@ import {
     type Side,
     type WallView,
 } from "@/lib/wall/game";
-import { Board, clockText, colorVars, headline, SIDE_NAMES, Standing } from "./board";
+import { Board, clockText, colorVars, headline, LastTurn, SIDE_NAMES, Standing } from "./board";
+import { useWallSounds } from "./use-sounds";
 import { useWall } from "./use-wall";
+import { WaitingRoom } from "./waiting";
 
 type Send = (action: object) => Promise<void>;
 const ARROWS: Record<Side, string> = { n: "▲", e: "▶", s: "▼", w: "◀" };
 
-export function WallPhone({ gameId, seat }: { gameId: string; seat: { token: string; name: string } }) {
+export function WallPhone(props: {
+    gameId: string;
+    seat: { token: string; name: string };
+    // Only a round without a Host has one.
+    code?: string;
+}) {
+    const { gameId, seat, code } = props;
     const { view, left, send, message } = useWall({
         gameId,
         url: `/api/wall/play/${gameId}`,
@@ -35,6 +44,8 @@ export function WallPhone({ gameId, seat }: { gameId: string; seat: { token: str
         void send({ type: "join", name: seat.name });
     }, [view, send, seat.name]);
 
+    const sound = useWallSounds(view, left);
+
     // The phone buzzes when its turn comes.
     const mine = Boolean(view?.you && view.game?.phase !== "over" && view.game?.turn.playerId === view.you);
     useEffect(() => {
@@ -42,6 +53,19 @@ export function WallPhone({ gameId, seat }: { gameId: string; seat: { token: str
     }, [mine]);
 
     const game = view?.game;
+    if (view?.you && !game && code)
+        return (
+            <main className="wall-phone" lang="de">
+                <header>
+                    <strong>{seat.name}</strong>
+                </header>
+                <WaitingRoom view={view} code={code} onStart={() => void send({ type: "start" })} />
+                <Link className="back-link" href={`/display/wall/${gameId}`} target="_blank">
+                    Am Fernseher zeigen
+                </Link>
+                {message && <p role="alert">{message}</p>}
+            </main>
+        );
     if (!view?.you || !game) return <main className="wall-phone">{message || "Verbinden …"}</main>;
 
     const playing = game.seats.includes(view.you);
@@ -52,11 +76,20 @@ export function WallPhone({ gameId, seat }: { gameId: string; seat: { token: str
                     {playing && <span className="wall-dot" style={colorVars(game, view.you)} aria-hidden="true" />}
                     {seat.name}
                 </strong>
+                <button
+                    className="wall-sound"
+                    type="button"
+                    aria-pressed={sound.effects.enabled}
+                    onClick={sound.effects.toggle}
+                >
+                    {sound.effects.enabled ? "Ton an" : "Ton aus"}
+                </button>
                 {left !== null && <span className="wall-clock">{clockText(left)}</span>}
             </header>
             <p className="wall-says" role="status">
                 {headline(view)}
             </p>
+            <LastTurn view={view} />
             {!playing && <p>Diese Runde schaust du zu. In der nächsten bist du dabei.</p>}
             {mine ? (
                 <Turn key={game.turn.number} view={view} send={send} />
@@ -191,7 +224,7 @@ function Turn({ view, send }: { view: WallView; send: Send }) {
                 </button>
                 {mayBreak && !breaking && (
                     <button
-                        className="back-link"
+                        className="wall-break"
                         type="button"
                         onClick={() => {
                             setBreaking(true);
@@ -199,7 +232,7 @@ function Turn({ view, send }: { view: WallView; send: Send }) {
                             setSide(null);
                         }}
                     >
-                        ⚒ Vorher eine Mauer einreißen (noch {game.breakers.filter((id) => id === you).length}×)
+                        ⚒ Mauer einreißen (noch {game.breakers.filter((id) => id === you).length}×)
                     </button>
                 )}
                 {(breaking || to !== null) && (
