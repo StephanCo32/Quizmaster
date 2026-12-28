@@ -8,6 +8,8 @@ test("two people play a Wall Go without a Host", async ({ browser }) => {
 
     await visit(anna, "/");
     await anna.getByRole("link", { name: "Wall Go ohne Host" }).click();
+    // The start page has a name field too, so wait for the new page before typing.
+    await expect(anna.getByRole("heading", { name: "Eigene Runde" })).toBeVisible();
     await anna.getByLabel("Dein Name").fill("Anna");
     await anna.getByRole("button", { name: "Runde öffnen" }).click();
     await expect(anna).toHaveURL(/\/wall\/[A-Z2-9]{6}$/);
