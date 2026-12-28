@@ -9,7 +9,11 @@ time budget), **Heiße Leitung** (guessing hidden words in a mock TV phone-in sh
 
 Words and rules of the domain: [CONTEXT.md](CONTEXT.md). Decisions: [docs/adr/](docs/adr/).
 How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
-**Before building a new game**, meet the conditions in [docs/neue-spiele.md](docs/neue-spiele.md).
+**Every game** meets the checklist in [docs/neue-spiele.md](docs/neue-spiele.md); what is special about one
+game is in [docs/spiele/](docs/spiele/). Skills: `/neues-spiel`, `/spiel-verbessern`, `/prototyp`, `/release`.
+
+**Stop and ask** before building a new game (profile, then three prototypes) and before every merge and
+release.
 
 ## Where things are
 
