@@ -1,0 +1,230 @@
+import { describe, expect, it } from "vitest";
+import {
+    applyHostAction,
+    applyPlayerAction,
+    canMove,
+    createWallState,
+    destinations,
+    edgeKey,
+    openSides,
+    scores,
+    settle,
+    startGame,
+    toWallView,
+    winners,
+    type Game,
+    type WallState,
+} from "./game";
+
+const NAMES = ["Anna", "Ben", "Carla", "David", "Emre"];
+let ids = 0;
+const newId = () => `p${++ids}`;
+
+function lobby(count: number, seconds = 90): WallState {
+    ids = 0;
+    return NAMES.slice(0, count).reduce(
+        (state, name) => applyPlayerAction(state, `t-${name}`, { type: "join", name }, 0, newId),
+        createWallState({ seconds }),
+    );
+}
+const tokenOf = (state: WallState, id: string) => state.players.find((p) => p.id === id)!.token;
+const act = (state: WallState, action: Parameters<typeof applyPlayerAction>[2], now = 1000) =>
+    applyPlayerAction(state, tokenOf(state, state.game!.turn.playerId), action, now, newId);
+
+// Everybody places on the first free square of the given ones.
+function placed(count: number, cells: number[]): WallState {
+    let state = startGame(lobby(count), 0);
+    for (const cell of cells) state = act(state, { type: "place", turn: state.game!.turn.number, cell });
+    return state;
+}
+
+// A column of walls east of `col`, for every row in `rows`.
+const wallsEastOf = (col: number, rows: number[]) =>
+    Object.fromEntries(rows.map((row) => [edgeKey(row * 7 + col, row * 7 + col + 1), "p1"]));
+
+describe("setting up", () => {
+    it("needs two players and seats at most four", () => {
+        expect(() => startGame(lobby(1), 0)).toThrow("mindestens 2");
+        const game = startGame(lobby(5), 0).game!;
+        expect(game.seats).toEqual(["p1", "p2", "p3", "p4"]);
+        expect(game.breakers).toHaveLength(4);
+    });
+
+    it("places in snake order", () => {
+        let state = startGame(lobby(3), 0);
+        const order = [];
+        for (const cell of [0, 1, 2, 3, 4, 5]) {
+            order.push(state.game!.turn.playerId);
+            state = act(state, { type: "place", turn: state.game!.turn.number, cell });
+        }
+        expect(order).toEqual(["p1", "p2", "p3", "p3", "p2", "p1"]);
+        expect(state.game!.phase).toBe("moving");
+        expect(state.game!.turn.playerId).toBe("p1");
+    });
+
+    it("with two, sets two pieces each and lets them place two more without wall breaking", () => {
+        const state = placed(2, [0, 1, 2, 3]);
+        expect(state.game!.pieces).toHaveLength(8);
+        expect(state.game!.breakers).toEqual([]);
+        expect(state.game!.phase).toBe("moving");
+    });
+
+    it("refuses an occupied square, and ignores a tap out of turn or sent twice", () => {
+        const start = startGame(lobby(3), 0);
+        const once = act(start, { type: "place", turn: 1, cell: 10 });
+        expect(() => act(once, { type: "place", turn: 2, cell: 10 })).toThrow("schon eine Figur");
+        expect(act(once, { type: "place", turn: 1, cell: 11 })).toBe(once);
+        expect(applyPlayerAction(once, "t-Anna", { type: "place", turn: 2, cell: 11 }, 1000, newId)).toBe(once);
+    });
+
+    it("lets those who watched play the next game", () => {
+        let state = startGame(lobby(5), 0);
+        state = applyHostAction(state, { type: "finish" }, 0);
+        state = applyPlayerAction(state, "t-Anna", { type: "again", game: 1 }, 0, newId);
+        expect(state.game!.seats).toContain("p5");
+        expect(state.game!.seats).toHaveLength(4);
+        expect(applyPlayerAction(state, "t-Anna", { type: "again", game: 1 }, 0, newId)).toBe(state);
+    });
+});
+
+describe("moving and building", () => {
+    const state = () => placed(3, [0, 6, 48, 42, 24, 3]);
+
+    it("goes up to two steps, around corners, never through pieces or walls", () => {
+        const game: Game = { ...state().game!, walls: { [edgeKey(0, 7)]: "p1" } };
+        const reach = destinations(
+            game.pieces,
+            game.walls,
+            game.pieces.find((p) => p.at === 0)!,
+        );
+        expect(reach.sort((a, b) => a - b)).toEqual([0, 1, 2, 8]);
+    });
+
+    it("builds one wall beside the piece and hands over", () => {
+        const start = state();
+        const piece = start.game!.pieces.find((p) => p.owner === "p1" && p.at === 0)!;
+        const next = act(start, { type: "move", turn: start.game!.turn.number, pieceId: piece.id, to: 8, side: "e" });
+        expect(next.game!.walls).toEqual({ [edgeKey(8, 9)]: "p1" });
+        expect(next.game!.turn.playerId).toBe("p2");
+        expect(openSides(next.game!.walls, 8)).toEqual(["n", "s", "w"]);
+    });
+
+    it("refuses the rim, a square too far and somebody else's piece", () => {
+        const start = state();
+        const [mine, theirs] = ["p1", "p2"].map((id) => start.game!.pieces.find((p) => p.owner === id)!);
+        const move = { type: "move", turn: start.game!.turn.number, pieceId: mine.id, to: mine.at } as const;
+        expect(() => act(start, { ...move, to: 0, side: "n", pieceId: theirs.id })).toThrow("nicht deine");
+        expect(() => act(start, { ...move, to: 30, side: "s" })).toThrow();
+    });
+
+    it("tears down one wall once, and then moves through", () => {
+        const start = state();
+        const walled = { ...start, game: { ...start.game!, walls: { [edgeKey(0, 1)]: "p2" } } };
+        const piece = walled.game.pieces.find((p) => p.owner === "p1" && p.at === 0)!;
+        const move = { type: "move", turn: walled.game.turn.number, pieceId: piece.id, to: 2, side: "s" } as const;
+        const next = act(walled, { ...move, breakSide: "e" });
+        expect(next.game!.walls[edgeKey(0, 1)]).toBeUndefined();
+        expect(next.game!.breakers).toEqual(["p2", "p3"]);
+    });
+});
+
+describe("tearing walls down", () => {
+    const breakers = (breaks: "auto" | 0 | 2, count: number) =>
+        startGame({ ...lobby(count), settings: { seconds: 90, breaks } }, 0).game!.breakers;
+
+    it("is as often as the Host has set it", () => {
+        expect(breakers("auto", 2)).toEqual([]);
+        expect(breakers(0, 4)).toEqual([]);
+        expect(breakers(2, 2)).toEqual(["p1", "p1", "p2", "p2"]);
+    });
+
+    it("counts down one at a time, and a change waits for the next game", () => {
+        let state = startGame({ ...lobby(3), settings: { seconds: 90, breaks: 2 } }, 0);
+        for (const cell of [0, 6, 48, 42, 24, 3])
+            state = act(state, { type: "place", turn: state.game!.turn.number, cell });
+        state = { ...state, game: { ...state.game!, walls: { [edgeKey(0, 1)]: "p2" } } };
+        const off = applyHostAction(state, { type: "settings", breaks: 0 }, 1000);
+        expect(off.game).toBe(state.game);
+        const move = { type: "move", turn: off.game!.turn.number, pieceId: "p1:0", to: 2, side: "s" } as const;
+        expect(act(off, { ...move, breakSide: "e" }).game!.breakers).toEqual(["p1", "p2", "p2", "p3", "p3"]);
+    });
+});
+
+describe("the end", () => {
+    // Anna left of a wall through the whole board, Ben right of it; the last piece of wall is missing.
+    function almost(): WallState {
+        const start = placed(2, [1, 4, 15, 18]);
+        const pieces = [
+            { id: "p1:0", owner: "p1", at: 44 },
+            { id: "p2:0", owner: "p2", at: 47 },
+        ];
+        return {
+            ...start,
+            game: { ...start.game!, pieces, walls: wallsEastOf(2, [0, 1, 2, 3, 4, 5]) },
+        };
+    }
+
+    it("comes when nobody shares a territory, and the bigger one wins", () => {
+        const start = almost();
+        const next = act(start, { type: "move", turn: start.game!.turn.number, pieceId: "p1:0", to: 44, side: "e" });
+        expect(next.game!.phase).toBe("over");
+        expect(scores(next.players, next.game!)).toEqual([
+            { playerId: "p1", total: 21, largest: 21 },
+            { playerId: "p2", total: 28, largest: 28 },
+        ]);
+        expect(winners(next.players, next.game!)).toEqual(["p2"]);
+        expect(next.game!.turn.endsAt).toBeNull();
+    });
+
+    it("breaks a level total by the biggest single territory, else both win", () => {
+        const start = almost();
+        const game: Game = { ...start.game!, phase: "over", walls: {}, pieces: start.game!.pieces.slice(0, 1) };
+        expect(winners(start.players, game)).toEqual(["p1"]);
+        expect(winners(start.players, { ...game, pieces: [] })).toEqual(["p1", "p2"]);
+    });
+
+    it("comes when only one is left", () => {
+        const start = almost();
+        const next = applyHostAction(start, { type: "set-out", playerId: "p2", out: true }, 1000);
+        expect(next.game!.phase).toBe("over");
+        expect(winners(next.players, next.game!)).toEqual(["p1"]);
+    });
+});
+
+describe("the clock", () => {
+    it("places by chance when it runs out, and calls the game off when nobody does anything", () => {
+        let state = startGame(lobby(3), 0);
+        state = settle(state, 90_000, () => 0);
+        expect(state.game!.pieces.map((p) => p.at)).toEqual([0]);
+        expect(state.game!.turn.playerId).toBe("p2");
+        state = settle(state, 200_000, () => 0);
+        state = settle(state, 300_000, () => 0);
+        expect(state.game!.phase).toBe("over");
+        expect(state.game!.aborted).toBe(true);
+        expect(winners(state.players, state.game!)).toEqual([]);
+    });
+
+    it("builds a wall without moving once the pieces stand", () => {
+        const start = placed(3, [0, 6, 48, 42, 24, 3]);
+        const next = settle(start, start.game!.turn.endsAt!, () => 0);
+        expect(Object.keys(next.game!.walls)).toHaveLength(1);
+        expect(next.game!.turn.playerId).toBe("p2");
+        expect(canMove(next.game!, "p2")).toBe(true);
+    });
+
+    it("can be paused, and counts from a player's tap again", () => {
+        const start = startGame(lobby(3), 0);
+        const paused = applyHostAction(start, { type: "pause", paused: true }, 30_000);
+        expect(settle(paused, 999_999)).toBe(paused);
+        const on = applyHostAction(paused, { type: "pause", paused: false }, 100_000);
+        expect(on.game!.turn.endsAt).toBe(160_000);
+        const late = settle(on, 160_000, () => 0);
+        expect(act(late, { type: "place", turn: 2, cell: 20 }, 161_000).game!.idle).toBe(0);
+    });
+});
+
+it("never shows the seat keys", () => {
+    const view = toWallView(1, startGame(lobby(2), 0), 0, "t-Ben");
+    expect(view.you).toBe("p2");
+    expect(JSON.stringify(view)).not.toContain("t-Anna");
+});

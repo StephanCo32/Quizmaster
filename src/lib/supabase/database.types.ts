@@ -222,6 +222,7 @@ export type PartyGameRow = {
     call_game_id: string | null;
     hammer_game_id: string | null;
     rank_game_id: string | null;
+    wall_game_id: string | null;
     revision: number;
     ceremony: boolean;
 };
@@ -299,6 +300,15 @@ export type RankGameRow = {
     created_at: string;
 };
 
+export type WallGameRow = {
+    id: string;
+    host_id: string;
+    title: string;
+    state: import("@/lib/wall/game").WallState;
+    revision: number;
+    created_at: string;
+};
+
 export type Database = {
     public: {
         Tables: {
@@ -360,6 +370,12 @@ export type Database = {
                 Row: RankGameRow;
                 Insert: Pick<RankGameRow, "host_id" | "title" | "state">;
                 Update: Partial<Pick<RankGameRow, "title" | "state" | "revision">>;
+                Relationships: [];
+            };
+            wall_games: {
+                Row: WallGameRow;
+                Insert: Pick<WallGameRow, "host_id" | "title" | "state">;
+                Update: Partial<Pick<WallGameRow, "title" | "state" | "revision">>;
                 Relationships: [];
             };
             hammer_items: {

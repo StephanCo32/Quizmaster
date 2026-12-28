@@ -45,6 +45,7 @@ const TITLES = {
     leitung: "Leitungs-Champion",
     hammer: "Auktions-Champion",
     rangelei: "Rang-Champion",
+    wall: "Wall-Go-Champion",
 } as const;
 
 export function ceremony(games: GameStanding[]): CeremonyData {

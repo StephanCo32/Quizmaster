@@ -12,6 +12,7 @@ import type { PartyGame } from "@/lib/party-game/types";
 import { send } from "@/lib/ui/send";
 import { DEFAULT_SETTINGS } from "@/lib/hammer/game";
 import { DEFAULT_SETTINGS as RANK_SETTINGS } from "@/lib/rangelei/game";
+import { BREAK_CHOICES, DEFAULT_SETTINGS as WALL_SETTINGS, type Settings as WallSettings } from "@/lib/wall/game";
 import { DEFAULT_MINUTES, DEFAULT_ROUNDS, MAX_PLAYERS } from "@/lib/zeit/game";
 
 // The Host's Lobby: who is there, and which of the games comes now.
@@ -24,6 +25,7 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
     const [money, setMoney] = useState("1000");
     const [budget, setBudget] = useState(String(DEFAULT_SETTINGS.startMoney));
     const [lives, setLives] = useState(String(RANK_SETTINGS.lives));
+    const [breaks, setBreaks] = useState<WallSettings["breaks"]>(WALL_SETTINGS.breaks);
     const [busy, setBusy] = useState(false);
     const [message, setMessage] = useState("");
 
@@ -337,6 +339,47 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                             <Link className="back-link" href="/host/rangelei">
                                 Listen verwalten
                             </Link>
+                        </article>
+                        <article className="broadcast-panel duel-form">
+                            <h2>Wall Go</h2>
+                            <p>
+                                Figur ziehen, Mauer bauen, das größte Gebiet gewinnt. 2 bis 4 spielen am Handy, weitere
+                                schauen zu.
+                            </p>
+                            <label>
+                                Mauer einreißen
+                                <select
+                                    value={breaks}
+                                    onChange={(e) =>
+                                        setBreaks(BREAK_CHOICES.find((c) => String(c.value) === e.target.value)!.value)
+                                    }
+                                >
+                                    {BREAK_CHOICES.map((choice) => (
+                                        <option key={choice.value} value={choice.value}>
+                                            {choice.label}
+                                        </option>
+                                    ))}
+                                </select>
+                            </label>
+                            <button
+                                className="broadcast-action"
+                                type="button"
+                                disabled={busy || tooMany || players.length < 2}
+                                onClick={() => void choose({ kind: "wall", breaks })}
+                            >
+                                Wall Go starten
+                            </button>
+                            {missing(2)}
+                            {game.wallGameId && (
+                                <button
+                                    className="back-link"
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => void choose({ kind: "wall", resume: true })}
+                                >
+                                    Letztes Wall Go weiterspielen
+                                </button>
+                            )}
                         </article>
                         {tooMany && (
                             <p role="status">

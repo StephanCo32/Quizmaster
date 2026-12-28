@@ -1,0 +1,345 @@
+/*
+ * Wall Go looks like the game on a table: a black board with raised squares, block walls with cut ends
+ * and flat round stones, on the violet stage of the app.
+ */
+.wall-board {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: repeat(7, minmax(0, 1fr));
+    width: 100%;
+    aspect-ratio: 1;
+    flex: none;
+    background: #0c0c0c;
+    border: 8px solid #242322;
+    border-radius: 8px;
+    box-sizing: border-box;
+    box-shadow:
+        0 8px 0 #111010,
+        0 18px 30px rgb(30 25 20 / 0.35);
+    color: #fff;
+}
+.wall-square {
+    position: relative;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    font: inherit;
+}
+.wall-square::before {
+    position: absolute;
+    inset: 7%;
+    content: "";
+    background:
+        linear-gradient(var(--owner, transparent), var(--owner, transparent)), linear-gradient(160deg, #302e2d, #252423);
+    border-radius: 3px;
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 0.1),
+        0 2px 0 #050505;
+}
+.wall-board .wall-square:disabled {
+    filter: none;
+    opacity: 1;
+    cursor: default;
+}
+.wall-square.target {
+    cursor: pointer;
+}
+.wall-square.target:not(:empty)::before {
+    outline: 2px dashed rgb(255 255 255 / 0.6);
+    outline-offset: -2px;
+}
+.wall-square.target:empty::after {
+    position: relative;
+    width: 30%;
+    aspect-ratio: 1;
+    content: "";
+    border: 3px solid #d2ab82;
+    border-radius: 50%;
+}
+/* Small enough to leave room beside a wall on every side. */
+.wall-piece {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 58%;
+    aspect-ratio: 1;
+    color: var(--ink);
+    background: var(--face);
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 0.85em;
+    box-shadow:
+        0 3px 0 var(--edge),
+        0 5px 6px rgb(0 0 0 / 0.6),
+        inset 0 1px 0 rgb(255 255 255 / 0.55);
+}
+.wall-piece.selected {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+.wall-bar {
+    position: absolute;
+    z-index: 1;
+    width: calc(100% / 7);
+    height: calc(100% / 7);
+    pointer-events: none;
+    filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.65));
+}
+.wall-bar::after {
+    position: absolute;
+    content: "";
+    animation: wall-grow 0.35s ease-out;
+}
+.wall-bar.n::after,
+.wall-bar.s::after {
+    right: 3%;
+    left: 3%;
+    height: 18%;
+    background: linear-gradient(180deg, var(--face) 0 62%, var(--edge) 62%);
+    clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 50%, calc(100% - 6px) 100%, 6px 100%, 0 50%);
+}
+.wall-bar.e::after,
+.wall-bar.w::after {
+    top: 3%;
+    bottom: 3%;
+    width: 18%;
+    background: linear-gradient(90deg, var(--face) 0 62%, var(--edge) 62%);
+    clip-path: polygon(50% 0, 100% 6px, 100% calc(100% - 6px), 50% 100%, 0 calc(100% - 6px), 0 6px);
+}
+.wall-bar.n::after {
+    top: -9%;
+}
+.wall-bar.s::after {
+    bottom: -9%;
+}
+.wall-bar.e::after {
+    right: -9%;
+}
+.wall-bar.w::after {
+    left: -9%;
+}
+.wall-bar.planned {
+    filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #fff);
+}
+.wall-bar.planned::after {
+    animation: wall-blink 0.9s ease-in-out infinite alternate;
+}
+@keyframes wall-grow {
+    from {
+        opacity: 0;
+        transform: scale(0.2);
+    }
+}
+@keyframes wall-blink {
+    to {
+        opacity: 0.6;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .wall-bar::after,
+    .wall-bar.planned::after {
+        animation: none;
+    }
+}
+
+.wall-dot {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    background: var(--face);
+    border-radius: 50%;
+    box-shadow:
+        0 2px 0 var(--edge),
+        0 0 0 1px rgb(0 0 0 / 0.25);
+}
+.wall-standing {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.wall-standing li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 7px 12px;
+    background: var(--raised);
+    border: 2px solid var(--line);
+    border-radius: var(--radius-s);
+}
+.wall-standing strong {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.wall-standing b {
+    white-space: nowrap;
+}
+.wall-standing li.turn {
+    color: #fff;
+    background: #242322;
+    border-color: #d2ab82;
+}
+.wall-standing li.gone {
+    opacity: 0.45;
+}
+
+/* Phone */
+.wall-phone {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 100svh;
+    margin: 0;
+    padding: 14px max(14px, calc(50% - 246px));
+    box-sizing: border-box;
+}
+.wall-phone > header {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 18px;
+}
+.wall-phone > header strong {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.wall-clock {
+    color: var(--gold);
+    font-weight: 800;
+}
+.wall-phone p {
+    margin: 0;
+}
+.wall-says {
+    font-family: var(--font-display);
+    font-size: 19px;
+    line-height: 1.35;
+}
+.wall-sides {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+}
+.wall-sides button {
+    min-height: 48px;
+    padding: 4px;
+    color: var(--paper);
+    background: transparent;
+    border: 2px dashed var(--line-strong);
+    border-radius: var(--radius-s);
+    font: inherit;
+    font-weight: 800;
+}
+.wall-sides button[aria-pressed="true"] {
+    color: #241708;
+    background: #d2ab82;
+    border: 2px solid #fff;
+}
+.wall-sides button:disabled {
+    opacity: 0.3;
+}
+.wall-confirm {
+    display: grid;
+    gap: 6px;
+}
+
+/* TV: the board as high as the screen, the rest beside it. */
+.wall-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4vmin;
+    padding: 3vmin;
+    overflow: hidden;
+    box-sizing: border-box;
+    background: radial-gradient(circle at 50% 0, #3a2070, var(--bg) 70%);
+}
+.wall-screen .wall-board {
+    width: min(92vmin, 56vw);
+    font-size: 3.6vmin;
+}
+.wall-screen-side {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2vmin;
+    min-width: 0;
+    max-width: 70vmin;
+    font-size: 2.6vmin;
+}
+.wall-screen-side > header {
+    display: flex;
+    justify-content: space-between;
+    color: var(--gold);
+    font-family: var(--font-display);
+    font-size: 3.2vmin;
+    text-transform: uppercase;
+}
+.wall-screen-side h1 {
+    max-width: none;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 4.6vmin;
+    line-height: 1.25;
+}
+.wall-screen-side p {
+    margin: 0;
+    color: var(--muted);
+}
+
+/* Host */
+.wall-control {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(560px, calc(100svh - 150px));
+    gap: 20px;
+    align-items: start;
+}
+.wall-control > section {
+    min-width: 0;
+    padding: 18px;
+}
+.wall-control h2 {
+    margin: 0;
+}
+.duel-admin .wall-control .back-link,
+.duel-admin .wall-control .broadcast-action {
+    margin: 0;
+}
+.wall-people {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.wall-people li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+    .wall-control {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .wall-people {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

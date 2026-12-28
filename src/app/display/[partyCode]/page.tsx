@@ -8,7 +8,9 @@ import { CallScreenView } from "@/components/leitung/screen";
 import { FollowParty } from "@/components/party-game/follow-party";
 import { RangeleiScreenView } from "@/components/rangelei/screen";
 import { firstScreen as firstRankScreen, getRankGame } from "@/lib/rangelei/store";
+import { WallScreen } from "@/components/wall/screen";
 import { ZeitScreen } from "@/components/zeit/screen";
+import { firstWallView, getSettledWallGame } from "@/lib/wall/store";
 import { getDisplayPartySnapshot, getDisplaySessionId } from "@/lib/display/sessions";
 import { toDuelScreen } from "@/lib/duel/game";
 import { getGame } from "@/lib/duel/store";
@@ -79,6 +81,14 @@ export default async function DisplayPartyPage({ params }: { params: Promise<{ p
             <>
                 {follow}
                 <RangeleiScreenView gameId={ranked.id} initial={firstRankScreen(ranked)} />
+            </>
+        );
+    const field = game.kind === "wall" && game.wallGameId ? await getSettledWallGame(game.wallGameId) : null;
+    if (field)
+        return (
+            <>
+                {follow}
+                <WallScreen gameId={field.id} initial={firstWallView(field)} />
             </>
         );
     const auction = game.kind === "zeit" && game.timeGameId ? await getTimeGame(game.timeGameId) : null;

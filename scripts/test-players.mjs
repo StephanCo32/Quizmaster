@@ -98,6 +98,30 @@ async function rank(player, gameId) {
     if (sent.ok) say(player.name, `setzt "${entry.name}"`);
 }
 
+// Wall Go: whoever is on turn places on a free square, or walls in a square without moving. The server
+// refuses what does not go, and the next second brings another try.
+async function claim(player, gameId) {
+    const url = `/api/wall/play/${gameId}`;
+    if (player.seatedIn !== gameId) {
+        const joined = await player.call(url, { type: "join", name: player.name });
+        if (joined.ok) player.seatedIn = gameId;
+        return;
+    }
+    const { data: view } = await player.call(url);
+    const game = view?.game;
+    if (!game || game.phase === "over" || game.turn.playerId !== view.you || Math.random() > 0.3) return;
+    const turn = game.turn.number;
+    const mine = game.pieces.filter((piece) => piece.owner === view.you);
+    const piece = pick(mine);
+    const sent = await player.call(
+        url,
+        game.phase === "placing"
+            ? { type: "place", turn, cell: Math.floor(Math.random() * 49) }
+            : { type: "move", turn, pieceId: piece.id, to: piece.at, side: pick(["n", "e", "s", "w"]) },
+    );
+    if (sent.ok) say(player.name, game.phase === "placing" ? "stellt eine Figur auf" : "baut eine Mauer");
+}
+
 // Unter dem Hammer: raise now and then, mostly by a little, while the money lasts.
 async function bid(player, gameId) {
     const url = `/api/hammer/play/${gameId}`;
@@ -193,6 +217,7 @@ for (;;) {
             if (kind === "leitung") await ring(player, gameId);
             if (kind === "hammer") await bid(player, gameId);
             if (kind === "rangelei") await rank(player, gameId);
+            if (kind === "wall") await claim(player, gameId);
             if (kind === "quizmaster") await quiz(player);
         }
     } catch {

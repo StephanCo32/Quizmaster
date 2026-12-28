@@ -1,0 +1,219 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import {
+    canMove,
+    destinations,
+    openSides,
+    SIDES,
+    SIZE,
+    walledSides,
+    without,
+    type Side,
+    type WallView,
+} from "@/lib/wall/game";
+import { Board, clockText, colorVars, headline, SIDE_NAMES, Standing } from "./board";
+import { useWall } from "./use-wall";
+
+type Send = (action: object) => Promise<void>;
+const ARROWS: Record<Side, string> = { n: "▲", e: "▶", s: "▼", w: "◀" };
+
+export function WallPhone({ gameId, seat }: { gameId: string; seat: { token: string; name: string } }) {
+    const { view, left, send, message } = useWall({
+        gameId,
+        url: `/api/wall/play/${gameId}`,
+        token: seat.token,
+        initial: null,
+        isPlayer: true,
+    });
+
+    // Somebody who came into the Lobby after the start sits down by themselves.
+    const sat = useRef(false);
+    useEffect(() => {
+        if (!view || view.you || sat.current) return;
+        sat.current = true;
+        void send({ type: "join", name: seat.name });
+    }, [view, send, seat.name]);
+
+    // The phone buzzes when its turn comes.
+    const mine = Boolean(view?.you && view.game?.phase !== "over" && view.game?.turn.playerId === view.you);
+    useEffect(() => {
+        if (mine) navigator.vibrate?.(150);
+    }, [mine]);
+
+    const game = view?.game;
+    if (!view?.you || !game) return <main className="wall-phone">{message || "Verbinden …"}</main>;
+
+    const playing = game.seats.includes(view.you);
+    return (
+        <main className="wall-phone" lang="de">
+            <header>
+                <strong>
+                    {playing && <span className="wall-dot" style={colorVars(game, view.you)} aria-hidden="true" />}
+                    {seat.name}
+                </strong>
+                {left !== null && <span className="wall-clock">{clockText(left)}</span>}
+            </header>
+            <p className="wall-says" role="status">
+                {headline(view)}
+            </p>
+            {!playing && <p>Diese Runde schaust du zu. In der nächsten bist du dabei.</p>}
+            {mine ? (
+                <Turn key={game.turn.number} view={view} send={send} />
+            ) : (
+                <>
+                    <Board view={view} />
+                    <Standing view={view} />
+                </>
+            )}
+            {game.phase === "over" && (
+                <button
+                    className="broadcast-action"
+                    type="button"
+                    onClick={() => void send({ type: "again", game: game.number })}
+                >
+                    Noch eine Runde
+                </button>
+            )}
+            {message && <p role="alert">{message}</p>}
+        </main>
+    );
+}
+
+// Tap a piece, tap where it goes, pick the side for the wall. Nothing counts before the last button.
+function Turn({ view, send }: { view: WallView; send: Send }) {
+    const game = view.game!;
+    const you = view.you!;
+    const turn = game.turn.number;
+    const [pieceId, setPieceId] = useState<string | null>(null);
+    const [to, setTo] = useState<number | null>(null);
+    const [side, setSide] = useState<Side | null>(null);
+    const [breaking, setBreaking] = useState(false);
+    const [breakSide, setBreakSide] = useState<Side | null>(null);
+    const [busy, setBusy] = useState(false);
+    const submit = async (action: object) => {
+        setBusy(true);
+        await send(action);
+        setBusy(false);
+    };
+
+    if (game.phase === "placing") {
+        const taken = new Set(game.pieces.map((p) => p.at));
+        const free = [...Array(SIZE * SIZE).keys()].filter((cell) => !taken.has(cell));
+        return (
+            <>
+                <p>Tippe auf ein freies Feld für deine Figur.</p>
+                <Board
+                    view={view}
+                    targets={busy ? [] : free}
+                    onSquare={(cell) => void submit({ type: "place", turn, cell })}
+                />
+                <Standing view={view} />
+            </>
+        );
+    }
+
+    const piece = game.pieces.find((p) => p.id === pieceId) ?? null;
+    const walls = piece && breakSide ? without(game.walls, piece.at, breakSide) : game.walls;
+    const reach = piece
+        ? destinations(game.pieces, walls, piece).filter((cell) => openSides(walls, cell).length > 0)
+        : [];
+    const own = game.pieces.filter((p) => p.owner === you).map((p) => p.at);
+    const mayBreak = piece && game.breakers.includes(you) && walledSides(game.walls, piece.at).length > 0;
+    const reset = (id: string | null) => {
+        setPieceId(id);
+        setTo(null);
+        setSide(null);
+        setBreaking(false);
+        setBreakSide(null);
+    };
+    const tap = (cell: number) => {
+        const mine = game.pieces.find((p) => p.owner === you && p.at === cell);
+        // Tapping the picked up piece again means: stay, and build here.
+        if (mine && mine.id !== pieceId) reset(mine.id);
+        else {
+            setTo(cell);
+            setSide(null);
+        }
+    };
+    const sides = piece && to !== null ? openSides(walls, to) : [];
+
+    return (
+        <>
+            <p>
+                {!piece
+                    ? "Welche Figur? Tippe sie an."
+                    : breaking && !breakSide
+                      ? "Welche Mauer neben deiner Figur reißt du ein?"
+                      : to === null
+                        ? "Wohin? Höchstens 2 Felder, oder stehen bleiben."
+                        : "Auf welche Seite kommt die Mauer?"}
+            </p>
+            <Board
+                view={view}
+                targets={busy ? [] : [...new Set([...own, ...reach])]}
+                selected={pieceId}
+                preview={piece ? { to: to ?? piece.at, side, breakSide } : undefined}
+                onSquare={tap}
+            />
+            {piece && breaking && !breakSide && (
+                <div className="wall-sides" role="group" aria-label="Mauer einreißen">
+                    {walledSides(game.walls, piece.at).map((s) => (
+                        <button key={s} type="button" onClick={() => setBreakSide(s)}>
+                            {ARROWS[s]} {SIDE_NAMES[s]}
+                        </button>
+                    ))}
+                </div>
+            )}
+            {to !== null && (
+                <div className="wall-sides" role="group" aria-label="Seite der Mauer">
+                    {SIDES.map((s) => (
+                        <button
+                            key={s}
+                            type="button"
+                            disabled={!sides.includes(s)}
+                            aria-pressed={side === s}
+                            onClick={() => setSide(s)}
+                        >
+                            {ARROWS[s]} {SIDE_NAMES[s]}
+                        </button>
+                    ))}
+                </div>
+            )}
+            <div className="wall-confirm">
+                <button
+                    className="broadcast-action"
+                    type="button"
+                    disabled={busy || !piece || to === null || !side}
+                    onClick={() => void submit({ type: "move", turn, pieceId, to, side, breakSide })}
+                >
+                    Mauer bauen
+                </button>
+                {mayBreak && !breaking && (
+                    <button
+                        className="back-link"
+                        type="button"
+                        onClick={() => {
+                            setBreaking(true);
+                            setTo(null);
+                            setSide(null);
+                        }}
+                    >
+                        ⚒ Vorher eine Mauer einreißen (noch {game.breakers.filter((id) => id === you).length}×)
+                    </button>
+                )}
+                {(breaking || to !== null) && (
+                    <button className="back-link" type="button" onClick={() => reset(pieceId)}>
+                        Von vorn
+                    </button>
+                )}
+                {!canMove(game, you) && (
+                    <button className="back-link" type="button" onClick={() => void submit({ type: "pass", turn })}>
+                        Aussetzen
+                    </button>
+                )}
+            </div>
+            <Standing view={view} />
+        </>
+    );
+}

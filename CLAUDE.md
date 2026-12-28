@@ -1,9 +1,10 @@
 # Quizmaster: working notes
 
-Six party games for friends in one room: **Quizmaster** (picture captions),
+Seven party games for friends in one room: **Quizmaster** (picture captions),
 **Duell um die Geld** (estimating and betting), **Zeitauktion** (holding a buzzer against a
 time budget), **Heiße Leitung** (guessing hidden words in a mock TV phone-in show),
-**Unter dem Hammer** (bidding on items whose worth nobody knows) and **Rangelei** (putting entries into a ranking). The whole UI is German; the code and CONTEXT.md use the English domain words (a Party is
+**Unter dem Hammer** (bidding on items whose worth nobody knows), **Rangelei** (putting entries into a ranking) and
+**Wall Go** (moving pieces and walling in territory). The whole UI is German; the code and CONTEXT.md use the English domain words (a Party is
 "Lobby" on screen). Smooth play matters more than hardening.
 
 Words and rules of the domain: [CONTEXT.md](CONTEXT.md). Decisions: [docs/adr/](docs/adr/).
@@ -26,13 +27,14 @@ How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
 | `src/components/leitung/`, `src/lib/leitung/` | Heiße Leitung: Host control, TV show, call button, topics with CSV; rules in `game.ts` |
 | `src/components/hammer/`, `src/lib/hammer/` | Unter dem Hammer: Host control, TV auction, bidding phone, items with CSV and Amazon bookmarklet; rules in `game.ts`, drawings in `public/hammer/` |
 | `src/components/rangelei/`, `src/lib/rangelei/` | Rangelei: Host control, TV ranking, phone, lists with CSV; rules in `game.ts`, starter lists in `starters.ts` |
+| `src/components/wall/`, `src/lib/wall/` | Wall Go: board, phone, TV, a small Host page; rules in `game.ts` |
 | `src/lib/duel/game.ts` | All Duell rules as pure functions; the tests sit next to it |
 | `src/lib/report/`, `api/client-errors` | Error log of phones and TV, table `client_errors`; read it when an evening went wrong |
 | `src/lib/realtime/` | How pages notice changes and refetch |
 | `src/app/styles/` | CSS, imported in order by `globals.css`; later files win |
 | `supabase/migrations/` | Schema and the Quizmaster round logic (SQL functions) |
 | `supabase/tests/` | pgTAP tests for that logic |
-| `e2e/` | Playwright, all six games on real browsers ([docs/e2e.md](docs/e2e.md)) |
+| `e2e/` | Playwright, all seven games on real browsers ([docs/e2e.md](docs/e2e.md)) |
 
 ## How the games keep state
 
@@ -54,6 +56,9 @@ How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
 - **Rangelei:** one JSON document per game (`rank_games.state`), server only, retried the same way. The
   clock runs out on read (`settle`), so pages refetch at `endsAt`. Values reach phones and TV only while
   the Host uncovers them. A running round keeps its own copy of the list (`rank_lists`).
+- **Wall Go:** one JSON document per game (`wall_games.state`), server only, retried the same way. It runs
+  without the Host: a timeout plays for the Player, by chance, so the first read after it stores the result
+  (`getSettledWallGame`).
 
 ## Checking a change
 
