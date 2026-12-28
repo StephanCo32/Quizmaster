@@ -21,7 +21,8 @@ test("one Lobby, three games: phones and TV follow the Host's choice", async ({ 
     await expect(host.getByRole("img", { name: /QR-Code zum Beitreten/ })).toBeVisible();
     // An empty Lobby says why the games cannot start yet.
     await expect(host.getByRole("button", { name: "Duell starten" })).toBeDisabled();
-    await expect(host.getByText("Noch 2 Spieler nötig")).toBeVisible();
+    // Duell and Revier need two.
+    await expect(host.getByText("Noch 2 Spieler nötig")).toHaveCount(2);
     await expect(host.getByText("Noch 1 Spieler nötig")).toHaveCount(4);
     await host.screenshot({ path: "test-results/lobby-empty.png" });
 
