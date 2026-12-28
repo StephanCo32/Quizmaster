@@ -14,6 +14,14 @@ export function WallScreen(props: { gameId: string; initial: WallView; code?: st
     const screen = view ?? initial;
     const game = screen.game;
     const sound = useWallSounds(screen, left);
+    if (screen.closed)
+        return (
+            <main className="wall-screen" lang="de">
+                <div className="wall-screen-side">
+                    <h1>Die Runde ist beendet.</h1>
+                </div>
+            </main>
+        );
     // A round without a Host has not begun yet.
     if (!game)
         return (

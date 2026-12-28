@@ -88,9 +88,9 @@ export async function createOpenWallGame(seat: { token: string; name: string }, 
 }
 
 export async function findOpenWallGame(code: string): Promise<string | null> {
-    const { data, error } = await games().select("id").eq("code", code.toUpperCase()).maybeSingle();
+    const { data, error } = await games().select("id, state").eq("code", code.toUpperCase()).maybeSingle();
     if (error) fail(error);
-    return data?.id ?? null;
+    return data && !data.state.closed ? data.id : null;
 }
 
 // Phones tap at the same moment, so a change is applied again on the newest state until it goes through.
