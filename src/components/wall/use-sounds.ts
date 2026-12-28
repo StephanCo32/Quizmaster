@@ -1,5 +1,6 @@
 "use client";
 
+import { openAudio } from "@/lib/ui/audio";
 import { useEffect, useRef, useState } from "react";
 import { BAR_SECONDS, playBar, playEffect, type Effect } from "@/lib/wall/sounds";
 import type { WallView } from "@/lib/wall/game";
@@ -12,11 +13,7 @@ export function useWallSounds(view: WallView | null, left: number | null) {
     const game = view?.game ?? null;
     const over = game?.phase === "over";
 
-    const context = () => {
-        audio.current ??= new AudioContext();
-        void audio.current.resume();
-        return audio.current;
-    };
+    const context = () => openAudio(audio);
     const play = (effect: Effect, delay = 0) => {
         const ctx = audio.current;
         if (effects && ctx) playEffect({ context: ctx, out: ctx.destination }, effect, ctx.currentTime + delay);

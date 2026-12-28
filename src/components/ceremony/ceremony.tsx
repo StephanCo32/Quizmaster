@@ -1,5 +1,6 @@
 "use client";
 
+import { openAudio } from "@/lib/ui/audio";
 import { Volume2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { CeremonyData } from "@/lib/evening";
@@ -38,8 +39,8 @@ export function Ceremony({ data, sound = false }: { data: CeremonyData; sound?: 
     const winners = data.rows.filter((row) => row.place === 1).map((row) => row.name);
 
     function fanfare() {
-        audio.current ??= new AudioContext();
-        void audio.current.resume().then(() => play(audio.current!));
+        const context = openAudio(audio);
+        void context.resume().then(() => play(context));
         setNeedsTap(false);
     }
 

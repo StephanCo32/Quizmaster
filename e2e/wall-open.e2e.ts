@@ -37,6 +37,11 @@ test("two people play a Wall Go without a Host", async ({ browser }) => {
     await anna.getByRole("button", { name: /^A1,/ }).click();
     await expect(ben.getByText("Du bist dran!")).toBeVisible();
 
+    // Without a TV the music plays on the phone.
+    await anna.getByRole("button", { name: "Musik aus" }).click();
+    await expect(anna.getByRole("button", { name: "Musik an" })).toBeVisible();
+    await expectNoSidewaysScroll(anna);
+
     // A reload keeps the seat.
     await ben.reload();
     await expect(ben.getByText("Du bist dran!")).toBeVisible();
