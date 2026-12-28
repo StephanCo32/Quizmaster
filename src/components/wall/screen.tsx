@@ -8,7 +8,7 @@ import { Board, clockText, headline, Standing } from "./board";
 import { useWall } from "./use-wall";
 
 export function WallScreen({ gameId, initial }: { gameId: string; initial: WallView }) {
-    const { view, left } = useWall({ gameId, url: `/api/revier/screen/${gameId}`, initial });
+    const { view, left } = useWall({ gameId, url: `/api/wall/screen/${gameId}`, initial });
     const screen = view ?? initial;
     const game = screen.game;
     // A tone for every turn; the last seconds tick.
@@ -23,7 +23,7 @@ export function WallScreen({ gameId, initial }: { gameId: string; initial: WallV
             <Board view={screen} />
             <div className="wall-screen-side">
                 <header>
-                    <span>Revier</span>
+                    <span>Wall Go</span>
                     <span>
                         {left !== null && clockText(left)}
                         {game.turn.pausedLeft !== null && " · Pause"}

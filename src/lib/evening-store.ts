@@ -95,8 +95,8 @@ export async function tonightsGames(hostId: string, { publicOnly = false } = {})
     const walled = fields
         .filter((game) => recent(game.created_at) && game.state.game?.phase === "over" && !game.state.game.aborted)
         .map((game) => ({
-            kind: "revier" as const,
-            title: `Revier: ${game.title}`,
+            kind: "wall" as const,
+            title: `Wall Go: ${game.title}`,
             unit: "Felder",
             players: scores(game.state.players, game.state.game!).map((score) => ({
                 name: game.state.players.find((p) => p.id === score.playerId)!.name,

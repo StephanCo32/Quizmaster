@@ -1,4 +1,4 @@
-export type GameKind = "quizmaster" | "duell" | "zeit" | "leitung" | "hammer" | "rangelei" | "revier";
+export type GameKind = "quizmaster" | "duell" | "zeit" | "leitung" | "hammer" | "rangelei" | "wall";
 
 export type PartyGame = {
     kind: GameKind | null;
@@ -21,7 +21,7 @@ export const GAME_NAMES: Record<GameKind, string> = {
     leitung: "Heiße Leitung",
     hammer: "Unter dem Hammer",
     rangelei: "Rangelei",
-    revier: "Revier",
+    wall: "Wall Go",
 };
 
 // Quizmaster lives in the Party itself; every other game has its own record.
@@ -32,7 +32,7 @@ export const gameIdOf = (game: PartyGame, kind: Exclude<GameKind, "quizmaster">)
         leitung: game.callGameId,
         hammer: game.hammerGameId,
         rangelei: game.rankGameId,
-        revier: game.wallGameId,
+        wall: game.wallGameId,
     })[kind];
 
 // What a screen shows; when this changes, it has to load another page.

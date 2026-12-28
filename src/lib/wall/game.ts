@@ -1,14 +1,23 @@
 import { z } from "zod";
 
-// "Revier" plays by the rules of Wall Go: move a piece up to two squares, build one wall beside it,
+// Wall Go: move a piece up to two squares, build one wall beside it,
 // and when no square is shared any more, the biggest territory wins.
 export const SIZE = 7;
 export const MAX_SEATS = 4;
 export const SIDES = ["n", "e", "s", "w"] as const;
 export type Side = (typeof SIDES)[number];
 
-export type Settings = { seconds: number };
-export const DEFAULT_SETTINGS: Settings = { seconds: 90 };
+// "auto" is as in the show: once each with three or four, never with two.
+export type Settings = { seconds: number; breaks: "auto" | 0 | 1 | 2 | 3 };
+export const DEFAULT_SETTINGS: Settings = { seconds: 90, breaks: "auto" };
+export const breaksSchema = z.union([z.literal("auto"), z.literal(0), z.literal(1), z.literal(2), z.literal(3)]);
+export const BREAK_CHOICES: { value: Settings["breaks"]; label: string }[] = [
+    { value: "auto", label: "Wie in der Show (ab 3 Spielern 1×)" },
+    { value: 0, label: "Aus" },
+    { value: 1, label: "1× pro Person" },
+    { value: 2, label: "2× pro Person" },
+    { value: 3, label: "3× pro Person" },
+];
 
 export type Player = { id: string; token: string; name: string; out: boolean };
 export type Piece = { id: string; owner: string; at: number };
@@ -22,7 +31,7 @@ export type Game = {
     seats: string[];
     pieces: Piece[];
     walls: Walls;
-    // Seats that have not yet torn a wall down.
+    // Who may still tear a wall down, one entry per time.
     breakers: string[];
     // Who still has to place a piece, one entry per piece.
     queue: string[];
@@ -190,6 +199,9 @@ function seatsFor(state: WallState, number: number): string[] {
     return [...seats.slice(shift), ...seats.slice(0, shift)];
 }
 
+const breaksEach = (settings: Settings, seats: number) =>
+    settings.breaks === "auto" ? (seats > 2 ? 1 : 0) : settings.breaks;
+
 // With two, each has two pieces already standing crosswise and places two more.
 const OPENING = [
     [8, 40],
@@ -199,7 +211,7 @@ const OPENING = [
 export function startGame(state: WallState, now: number): WallState {
     const number = state.games + 1;
     const seats = seatsFor(state, number);
-    if (seats.length < 2) throw new WallRuleError("Für Revier braucht es mindestens 2 Spieler.");
+    if (seats.length < 2) throw new WallRuleError("Für Wall Go braucht es mindestens 2 Spieler.");
     const duel = seats.length === 2;
     const pieces = duel
         ? seats.flatMap((owner, seat) => OPENING[seat].map((at, i) => ({ id: `${owner}:${i}`, owner, at })))
@@ -214,7 +226,7 @@ export function startGame(state: WallState, now: number): WallState {
             seats,
             pieces,
             walls: {},
-            breakers: duel ? [] : seats,
+            breakers: seats.flatMap((id) => Array<string>(breaksEach(state.settings, seats.length)).fill(id)),
             queue,
             turn: { number: 1, playerId: queue[0], endsAt: clock(state.settings, now), pausedLeft: null },
             idle: 0,
@@ -251,7 +263,8 @@ function move(state: WallState, action: Move, now: number): WallState {
         if (!breakers.includes(playerId) || !walledSides(walls, piece.at).includes(action.breakSide))
             throw new WallRuleError("Hier kannst du nichts einreißen.");
         walls = without(walls, piece.at, action.breakSide);
-        breakers = breakers.filter((id) => id !== playerId);
+        const used = breakers.indexOf(playerId);
+        breakers = breakers.filter((_, i) => i !== used);
     }
     if (!destinations(game.pieces, walls, piece).includes(action.to))
         throw new WallRuleError("So weit kommt die Figur nicht.");
@@ -368,7 +381,12 @@ export const hostActionSchema = z.discriminatedUnion("type", [
     z.object({ type: z.literal("finish") }),
     z.object({ type: z.literal("new"), game: z.number().int().min(0) }),
     z.object({ type: z.literal("set-out"), playerId: z.string(), out: z.boolean() }),
-    z.object({ type: z.literal("settings"), seconds: z.number().int().min(0).max(600) }),
+    z.object({
+        type: z.literal("settings"),
+        seconds: z.number().int().min(0).max(600).optional(),
+        // Counts from the next game on: nobody loses or gains one in the middle.
+        breaks: breaksSchema.optional(),
+    }),
 ]);
 export type HostAction = z.infer<typeof hostActionSchema>;
 
@@ -380,8 +398,10 @@ export function applyHostAction(before: WallState, action: HostAction, now: numb
         case "new":
             return action.game === state.games ? startGame(state, now) : state;
         case "settings": {
-            const settings = { seconds: action.seconds };
-            if (!game || game.phase === "over") return { ...state, settings };
+            const { seconds = state.settings.seconds, breaks = state.settings.breaks } = action;
+            const settings = { seconds, breaks };
+            // Only a new time restarts the clock.
+            if (!game || game.phase === "over" || seconds === state.settings.seconds) return { ...state, settings };
             const endsAt = clock(settings, now);
             return { ...state, settings, game: { ...game, turn: { ...game.turn, endsAt, pausedLeft: null } } };
         }

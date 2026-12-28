@@ -152,7 +152,7 @@ const GAME_COLUMN = {
     leitung: "call_game_id",
     hammer: "hammer_game_id",
     rangelei: "rank_game_id",
-    revier: "wall_game_id",
+    wall: "wall_game_id",
 } as const;
 
 export async function partyOfGame(kind: keyof typeof GAME_COLUMN, gameId: string) {

@@ -1,4 +1,4 @@
-/* "Revier": a 7×7 board with walls, on the violet stage of the app. */
+/* "Wall Go": a 7×7 board with walls, on the violet stage of the app. */
 .wall-board {
     position: relative;
     display: grid;

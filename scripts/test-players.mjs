@@ -98,10 +98,10 @@ async function rank(player, gameId) {
     if (sent.ok) say(player.name, `setzt "${entry.name}"`);
 }
 
-// Revier: whoever is on turn places on a free square, or walls in a square without moving. The server
+// Wall Go: whoever is on turn places on a free square, or walls in a square without moving. The server
 // refuses what does not go, and the next second brings another try.
 async function claim(player, gameId) {
-    const url = `/api/revier/play/${gameId}`;
+    const url = `/api/wall/play/${gameId}`;
     if (player.seatedIn !== gameId) {
         const joined = await player.call(url, { type: "join", name: player.name });
         if (joined.ok) player.seatedIn = gameId;
@@ -217,7 +217,7 @@ for (;;) {
             if (kind === "leitung") await ring(player, gameId);
             if (kind === "hammer") await bid(player, gameId);
             if (kind === "rangelei") await rank(player, gameId);
-            if (kind === "revier") await claim(player, gameId);
+            if (kind === "wall") await claim(player, gameId);
             if (kind === "quizmaster") await quiz(player);
         }
     } catch {

@@ -137,7 +137,11 @@ export function Standing({ view }: { view: WallView }) {
                     >
                         <span style={{ background: colorOf(game, id) }} aria-hidden="true" />
                         <strong>{nameOf(view, id)}</strong>
-                        {game.breakers.includes(id) && <small title="Darf noch eine Mauer einreißen">⚒</small>}
+                        {game.breakers.includes(id) && (
+                            <small title="So oft darf noch eine Mauer weg">
+                                ⚒ {game.breakers.filter((breaker) => breaker === id).length}
+                            </small>
+                        )}
                         <b>{total} Felder</b>
                     </li>
                 );

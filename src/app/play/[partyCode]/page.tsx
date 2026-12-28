@@ -61,7 +61,7 @@ export default async function PlayerPartyPage({ params }: { params: Promise<{ pa
                 <RangeleiPhone gameId={game.rankGameId} seat={{ token: seatToken(playerId), name: player.name }} />
             </>
         );
-    if (player && game.kind === "revier" && game.wallGameId)
+    if (player && game.kind === "wall" && game.wallGameId)
         return (
             <>
                 {follow}

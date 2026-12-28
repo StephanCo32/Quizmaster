@@ -4,7 +4,7 @@ import { z } from "zod";
 import { WallScreen } from "@/components/wall/screen";
 import { firstWallView, getSettledWallGame } from "@/lib/wall/store";
 
-export const metadata: Metadata = { title: "Revier · Anzeige" };
+export const metadata: Metadata = { title: "Wall Go · Anzeige" };
 
 export default async function WallDisplayPage({ params }: { params: Promise<{ gameId: string }> }) {
     const { gameId } = await params;

@@ -4,14 +4,14 @@ import { MonitorUp } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import type { WallView } from "@/lib/wall/game";
+import { BREAK_CHOICES, type WallView } from "@/lib/wall/game";
 import { Board, clockText, headline, Standing } from "./board";
 import { useWall } from "./use-wall";
 
 // The game runs by itself on the phones; this page is for watching and for getting it unstuck.
 export function WallHostControl(props: { gameId: string; initial: WallView; nav?: React.ReactNode }) {
     const { gameId, initial, nav } = props;
-    const { view, left, send, message } = useWall({ gameId, url: `/api/revier/games/${gameId}`, initial });
+    const { view, left, send, message } = useWall({ gameId, url: `/api/wall/games/${gameId}`, initial });
     const host = view ?? initial;
     const game = host.game;
     const [asking, setAsking] = useState(false);
@@ -22,11 +22,11 @@ export function WallHostControl(props: { gameId: string; initial: WallView; nav?
             <header className="broadcast-header">
                 <span className="broadcast-brand">
                     <span className="broadcast-mark">▦</span>
-                    <span>Revier</span>
+                    <span>Wall Go</span>
                 </span>
                 <nav className="duel-nav">
                     {nav}
-                    <a className="back-link" href={`/display/revier/${gameId}`} target="_blank" rel="noreferrer">
+                    <a className="back-link" href={`/display/wall/${gameId}`} target="_blank" rel="noreferrer">
                         <MonitorUp aria-hidden="true" /> Anzeige öffnen
                     </a>
                     <Link className="back-link" href="/host">
@@ -96,6 +96,25 @@ export function WallHostControl(props: { gameId: string; initial: WallView; nav?
                                             void send({ type: "settings", seconds });
                                     }}
                                 />
+                            </label>
+                            <label>
+                                Mauer einreißen (ab dem nächsten Spiel)
+                                <select
+                                    value={host.settings.breaks}
+                                    onChange={(event) =>
+                                        void send({
+                                            type: "settings",
+                                            breaks: BREAK_CHOICES.find((c) => String(c.value) === event.target.value)!
+                                                .value,
+                                        })
+                                    }
+                                >
+                                    {BREAK_CHOICES.map((choice) => (
+                                        <option key={choice.value} value={choice.value}>
+                                            {choice.label}
+                                        </option>
+                                    ))}
+                                </select>
                             </label>
                             <ul className="wall-people" aria-label="Alle aus der Lobby">
                                 {host.players.map((player) => (

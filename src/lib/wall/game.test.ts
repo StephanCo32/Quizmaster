@@ -128,6 +128,28 @@ describe("moving and building", () => {
     });
 });
 
+describe("tearing walls down", () => {
+    const breakers = (breaks: "auto" | 0 | 2, count: number) =>
+        startGame({ ...lobby(count), settings: { seconds: 90, breaks } }, 0).game!.breakers;
+
+    it("is as often as the Host has set it", () => {
+        expect(breakers("auto", 2)).toEqual([]);
+        expect(breakers(0, 4)).toEqual([]);
+        expect(breakers(2, 2)).toEqual(["p1", "p1", "p2", "p2"]);
+    });
+
+    it("counts down one at a time, and a change waits for the next game", () => {
+        let state = startGame({ ...lobby(3), settings: { seconds: 90, breaks: 2 } }, 0);
+        for (const cell of [0, 6, 48, 42, 24, 3])
+            state = act(state, { type: "place", turn: state.game!.turn.number, cell });
+        state = { ...state, game: { ...state.game!, walls: { [edgeKey(0, 1)]: "p2" } } };
+        const off = applyHostAction(state, { type: "settings", breaks: 0 }, 1000);
+        expect(off.game).toBe(state.game);
+        const move = { type: "move", turn: off.game!.turn.number, pieceId: "p1:0", to: 2, side: "s" } as const;
+        expect(act(off, { ...move, breakSide: "e" }).game!.breakers).toEqual(["p1", "p2", "p2", "p3", "p3"]);
+    });
+});
+
 describe("the end", () => {
     // Anna left of a wall through the whole board, Ben right of it; the last piece of wall is missing.
     function almost(): WallState {

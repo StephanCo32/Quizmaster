@@ -7,15 +7,15 @@ import { getHost } from "@/lib/host/session";
 import { partyOfGame } from "@/lib/party-game/store";
 import { firstWallView, getSettledWallGame } from "@/lib/wall/store";
 
-export const metadata: Metadata = { title: "Revier" };
+export const metadata: Metadata = { title: "Wall Go" };
 
 export default async function WallControlPage({ params }: { params: Promise<{ gameId: string }> }) {
     const { gameId } = await params;
     const host = await getHost();
-    if (!host) redirect(`/host?next=/host/revier/${encodeURIComponent(gameId)}`);
+    if (!host) redirect(`/host?next=/host/wall/${encodeURIComponent(gameId)}`);
     const game = z.string().uuid().safeParse(gameId).success ? await getSettledWallGame(gameId, host.id) : null;
     if (!game) notFound();
-    const party = await partyOfGame("revier", game.id);
+    const party = await partyOfGame("wall", game.id);
     return (
         <WallHostControl
             gameId={game.id}

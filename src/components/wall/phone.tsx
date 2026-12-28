@@ -21,7 +21,7 @@ const ARROWS: Record<Side, string> = { n: "▲", e: "▶", s: "▼", w: "◀" };
 export function WallPhone({ gameId, seat }: { gameId: string; seat: { token: string; name: string } }) {
     const { view, left, send, message } = useWall({
         gameId,
-        url: `/api/revier/play/${gameId}`,
+        url: `/api/wall/play/${gameId}`,
         token: seat.token,
         initial: null,
         isPlayer: true,
@@ -199,7 +199,7 @@ function Turn({ view, send }: { view: WallView; send: Send }) {
                             setSide(null);
                         }}
                     >
-                        ⚒ Vorher eine Mauer einreißen (1× pro Spiel)
+                        ⚒ Vorher eine Mauer einreißen (noch {game.breakers.filter((id) => id === you).length}×)
                     </button>
                 )}
                 {(breaking || to !== null) && (

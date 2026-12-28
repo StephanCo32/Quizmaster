@@ -29,11 +29,13 @@ async function openGame(browser: Browser, names: string[], setup?: (page: Page, 
     await expect(host.getByRole("list", { name: "Spieler in der Lobby" }).getByRole("listitem")).toHaveCount(
         names.length,
     );
-    await host.getByRole("button", { name: "Revier starten" }).click();
-    await host.waitForURL(/\/host\/revier\//);
+    // How often a wall may be torn down is the Host's choice.
+    await host.getByLabel("Mauer einreißen").selectOption({ label: "2× pro Person" });
+    await host.getByRole("button", { name: "Wall Go starten" }).click();
+    await host.waitForURL(/\/host\/wall\//);
     for (const phone of phones) await expect(phone.getByRole("group", { name: "Spielfeld" })).toBeVisible();
     const gameId = host.url().split("/").pop()!;
-    const view = async () => (await (await host.request.get(`/api/revier/games/${gameId}`)).json()) as WallView;
+    const view = async () => (await (await host.request.get(`/api/wall/games/${gameId}`)).json()) as WallView;
     const onTurn = async () => {
         const now = await view();
         const name = now.players.find((p) => p.id === now.game!.turn.playerId)!.name;
@@ -64,13 +66,14 @@ async function moveOn(phone: Page, move: NonNullable<ReturnType<typeof someMove>
     await phone.getByRole("button", { name: new RegExp(`${SIDE_NAMES[move.side]}$`) }).click();
 }
 
-test("eight in the Lobby, four play a Revier from the first piece to the winner", async ({ browser }) => {
+test("eight in the Lobby, four play a Wall Go from the first piece to the winner", async ({ browser }) => {
     const { host, tv, phones, gameId, view, onTurn } = await openGame(browser, NAMES);
     await expect(phones[4].getByText("Diese Runde schaust du zu.")).toBeVisible();
     await expectFitsScreen(tv);
     await expectNoSidewaysScroll(...phones);
     let turn = await onTurn();
     expect(turn.game.seats).toHaveLength(4);
+    expect(turn.game.breakers).toHaveLength(8);
     await expect(turn.phone.getByText("Du bist dran!")).toBeVisible();
 
     // Eight pieces, two each, in a corner each so that the walls soon part them.
@@ -84,10 +87,10 @@ test("eight in the Lobby, four play a Revier from the first piece to the winner"
     turn = await onTurn();
     expect(turn.game.phase).toBe("moving");
     await moveOn(turn.phone, someMove(turn.view)!);
-    await turn.phone.screenshot({ path: "test-results/revier-phone-turn.png" });
+    await turn.phone.screenshot({ path: "test-results/wall-phone-turn.png" });
     await turn.phone.getByRole("button", { name: "Mauer bauen" }).click();
     await expect.poll(async () => Object.keys((await view()).game!.walls).length).toBe(1);
-    await tv.screenshot({ path: "test-results/revier-tv-running.png" });
+    await tv.screenshot({ path: "test-results/wall-tv-running.png" });
 
     // The rest of the game on the phones; the Host does nothing.
     for (let move = 0; move < 100; move++) {
@@ -117,9 +120,9 @@ test("eight in the Lobby, four play a Revier from the first piece to the winner"
     expect(total).toBeGreaterThan(0);
     await expect(tv.getByRole("heading", { name: /gewinnt!|Unentschieden:/ })).toBeVisible();
     await expectFitsScreen(tv);
-    await tv.screenshot({ path: "test-results/revier-tv-over.png" });
-    await host.screenshot({ path: "test-results/revier-host.png" });
-    await phones[0].screenshot({ path: "test-results/revier-phone-over.png", fullPage: true });
+    await tv.screenshot({ path: "test-results/wall-tv-over.png" });
+    await host.screenshot({ path: "test-results/wall-host.png" });
+    await phones[0].screenshot({ path: "test-results/wall-phone-over.png", fullPage: true });
     await expectNoSidewaysScroll(host, ...phones);
 
     // A phone starts the next game, and somebody who watched plays.
@@ -127,13 +130,13 @@ test("eight in the Lobby, four play a Revier from the first piece to the winner"
     await expect.poll(async () => (await view()).game!.number).toBe(2);
     const second = (await view()).game!;
     expect(second.seats.filter((id) => !end.game!.seats.includes(id))).toHaveLength(4);
-    expect((await tv.request.get(`/api/revier/screen/${gameId}`)).ok()).toBe(true);
+    expect((await tv.request.get(`/api/wall/screen/${gameId}`)).ok()).toBe(true);
 
     await host.setViewportSize({ width: 390, height: 844 });
     await expectNoSidewaysScroll(host);
 });
 
-test("a Revier survives reloads, double taps, dead Wi-Fi and the clock", async ({ browser }) => {
+test("a Wall Go survives reloads, double taps, dead Wi-Fi and the clock", async ({ browser }) => {
     let wifi!: Awaited<ReturnType<typeof outage>>;
     const { host, tv, view, onTurn } = await openGame(browser, NAMES.slice(0, 2), async (page, name) => {
         if (name === "Ben") wifi = await outage(page);
@@ -159,6 +162,8 @@ test("a Revier survives reloads, double taps, dead Wi-Fi and the clock", async (
     await moveOn(turn.phone, someMove(turn.view)!);
     await turn.phone.getByRole("button", { name: "Mauer bauen" }).dblclick();
     await expect.poll(async () => Object.keys((await view()).game!.walls).length).toBe(1);
+    await host.getByLabel("Mauer einreißen").selectOption({ label: "Aus" });
+    await expect.poll(async () => (await view()).settings.breaks).toBe(0);
     await tv.reload({ waitUntil: "networkidle" });
     await expect(tv.getByRole("group", { name: "Spielfeld" })).toBeVisible();
 

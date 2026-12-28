@@ -1,4 +1,4 @@
--- "Revier" (the rules of Wall Go): one row per game. Only the server (service role) reads or writes.
+-- "Wall Go": one row per game. Only the server (service role) reads or writes.
 create table public.wall_games (
     id uuid primary key default gen_random_uuid(),
     host_id uuid not null references auth.users(id) on delete cascade,
@@ -14,5 +14,5 @@ grant select, insert, update, delete on table public.wall_games to service_role;
 
 alter table public.party_games drop constraint party_games_kind_check;
 alter table public.party_games add constraint party_games_kind_check
-    check (kind in ('quizmaster', 'duell', 'zeit', 'leitung', 'hammer', 'rangelei', 'revier'));
+    check (kind in ('quizmaster', 'duell', 'zeit', 'leitung', 'hammer', 'rangelei', 'wall'));
 alter table public.party_games add column wall_game_id uuid references public.wall_games(id) on delete set null;

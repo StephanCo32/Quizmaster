@@ -83,7 +83,7 @@ export default async function DisplayPartyPage({ params }: { params: Promise<{ p
                 <RangeleiScreenView gameId={ranked.id} initial={firstRankScreen(ranked)} />
             </>
         );
-    const field = game.kind === "revier" && game.wallGameId ? await getSettledWallGame(game.wallGameId) : null;
+    const field = game.kind === "wall" && game.wallGameId ? await getSettledWallGame(game.wallGameId) : null;
     if (field)
         return (
             <>

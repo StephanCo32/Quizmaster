@@ -2,7 +2,15 @@ import "server-only";
 import { publishLobbyInvalidation } from "@/lib/realtime/lobby-invalidation";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { WallGameRow } from "@/lib/supabase/database.types";
-import { applyPlayerAction, createWallState, settle, startGame, toWallView, type WallState } from "./game";
+import {
+    applyPlayerAction,
+    createWallState,
+    settle,
+    startGame,
+    toWallView,
+    type Settings,
+    type WallState,
+} from "./game";
 
 const fail = (error: unknown): never => {
     throw new Error("wall_game_unavailable", { cause: error });
@@ -24,12 +32,17 @@ export async function getWallGame(gameId: string, hostId?: string): Promise<Wall
 }
 
 // Everybody from the Lobby is seated and the first game starts at once: the Host has nothing left to do.
-export async function createWallGame(hostId: string, title: string, seats: { token: string; name: string }[]) {
+export async function createWallGame(
+    hostId: string,
+    title: string,
+    seats: { token: string; name: string }[],
+    settings: Partial<Settings> = {},
+) {
     const now = Date.now();
     const seated = seats.reduce(
         (state, { token, name }) =>
             applyPlayerAction(state, token, { type: "join", name }, now, () => crypto.randomUUID()),
-        createWallState(),
+        createWallState(settings),
     );
     const { data, error } = await games()
         .insert({ host_id: hostId, title, state: startGame(seated, now) })
