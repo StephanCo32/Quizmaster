@@ -5,7 +5,7 @@ test("a game against the computer is played on one phone", async ({ browser }) =
     const room = createRoom(browser);
     const phone = await room.open("Anna", "phone");
     await visit(phone, "/");
-    await phone.getByRole("link", { name: "Wall Go gegen den Computer" }).click();
+    await phone.getByRole("link", { name: "Gegen Computer" }).click();
     await phone.getByRole("button", { name: "10", exact: true }).click();
     // Two placements of each side, then the computer answers every move.
     for (let turn = 0; turn < 2; turn++) {
