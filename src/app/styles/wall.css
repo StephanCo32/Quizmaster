@@ -324,6 +324,40 @@
     display: grid;
     gap: 6px;
 }
+.wall-waiting {
+    display: grid;
+    gap: 12px;
+    text-align: center;
+}
+.wall-waiting strong {
+    font-family: var(--font-display);
+    font-size: 32px;
+    letter-spacing: 0.12em;
+}
+.wall-waiting ul {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.wall-waiting li {
+    padding: 10px;
+    background: var(--raised);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    font-weight: 800;
+}
+.wall-invite {
+    min-height: 44px;
+    color: var(--paper);
+    background: none;
+    border: 2px solid var(--gold);
+    border-radius: 999px;
+    font: inherit;
+    font-weight: 800;
+    cursor: pointer;
+}
 .wall-break {
     min-height: 48px;
     color: var(--paper);

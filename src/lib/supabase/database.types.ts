@@ -302,7 +302,9 @@ export type RankGameRow = {
 
 export type WallGameRow = {
     id: string;
-    host_id: string;
+    // Null for a round opened from a phone; that one has a code instead.
+    host_id: string | null;
+    code: string | null;
     title: string;
     state: import("@/lib/wall/game").WallState;
     revision: number;
@@ -374,7 +376,7 @@ export type Database = {
             };
             wall_games: {
                 Row: WallGameRow;
-                Insert: Pick<WallGameRow, "host_id" | "title" | "state">;
+                Insert: Pick<WallGameRow, "host_id" | "title" | "state"> & Partial<Pick<WallGameRow, "code">>;
                 Update: Partial<Pick<WallGameRow, "title" | "state" | "revision">>;
                 Relationships: [];
             };

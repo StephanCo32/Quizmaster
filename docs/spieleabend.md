@@ -254,3 +254,7 @@ Mitspieler-Handy. Hakt es, hilfst du am Laptop mit „Zug überspringen“, „P
 Der letzte Zug ist vier Sekunden lang auf dem Brett markiert: ein Pfeil zeigt den Weg der Figur (blieb sie stehen, hat sie
 einen goldenen Ring), die neue Mauer leuchtet, auf einer eingerissenen liegt ⚒. **Ton:** auf der Anzeige „Ton an“
 für die Geräusche und „Musik an“ für die Spannungsmusik (eigene Komposition), am Handy „Ton aus“ antippen.
+
+**Ohne Host (zu zweit unterwegs):** Auf der Startseite „Wall Go ohne Host“, Namen eingeben, „Runde öffnen“.
+Die anderen öffnen den geteilten Link oder tippen den Code auf der Startseite ein. Wer die Runde geöffnet
+hat, drückt „Start“; danach reicht „Noch eine Runde“. 2 bis 4 Personen, ein Fernseher ist freiwillig.

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
     canMove,
@@ -15,11 +16,18 @@ import {
 import { Board, clockText, colorVars, headline, LastTurn, SIDE_NAMES, Standing } from "./board";
 import { useWallSounds } from "./use-sounds";
 import { useWall } from "./use-wall";
+import { WaitingRoom } from "./waiting";
 
 type Send = (action: object) => Promise<void>;
 const ARROWS: Record<Side, string> = { n: "▲", e: "▶", s: "▼", w: "◀" };
 
-export function WallPhone({ gameId, seat }: { gameId: string; seat: { token: string; name: string } }) {
+export function WallPhone(props: {
+    gameId: string;
+    seat: { token: string; name: string };
+    // Only a round without a Host has one.
+    code?: string;
+}) {
+    const { gameId, seat, code } = props;
     const { view, left, send, message } = useWall({
         gameId,
         url: `/api/wall/play/${gameId}`,
@@ -45,6 +53,19 @@ export function WallPhone({ gameId, seat }: { gameId: string; seat: { token: str
     }, [mine]);
 
     const game = view?.game;
+    if (view?.you && !game && code)
+        return (
+            <main className="wall-phone" lang="de">
+                <header>
+                    <strong>{seat.name}</strong>
+                </header>
+                <WaitingRoom view={view} code={code} onStart={() => void send({ type: "start" })} />
+                <Link className="back-link" href={`/display/wall/${gameId}`} target="_blank">
+                    Am Fernseher zeigen
+                </Link>
+                {message && <p role="alert">{message}</p>}
+            </main>
+        );
     if (!view?.you || !game) return <main className="wall-phone">{message || "Verbinden …"}</main>;
 
     const playing = game.seats.includes(view.you);

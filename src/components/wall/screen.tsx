@@ -12,7 +12,16 @@ export function WallScreen({ gameId, initial }: { gameId: string; initial: WallV
     const screen = view ?? initial;
     const game = screen.game;
     const sound = useWallSounds(screen, left);
-    if (!game) return null;
+    // A round without a Host has not begun yet.
+    if (!game)
+        return (
+            <main className="wall-screen" lang="de">
+                <div className="wall-screen-side">
+                    <h1>Wall Go</h1>
+                    <p>Gleich geht’s los: {screen.players.map((p) => p.name).join(", ")}</p>
+                </div>
+            </main>
+        );
     return (
         <main className="wall-screen" lang="de">
             <Board view={screen} />

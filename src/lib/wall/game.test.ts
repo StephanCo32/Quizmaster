@@ -231,3 +231,37 @@ it("never shows the seat keys", () => {
     expect(view.you).toBe("p2");
     expect(JSON.stringify(view)).not.toContain("t-Anna");
 });
+
+describe("a round without a Host", () => {
+    const join = (state: WallState, name: string) =>
+        applyPlayerAction(state, `t-${name}`, { type: "join", name }, 0, newId);
+    const start = (state: WallState, name: string) =>
+        applyPlayerAction(state, `t-${name}`, { type: "start" }, 0, newId);
+    const open = () => {
+        ids = 0;
+        return join({ ...createWallState(), open: true }, "Anna");
+    };
+
+    it("is started by whoever opened it, once two are there", () => {
+        expect(() => start(open(), "Anna")).toThrow("mindestens 2");
+        const two = join(open(), "Ben");
+        expect(start(two, "Ben").game).toBeNull();
+        const started = start(two, "Anna");
+        expect(started.game!.seats).toEqual(["p1", "p2"]);
+        // A second tap changes nothing.
+        expect(start(started, "Anna")).toBe(started);
+    });
+
+    it("takes four people, each with a name of their own", () => {
+        expect(
+            () => join(open(), "Ben") && applyPlayerAction(open(), "t-x", { type: "join", name: "anna" }, 0, newId),
+        ).toThrow("schon jemand");
+        const full = ["Ben", "Carla", "David"].reduce(join, open());
+        expect(() => join(full, "Emre")).toThrow("voll");
+    });
+
+    it("cannot be started from the phones when a Host runs it", () => {
+        const state = lobby(2);
+        expect(applyPlayerAction(state, "t-Anna", { type: "start" }, 0, newId)).toBe(state);
+    });
+});

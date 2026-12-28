@@ -58,7 +58,8 @@ How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
   the Host uncovers them. A running round keeps its own copy of the list (`rank_lists`).
 - **Wall Go:** one JSON document per game (`wall_games.state`), server only, retried the same way. It runs
   without the Host: a timeout plays for the Player, by chance, so the first read after it stores the result
-  (`getSettledWallGame`).
+  (`getSettledWallGame`). A round can also be opened from a phone (`/wall`): no Host, `host_id` null, found
+  by its `code`; whoever opened it starts it.
 
 ## Checking a change
 

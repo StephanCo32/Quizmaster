@@ -25,6 +25,11 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
             return;
         }
         const statusResponse = await send(`/api/play/status/${code}`);
+        // Not a Lobby: it may be a Wall Go round that somebody opened on their phone.
+        if (statusResponse.status === 404 && (await send(`/api/wall/open/${code}`)).ok) {
+            router.push(`/wall/${code}?name=${encodeURIComponent(nickname.trim())}`);
+            return;
+        }
         if (!statusResponse.ok) {
             setError(statusResponse.status === 0 ? NO_CONNECTION : "Diese Lobby gibt es nicht.");
             setBusy(false);
@@ -78,6 +83,9 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
                     <p className="broadcast-kicker">Rein in die Runde</p>
                     <h1>Mitspielen</h1>
                     <p>Gib den Code vom Fernseher ein, wähle deinen Namen und nimm Platz in der Lobby.</p>
+                    <Link className="back-link" href="/wall">
+                        Wall Go ohne Host
+                    </Link>
                     <Link className="back-link" href="/host">
                         Host-Anmeldung
                     </Link>

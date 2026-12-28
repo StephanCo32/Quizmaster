@@ -49,7 +49,14 @@ export type Game = {
         broke: string | null;
     } | null;
 };
-export type WallState = { settings: Settings; players: Player[]; games: number; game: Game | null };
+export type WallState = {
+    settings: Settings;
+    players: Player[];
+    games: number;
+    game: Game | null;
+    // Opened from a phone, without a Host: whoever came first starts it, and nobody watches.
+    open?: boolean;
+};
 
 export class WallRuleError extends Error {}
 
@@ -354,6 +361,8 @@ export const playerActionSchema = z.discriminatedUnion("type", [
     }),
     // Only for somebody who could do nothing but tear a wall down and does not want to.
     z.object({ type: z.literal("pass"), turn }),
+    // Begins a round without a Host.
+    z.object({ type: z.literal("start") }),
     // The next game, asked for from a phone so that the Host is not needed.
     z.object({ type: z.literal("again"), game: z.number().int().min(1) }),
 ]);
@@ -370,9 +379,18 @@ export function applyPlayerAction(
     const you = state.players.find((p) => p.token === token);
     if (action.type === "join") {
         if (you) return state;
+        if (state.open) {
+            if (state.players.length >= MAX_SEATS) throw new WallRuleError("Die Runde ist voll.");
+            if (state.players.some((p) => p.name.toLowerCase() === action.name.toLowerCase()))
+                throw new WallRuleError("Den Namen hat schon jemand.");
+        }
         return { ...state, players: [...state.players, { id: newId(), token, name: action.name, out: false }] };
     }
     if (!you || you.out) return state;
+    if (action.type === "start") {
+        if (!state.open || state.game || state.players[0]?.id !== you.id) return state;
+        return startGame(state, now);
+    }
     if (action.type === "again") {
         if (state.game?.phase !== "over" || state.game.number !== action.game) return state;
         return startGame(state, now);
@@ -460,6 +478,7 @@ export function toWallView(revision: number, state: WallState, now: number, toke
         game: state.game,
         players: state.players.map(({ id, name, out }) => ({ id, name, out })),
         you: you?.id ?? null,
+        open: state.open ?? false,
     };
 }
 export type WallView = ReturnType<typeof toWallView>;
