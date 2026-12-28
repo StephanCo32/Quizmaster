@@ -1,13 +1,15 @@
 "use client";
 
 import { Confetti } from "@/components/ui/confetti";
+import { QrCode } from "@/components/ui/join-qr";
 import { ScreenControls } from "@/components/ui/screen-controls";
 import type { WallView } from "@/lib/wall/game";
 import { Board, clockText, headline, LastTurn, Standing } from "./board";
 import { useWallSounds } from "./use-sounds";
 import { useWall } from "./use-wall";
 
-export function WallScreen({ gameId, initial }: { gameId: string; initial: WallView }) {
+export function WallScreen(props: { gameId: string; initial: WallView; code?: string | null }) {
+    const { gameId, initial, code } = props;
     const { view, left } = useWall({ gameId, url: `/api/wall/screen/${gameId}`, initial });
     const screen = view ?? initial;
     const game = screen.game;
@@ -18,6 +20,7 @@ export function WallScreen({ gameId, initial }: { gameId: string; initial: WallV
             <main className="wall-screen" lang="de">
                 <div className="wall-screen-side">
                     <h1>Wall Go</h1>
+                    {code && <QrCode path={`/wall/${code}`} label="QR-Code zum Mitspielen" caption={`Code ${code}`} />}
                     <p>Gleich geht’s los: {screen.players.map((p) => p.name).join(", ")}</p>
                 </div>
             </main>
