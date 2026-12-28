@@ -13,6 +13,11 @@ export default function HostError({ reset }: { reset: () => void }) {
                 <button className="broadcast-action" type="button" onClick={reset}>
                     <RefreshCw /> Noch einmal
                 </button>
+                <form action="/api/auth/sign-out" method="post">
+                    <button className="back-link" type="submit">
+                        Neu anmelden
+                    </button>
+                </form>
             </div>
         </main>
     );
