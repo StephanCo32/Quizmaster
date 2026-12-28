@@ -1,0 +1,322 @@
+/* "Revier": a 7×7 board with walls, on the violet stage of the app. */
+.wall-board {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-rows: repeat(7, minmax(0, 1fr));
+    width: 100%;
+    aspect-ratio: 1;
+    flex: none;
+    background: var(--panel);
+    border: 4px solid var(--line-strong);
+    border-radius: 10px;
+    box-sizing: content-box;
+}
+.wall-square {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    color: inherit;
+    background: transparent;
+    border: 1px solid var(--line);
+    font: inherit;
+}
+.wall-board .wall-square:disabled {
+    filter: none;
+    opacity: 1;
+    cursor: default;
+}
+.wall-square.target {
+    outline: 2px dashed rgb(255 255 255 / 0.45);
+    outline-offset: -4px;
+    cursor: pointer;
+}
+.wall-square.target:empty::after {
+    width: 24%;
+    aspect-ratio: 1;
+    content: "";
+    background: var(--gold);
+    border-radius: 50%;
+    opacity: 0.6;
+}
+.wall-piece {
+    display: grid;
+    place-items: center;
+    width: 72%;
+    aspect-ratio: 1;
+    color: var(--on-accent);
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-weight: 800;
+    box-shadow: 0 4px 0 rgb(0 0 0 / 0.35);
+}
+.wall-piece.selected {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+.wall-bar {
+    position: absolute;
+    z-index: 1;
+    width: calc(100% / 7);
+    height: calc(100% / 7);
+    pointer-events: none;
+}
+.wall-bar::after {
+    position: absolute;
+    content: "";
+    background: currentColor;
+    border-radius: 4px;
+    box-shadow: 0 0 8px currentColor;
+    animation: wall-grow 0.35s ease-out;
+}
+.wall-bar.n::after,
+.wall-bar.s::after {
+    right: 2%;
+    left: 2%;
+    height: 10%;
+}
+.wall-bar.e::after,
+.wall-bar.w::after {
+    top: 2%;
+    bottom: 2%;
+    width: 10%;
+}
+.wall-bar.n::after {
+    top: -5%;
+}
+.wall-bar.s::after {
+    bottom: -5%;
+}
+.wall-bar.e::after {
+    right: -5%;
+}
+.wall-bar.w::after {
+    left: -5%;
+}
+.wall-bar.planned::after {
+    outline: 2px solid #fff;
+    opacity: 1;
+    animation: wall-blink 0.9s ease-in-out infinite alternate;
+}
+@keyframes wall-grow {
+    from {
+        opacity: 0;
+        transform: scale(0.2);
+    }
+}
+.wall-bar.planned.n::after,
+.wall-bar.planned.s::after {
+    height: 16%;
+}
+.wall-bar.planned.e::after,
+.wall-bar.planned.w::after {
+    width: 16%;
+}
+@keyframes wall-blink {
+    to {
+        opacity: 0.55;
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .wall-bar::after,
+    .wall-bar.planned::after {
+    outline: 2px solid #fff;
+        animation: none;
+    }
+}
+
+.wall-standing {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.wall-standing li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 7px 12px;
+    background: var(--raised);
+    border: 2px solid;
+    border-radius: var(--radius-s);
+}
+.wall-standing li > span {
+    width: 14px;
+    height: 14px;
+    flex: none;
+    border-radius: 50%;
+}
+.wall-standing strong {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.wall-standing b {
+    white-space: nowrap;
+}
+.wall-standing li.turn {
+    background: var(--line-strong);
+}
+.wall-standing li.gone {
+    opacity: 0.45;
+}
+
+/* Phone */
+.wall-phone {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-width: 520px;
+    min-height: 100svh;
+    margin: 0 auto;
+    padding: 14px;
+    box-sizing: border-box;
+}
+.wall-phone > header {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 18px;
+}
+.wall-phone > header strong {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.wall-phone > header strong span {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+}
+.wall-clock {
+    color: var(--gold);
+    font-weight: 800;
+}
+.wall-phone p {
+    margin: 0;
+}
+.wall-says {
+    font-family: var(--font-display);
+    font-size: 19px;
+    line-height: 1.35;
+}
+.wall-sides {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+}
+.wall-sides button {
+    min-height: 48px;
+    padding: 4px;
+    color: var(--gold);
+    background: transparent;
+    border: 2px dashed var(--gold);
+    border-radius: var(--radius-s);
+    font: inherit;
+    font-weight: 800;
+}
+.wall-sides button[aria-pressed="true"] {
+    color: var(--on-accent);
+    background: var(--gold);
+}
+.wall-sides button:disabled {
+    opacity: 0.3;
+}
+.wall-confirm {
+    display: grid;
+    gap: 6px;
+}
+
+/* TV: the board as high as the screen, the rest beside it. */
+.wall-screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4vmin;
+    padding: 3vmin;
+    overflow: hidden;
+    box-sizing: border-box;
+    background: radial-gradient(circle at 50% 0, #3a2070, var(--bg) 70%);
+}
+.wall-screen .wall-board {
+    width: min(92vmin, 56vw);
+    font-size: 3.6vmin;
+}
+.wall-screen-side {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 2vmin;
+    min-width: 0;
+    max-width: 70vmin;
+    font-size: 2.6vmin;
+}
+.wall-screen-side > header {
+    display: flex;
+    justify-content: space-between;
+    color: var(--gold);
+    font-family: var(--font-display);
+    font-size: 3.2vmin;
+    text-transform: uppercase;
+}
+.wall-screen-side h1 {
+    max-width: none;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 4.6vmin;
+    line-height: 1.25;
+}
+.wall-screen-side p {
+    margin: 0;
+    color: var(--muted);
+}
+
+/* Host */
+.wall-control {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) min(560px, calc(100svh - 150px));
+    gap: 20px;
+    align-items: start;
+}
+.wall-control > section {
+    min-width: 0;
+    padding: 18px;
+}
+.wall-control h2 {
+    margin: 0;
+}
+.duel-admin .wall-control .back-link,
+.duel-admin .wall-control .broadcast-action {
+    margin: 0;
+}
+.wall-people {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.wall-people li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 900px) {
+    .wall-control {
+        grid-template-columns: minmax(0, 1fr);
+    }
+    .wall-people {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

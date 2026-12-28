@@ -1,9 +1,9 @@
 # Quizmaster
 
-Six party games for people sharing the same room: Quizmaster (picture captions), Duell um die
+Seven party games for people sharing the same room: Quizmaster (picture captions), Duell um die
 Geld (estimating and betting), Zeitauktion (holding a buzzer), Heiße Leitung (guessing hidden
-words in a mock TV phone-in show), Unter dem Hammer (bidding on items of unknown worth) and Rangelei (putting
-entries into a ranking, one after the other). A Host runs the evening on a laptop, a shared screen shows it
+words in a mock TV phone-in show), Unter dem Hammer (bidding on items of unknown worth), Rangelei (putting
+entries into a ranking, one after the other) and Revier (walling in territory, after Wall Go). A Host runs the evening on a laptop, a shared screen shows it
 and the Players join on their phones. The interface is German.
 
 How to run an evening with friends: [docs/spieleabend.md](docs/spieleabend.md) (German).
@@ -73,7 +73,7 @@ npm run mitspieler -- ABC123 8
 
 `ABC123` ist der Code der Lobby, die Zahl (1–8) die Anzahl der Test-Mitspieler. Sie treten bei, sind bereit,
 schreiben Bildunterschriften, stimmen ab, drücken in der Zeitauktion den Buzzer und
-rufen in der Heißen Leitung an, bieten bei Unter dem Hammer mit und setzen in der Rangelei. Beim Duell trägt der Host
+rufen in der Heißen Leitung an, bieten bei Unter dem Hammer mit setzen in der Rangelei und ziehen im Revier. Beim Duell trägt der Host
 alles ein. Läuft nur gegen `localhost`, nie gegen die Live-Seite.
 
 ## Verification

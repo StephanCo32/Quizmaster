@@ -7,6 +7,7 @@ import { HammerPhone } from "@/components/hammer/phone";
 import { FollowParty } from "@/components/party-game/follow-party";
 import { PlayerLobby } from "@/components/player/player-lobby";
 import { RangeleiPhone } from "@/components/rangelei/phone";
+import { WallPhone } from "@/components/wall/phone";
 import { Buzzer } from "@/components/zeit/buzzer";
 import { getPartyByCode, getPartyGame, partyPlayer, seatToken } from "@/lib/party-game/store";
 import { screenKey } from "@/lib/party-game/types";
@@ -58,6 +59,13 @@ export default async function PlayerPartyPage({ params }: { params: Promise<{ pa
             <>
                 {follow}
                 <RangeleiPhone gameId={game.rankGameId} seat={{ token: seatToken(playerId), name: player.name }} />
+            </>
+        );
+    if (player && game.kind === "revier" && game.wallGameId)
+        return (
+            <>
+                {follow}
+                <WallPhone gameId={game.wallGameId} seat={{ token: seatToken(playerId), name: player.name }} />
             </>
         );
     if (player && game.kind === "zeit" && game.timeGameId)

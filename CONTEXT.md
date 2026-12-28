@@ -33,7 +33,7 @@ A short, rotatable public locator for a Party. Knowing it grants no authority by
 _Avoid_: Access token, Game-session code
 
 **Party game**:
-Which of the games (Quizmaster, Duell um die Geld, Zeitauktion, Heiße Leitung, Unter dem Hammer, Rangelei) a Party is playing right now. The Players join the Party once; the Host can change the game, and phones and Public overview follow.
+Which of the games (Quizmaster, Duell um die Geld, Zeitauktion, Heiße Leitung, Unter dem Hammer, Rangelei, Revier) a Party is playing right now. The Players join the Party once; the Host can change the game, and phones and Public overview follow.
 _Avoid_: Mode
 
 **Lobby**:
@@ -161,3 +161,16 @@ _Avoid_: Item (that is Unter dem Hammer's)
 **Turn**:
 One Player choosing an Entry and a place for it, locked and then resolved by the Host. A wrong place costs a life.
 _Avoid_: Round (a round is one List from start to winner)
+
+## Revier
+
+**Piece**:
+One of a Player's figures on the 7×7 board. It moves up to two squares and then gets a wall beside it.
+_Avoid_: Token (that is a phone's seat key)
+
+**Territory**:
+Squares enclosed by walls in which only one Player's Pieces stand. Its squares are that Player's points.
+_Avoid_: Area, region (the code's word for any enclosed part, owned or not)
+
+**Seat**:
+One of the up to four Players of the current game, in turn order. Everybody else watches.

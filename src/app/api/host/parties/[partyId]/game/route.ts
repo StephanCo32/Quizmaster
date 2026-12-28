@@ -11,6 +11,7 @@ import { choosePartyGame, getPartyGame, ownsParty, partyPlayers, seatToken, setC
 import { gameIdOf } from "@/lib/party-game/types";
 import { applyPlayerAction as seatRanker } from "@/lib/rangelei/game";
 import { changeRankGame, createRankGame } from "@/lib/rangelei/store";
+import { createWallGame } from "@/lib/wall/store";
 import { applyPlayerAction, DEFAULT_MINUTES, DEFAULT_ROUNDS, MAX_PLAYERS } from "@/lib/zeit/game";
 import { changeTimeGame, createTimeGame } from "@/lib/zeit/store";
 
@@ -36,6 +37,7 @@ const schema = z.discriminatedUnion("kind", [
         resume: z.boolean().optional(),
         lives: z.number().int().min(1).max(9).optional(),
     }),
+    z.object({ kind: z.literal("revier"), resume: z.boolean().optional() }),
     z.object({
         kind: z.literal("hammer"),
         resume: z.boolean().optional(),
@@ -82,6 +84,13 @@ export async function POST(request: Request, context: { params: Promise<{ partyI
         return NextResponse.json({ url: `/host/duell/${gameId}` });
     }
     if (players.length === 0) return refuse("Es ist noch niemand in der Lobby.");
+    if (choice.kind === "revier") {
+        if (players.length < 2) return refuse("Für Revier braucht es mindestens 2 Spieler.");
+        const seats = players.map((player) => ({ token: seatToken(player.playerId), name: player.name }));
+        const gameId = await createWallGame(host.id, "Spieleabend", seats);
+        await choosePartyGame(id, "revier", { wallGameId: gameId });
+        return NextResponse.json({ url: `/host/revier/${gameId}` });
+    }
     if (choice.kind === "leitung") {
         const gameId = await createCallGame(host.id, "Spieleabend");
         await changeCallGame(gameId, (state) =>

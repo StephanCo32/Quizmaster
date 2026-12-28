@@ -338,6 +338,32 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                                 Listen verwalten
                             </Link>
                         </article>
+                        <article className="broadcast-panel duel-form">
+                            <h2>Revier</h2>
+                            <p>
+                                Figur ziehen, Mauer bauen, das größte Gebiet gewinnt. 2 bis 4 spielen am Handy, weitere
+                                schauen zu.
+                            </p>
+                            <button
+                                className="broadcast-action"
+                                type="button"
+                                disabled={busy || tooMany || players.length < 2}
+                                onClick={() => void choose({ kind: "revier" })}
+                            >
+                                Revier starten
+                            </button>
+                            {missing(2)}
+                            {game.wallGameId && (
+                                <button
+                                    className="back-link"
+                                    type="button"
+                                    disabled={busy}
+                                    onClick={() => void choose({ kind: "revier", resume: true })}
+                                >
+                                    Letztes Revier weiterspielen
+                                </button>
+                            )}
+                        </article>
                         {tooMany && (
                             <p role="status">
                                 Alle Spiele außer Quizmaster gehen mit höchstens {MAX_PLAYERS} Spielern.

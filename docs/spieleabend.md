@@ -5,7 +5,7 @@
 1. Host: `/host`, „Neue Lobby“. Die Lobby öffnet sich mit QR-Code; „Anzeige öffnen“ für den Fernseher.
 2. Alle scannen den QR-Code und geben einmal ihren Namen ein.
 3. Spiel wählen: Quizmaster, Duell um die Geld, Zeitauktion, Heiße Leitung,
-   Unter dem Hammer oder Rangelei. Handys und Fernseher wechseln mit.
+   Unter dem Hammer, Rangelei oder Revier. Handys und Fernseher wechseln mit.
 4. „Spiel wechseln“ (bei Quizmaster „Change game“) führt zurück zur Auswahl. Das letzte Duell, die letzte
    Zeitauktion, die letzte Leitung, die letzte Auktion und die letzte Rangelei lassen sich weiterspielen.
 
@@ -97,7 +97,7 @@ Kostenlose Supabase-Projekte werden nach längerer Pause angehalten. Deshalb ruf
 
 `/host/abend` (auch als Knopf auf der Startseite) zählt alle Spiele der letzten 18 Stunden
 zusammen: Quizmaster-Räume, Duelle, Zeitauktionen (dort zählen die gewonnenen Runden), Heiße Leitungen (dort zählt
-das Geld), abgerechnete Auktionen (Restgeld plus Wert der Stücke) und Rangeleien (die letzte beendete Runde:
+das Geld), abgerechnete Auktionen (Restgeld plus Wert der Stücke) Reviere (das letzte zu Ende gespielte: die eroberten Felder), Rangeleien (die letzte beendete Runde:
 nur wer gewonnen hat, liegt vorn). Für jeden Gegner, den man in einem Spiel hinter sich lässt,
 gibt es einen Punkt. Wer in mehreren Spielen mitmacht, sollte überall denselben Namen verwenden.
 Leg dafür an jedem Abend eine neue Lobby an: Gezählt werden nur Räume, die in diesem Zeitraum
@@ -229,3 +229,22 @@ wurden im Dezember 2026 per Websuche nachgeschlagen. Filmeinnahmen und Einwohner
 - **Von Hand:** Name, was oben und unten steht, Einheit, Quelle und mindestens 3 Einträge mit Zahl.
 - **Viele auf einmal:** „CSV herunterladen“ als Vorlage (Spalten Liste, Eintrag, Wert, Einheit, Oben, Unten,
   Quelle; eine Zeile pro Eintrag), ergänzen und die neuen Zeilen „CSV importieren“.
+
+## Revier
+
+Nach den Regeln von Wall Go (bekannt aus „The Devil's Plan“): 7×7 Felder, 2 bis 4 spielen am Handy, wer
+sonst noch in der Lobby ist, schaut zu und kommt im nächsten Spiel zuerst dran.
+
+1. In der Lobby „Revier starten“. Mehr musst du nicht tun. „Anzeige öffnen“ zeigt das Brett auf dem Fernseher.
+2. **Aufstellen:** reihum ein freies Feld antippen, erst vorwärts, dann rückwärts. Bei 3 oder 4 hat jede Person
+   2 Figuren. Bei 2 sind es 4: zwei stehen schon über Kreuz, zwei stellt ihr selbst.
+3. **Zug:** eigene Figur antippen, höchstens 2 Felder weit ziehen (auch um die Ecke, nie durch Mauern oder
+   Figuren) oder stehen bleiben (Figur noch einmal antippen), dann eine Seite für die Mauer wählen und
+   „Mauer bauen“. Bei 3 oder 4 darf jede Person **einmal** vor dem Ziehen eine Mauer neben der Figur einreißen.
+4. **Ende:** sobald kein Gebiet mehr zwei Leuten gehört. Jedes Feld in deinen Gebieten zählt. Bei Gleichstand
+   gewinnt das größte einzelne Gebiet, sonst teilt ihr euch den Sieg.
+
+Jeder Zug hat 90 Sekunden. Läuft die Zeit ab, wird zufällig aufgestellt oder an einer eigenen Figur gebaut;
+tut eine ganze Runde lang niemand etwas, wird das Spiel abgebrochen. „Noch eine Runde“ geht von jedem
+Mitspieler-Handy. Hakt es, hilfst du am Laptop mit „Zug überspringen“, „Pause“, „Raus“ / „Wieder rein“ oder
+änderst die Sekunden. Punkte von Hand ändern gibt es hier nicht: Die Felder ergeben sich aus dem Brett.
