@@ -321,6 +321,21 @@
 .wall-sides button:disabled {
     opacity: 0.3;
 }
+.wall-levels {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+}
+.wall-levels button {
+    min-height: 56px;
+    color: var(--paper);
+    background: transparent;
+    border: 2px solid var(--line-strong);
+    border-radius: var(--radius-s);
+    font: inherit;
+    font-size: 20px;
+    font-weight: 800;
+}
 .wall-confirm {
     display: grid;
     gap: 6px;

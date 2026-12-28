@@ -14,9 +14,28 @@ import {
 } from "./game";
 
 // The computer opponent of a solo round. It plays by the same actions as a phone.
-export const LEVELS = ["easy", "medium", "hard"] as const;
+// From 1 to 10: less and less left to chance, then looking further.
+export const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 export type Level = (typeof LEVELS)[number];
-export const LEVEL_NAMES: Record<Level, string> = { easy: "Leicht", medium: "Mittel", hard: "Schwer" };
+
+// `random`: how often any move will do. `noise`: how badly the others are judged.
+// `answers`: for how many of the best moves the reply is weighed as well.
+// `deep`: how often it also thinks about its own move after that reply.
+const SKILL: Record<Level, { random: number; noise: number; answers: number; deep: number }> = {
+    1: { random: 0.95, noise: 8, answers: 0, deep: 0 },
+    2: { random: 0.8, noise: 7, answers: 0, deep: 0 },
+    3: { random: 0.65, noise: 6, answers: 0, deep: 0 },
+    4: { random: 0.5, noise: 5, answers: 0, deep: 0 },
+    5: { random: 0.35, noise: 4, answers: 0, deep: 0 },
+    6: { random: 0.2, noise: 3, answers: 0, deep: 0 },
+    7: { random: 0.05, noise: 2, answers: 0, deep: 0 },
+    8: { random: 0, noise: 0.01, answers: 24, deep: 0 },
+    9: { random: 0, noise: 0.01, answers: 24, deep: 0.5 },
+    10: { random: 0, noise: 0.01, answers: 24, deep: 1 },
+};
+// Looking one move further costs much more, so fewer moves are followed.
+const DEEP_MOVES = 10;
+const DEEP_ANSWERS = 5;
 
 const CELLS = SIZE * SIZE;
 
@@ -92,36 +111,55 @@ const after = (state: WallState, action: PlayerAction): WallState => {
 
 type Rated = { action: PlayerAction; state: WallState; value: number };
 
+// What a position is worth after the answer to it; `floor` is what another move already reaches.
+function answered(candidate: Rated, me: string, floor: number, deep: boolean): number {
+    const reply = candidate.state.game!;
+    if (reply.phase === "over" || reply.turn.playerId === me) return candidate.value;
+    let answers = actions(reply).map((action) => {
+        const state = after(candidate.state, action);
+        return { state, value: judge(state, me) };
+    });
+    if (deep) answers = answers.sort((a, b) => a.value - b.value).slice(0, DEEP_ANSWERS);
+    let worst = Infinity;
+    for (const answer of answers) {
+        const game = answer.state.game!;
+        let value = answer.value;
+        if (deep && game.phase !== "over" && game.turn.playerId === me) {
+            value = -Infinity;
+            for (const action of actions(game)) {
+                value = Math.max(value, judge(after(answer.state, action), me));
+                // Good enough to know that this answer is not the dangerous one.
+                if (value >= worst) break;
+            }
+        }
+        worst = Math.min(worst, value);
+        if (worst <= floor) break;
+    }
+    return worst;
+}
+
 export function computerAction(state: WallState, level: Level, random: () => number = Math.random): PlayerAction {
     const game = state.game!;
     const me = game.turn.playerId;
     const all = actions(game);
     const pick = () => all[Math.floor(random() * all.length)];
-    // The easy one mostly does whatever comes to mind.
-    if (level === "easy" && random() < 0.75) return pick();
-    const noise = level === "hard" ? 0.01 : level === "medium" ? 3 : 6;
+    const skill = SKILL[level];
+    if (random() < skill.random) return pick();
     const rated: Rated[] = all.map((action) => {
         const next = after(state, action);
-        return { action, state: next, value: judge(next, me) + random() * noise };
+        return { action, state: next, value: judge(next, me) + random() * skill.noise };
     });
     rated.sort((a, b) => b.value - a.value);
-    if (level !== "hard") return rated[0].action;
-    // The hard one also looks at the best answer to each of its most promising moves.
+    if (!skill.answers) return rated[0].action;
+    // The strong ones also look at the best answer to each of their most promising moves.
+    const deep = random() < skill.deep;
     let best = rated[0];
     let bestValue = -Infinity;
-    for (const candidate of rated.slice(0, 16)) {
-        const reply = candidate.state.game!;
-        let worst = candidate.value;
-        if (reply.phase !== "over" && reply.turn.playerId !== me) {
-            worst = Infinity;
-            for (const answer of actions(reply)) {
-                worst = Math.min(worst, judge(after(candidate.state, answer), me));
-                if (worst <= bestValue) break;
-            }
-        }
-        if (worst > bestValue) {
+    for (const candidate of rated.slice(0, deep ? DEEP_MOVES : skill.answers)) {
+        const value = answered(candidate, me, bestValue, deep);
+        if (value > bestValue) {
             best = candidate;
-            bestValue = worst;
+            bestValue = value;
         }
     }
     return best.action;
