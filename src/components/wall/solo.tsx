@@ -17,8 +17,8 @@ import { useWallSounds } from "./use-sounds";
 
 const YOU = "you";
 const COMPUTER = "computer";
-// Long enough to see what happened before the next move.
-const THINKING_MS = 900;
+// The computer is done at once; the wait lets the player see what happened and breathe.
+const THINKING_MS = { placing: 2500, moving: 3500 };
 
 // No clock and no server: the whole round lives on this one phone.
 function newRound(): WallState {
@@ -49,7 +49,7 @@ export function SoloWall() {
         if (!waiting || !state || !level) return;
         const timer = window.setTimeout(
             () => setState(applyPlayerAction(state, COMPUTER, computerAction(state, level), 0, () => COMPUTER)),
-            THINKING_MS,
+            THINKING_MS[state.game!.phase === "placing" ? "placing" : "moving"],
         );
         return () => window.clearTimeout(timer);
     }, [waiting, state, level]);

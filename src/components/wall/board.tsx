@@ -151,9 +151,11 @@ export function Board(props: {
     targets?: number[];
     selected?: string | null;
     preview?: { to: number; side: Side | null; breakSide: Side | null };
+    // Where the own next piece is about to be placed, not confirmed yet.
+    ghost?: number | null;
     onSquare?: (cell: number) => void;
 }) {
-    const { view, targets = [], selected, preview, onSquare } = props;
+    const { view, targets = [], selected, preview, ghost = null, onSquare } = props;
     const game = view.game!;
     const players = view.players.map((p) => ({ ...p, token: "" }));
     // A territory takes its owner's colour as soon as it belongs to one alone.
@@ -170,7 +172,7 @@ export function Board(props: {
     }, [turnKey]);
     const faded = fadedKey === turnKey;
     // While somebody is planning, the marks of the last turn would only be in the way.
-    const last = selected || faded ? null : game.last;
+    const last = selected || ghost !== null || faded ? null : game.last;
     const broken =
         preview?.breakSide && moving ? edgeKey(moving.at, neighbour(moving.at, preview.breakSide) ?? moving.at) : null;
 
@@ -200,6 +202,11 @@ export function Board(props: {
                         disabled={!target}
                         onClick={() => onSquare?.(cell)}
                     >
+                        {ghost === cell && view.you && (
+                            <span className="wall-piece selected" style={colorVars(game, view.you)}>
+                                {nameOf(view, view.you).slice(0, 1).toUpperCase()}
+                            </span>
+                        )}
                         {shown && (
                             <span
                                 className={`wall-piece${shown.id === selected ? " selected" : ""}`}

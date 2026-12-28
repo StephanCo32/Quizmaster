@@ -35,6 +35,7 @@ test("two people play a Wall Go without a Host", async ({ browser }) => {
     await expect(anna.getByText("Du bist dran!")).toBeVisible();
     await expect(ben.getByText("Anna stellt eine Figur auf.")).toBeVisible();
     await anna.getByRole("button", { name: /^A1,/ }).click();
+    await anna.getByRole("button", { name: "Figur setzen" }).click();
     await expect(ben.getByText("Du bist dran!")).toBeVisible();
 
     // Without a TV the music plays on the phone.

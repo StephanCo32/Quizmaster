@@ -57,6 +57,7 @@ function someMove(view: WallView) {
 
 async function placeOn(phone: Page, cell: number) {
     await phone.getByRole("button", { name: square(cell) }).click();
+    await phone.getByRole("button", { name: "Figur setzen" }).click();
 }
 
 async function moveOn(phone: Page, move: NonNullable<ReturnType<typeof someMove>>) {
@@ -145,7 +146,8 @@ test("a Wall Go survives reloads, double taps, dead Wi-Fi and the clock", async 
     expect((await view()).game!.pieces).toHaveLength(4);
     await wifi.down();
     let turn = await onTurn();
-    await turn.phone.getByRole("button", { name: square(0) }).dblclick();
+    await turn.phone.getByRole("button", { name: square(0) }).click();
+    await turn.phone.getByRole("button", { name: "Figur setzen" }).dblclick();
     await expect.poll(async () => (await view()).game!.pieces.length).toBe(5);
     expect((await view()).game!.turn.number).toBe(2);
     await wifi.up();
