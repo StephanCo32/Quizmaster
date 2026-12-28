@@ -1,0 +1,102 @@
+"use client";
+
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { useStayAwake } from "@/lib/ui/use-stay-awake";
+import { computerAction, LEVEL_NAMES, LEVELS, type Level } from "@/lib/wall/computer";
+import {
+    applyHostAction,
+    applyPlayerAction,
+    createWallState,
+    playerActionSchema,
+    toWallView,
+    type WallState,
+} from "@/lib/wall/game";
+import { PhoneGame } from "./phone";
+import { useWallSounds } from "./use-sounds";
+
+const YOU = "you";
+const COMPUTER = "computer";
+// Long enough to see what happened before the next move.
+const THINKING_MS = 900;
+
+// No clock and no server: the whole round lives on this one phone.
+function newRound(): WallState {
+    let state = createWallState({ seconds: 0 });
+    for (const [token, name] of [
+        [YOU, "Du"],
+        [COMPUTER, "Computer"],
+    ])
+        state = applyPlayerAction(state, token, { type: "join", name }, 0, () => token);
+    return applyHostAction(state, { type: "new", game: 0 }, 0);
+}
+
+export function SoloWall() {
+    const [level, setLevel] = useState<Level | null>(null);
+    const [state, setState] = useState<WallState | null>(null);
+    useStayAwake(() => undefined);
+    const view = state ? toWallView(0, state, 0, YOU) : null;
+    const sound = useWallSounds(view, null);
+
+    const send = useCallback(async (action: object) => {
+        const parsed = playerActionSchema.parse(action);
+        setState((now) => now && applyPlayerAction(now, YOU, parsed, 0, () => YOU));
+    }, []);
+
+    const game = state?.game;
+    const waiting = Boolean(game && game.phase !== "over" && game.turn.playerId === COMPUTER);
+    useEffect(() => {
+        if (!waiting || !state || !level) return;
+        const timer = window.setTimeout(
+            () => setState(applyPlayerAction(state, COMPUTER, computerAction(state, level), 0, () => COMPUTER)),
+            THINKING_MS,
+        );
+        return () => window.clearTimeout(timer);
+    }, [waiting, state, level]);
+
+    if (!view || !game)
+        return (
+            <main className="wall-phone" lang="de">
+                <h1>Gegen den Computer</h1>
+                <p>Wähle, wie stark er spielt.</p>
+                {LEVELS.map((choice) => (
+                    <button
+                        key={choice}
+                        className="broadcast-action"
+                        type="button"
+                        onClick={() => {
+                            setLevel(choice);
+                            setState(newRound());
+                        }}
+                    >
+                        {LEVEL_NAMES[choice]}
+                    </button>
+                ))}
+                <Link className="back-link" href="/">
+                    Zur Startseite
+                </Link>
+            </main>
+        );
+
+    return (
+        <PhoneGame view={view} name={`Du · ${LEVEL_NAMES[level!]}`} left={null} sound={sound} send={send}>
+            {game.phase === "over" && (
+                <button
+                    className="broadcast-action"
+                    type="button"
+                    onClick={() => void send({ type: "again", game: game.number })}
+                >
+                    Noch eine Runde
+                </button>
+            )}
+            {game.phase === "over" && (
+                <button className="wall-invite" type="button" onClick={() => setState(null)}>
+                    Andere Stufe
+                </button>
+            )}
+            <Link className="back-link" href="/">
+                Zur Startseite
+            </Link>
+        </PhoneGame>
+    );
+}

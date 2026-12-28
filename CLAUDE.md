@@ -59,7 +59,8 @@ How an evening is played: [docs/spieleabend.md](docs/spieleabend.md).
 - **Wall Go:** one JSON document per game (`wall_games.state`), server only, retried the same way. It runs
   without the Host: a timeout plays for the Player, by chance, so the first read after it stores the result
   (`getSettledWallGame`). A round can also be opened from a phone (`/wall`): no Host, `host_id` null, found
-  by its `code`; whoever opened it starts it.
+  by its `code`; whoever opened it starts it. Solo (`/wall/solo`) runs only in
+  the browser, no server: the computer player is `computer.ts`.
 
 ## Checking a change
 

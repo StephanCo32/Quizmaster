@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
     canMove,
     destinations,
@@ -88,13 +88,51 @@ export function WallPhone(props: {
         );
     if (!view?.you || !game) return <main className="wall-phone">{message || "Verbinden …"}</main>;
 
-    const playing = game.seats.includes(view.you);
+    return (
+        <PhoneGame view={view} name={seat.name} left={left} sound={sound} send={send} message={message}>
+            {game.phase === "over" && (
+                <button
+                    className="broadcast-action"
+                    type="button"
+                    onClick={() => void send({ type: "again", game: game.number })}
+                >
+                    Noch eine Runde
+                </button>
+            )}
+            {game.phase === "over" && opener && (
+                <button className="wall-invite" type="button" onClick={close}>
+                    Runde schließen
+                </button>
+            )}
+            {game.phase === "over" && code && !opener && (
+                <Link className="back-link" href="/">
+                    Zur Startseite
+                </Link>
+            )}
+        </PhoneGame>
+    );
+}
+
+// The running game on a phone: its own round or against the computer.
+export function PhoneGame(props: {
+    view: WallView;
+    name: string;
+    left: number | null;
+    sound: ReturnType<typeof useWallSounds>;
+    send: Send;
+    message?: string;
+    children?: ReactNode;
+}) {
+    const { view, name, left, sound, send, message, children } = props;
+    const game = view.game!;
+    const mine = game.phase !== "over" && game.turn.playerId === view.you;
+    const playing = game.seats.includes(view.you!);
     return (
         <main className="wall-phone" lang="de">
             <header>
                 <strong>
-                    {playing && <span className="wall-dot" style={colorVars(game, view.you)} aria-hidden="true" />}
-                    {seat.name}
+                    {playing && <span className="wall-dot" style={colorVars(game, view.you!)} aria-hidden="true" />}
+                    {name}
                 </strong>
                 <button
                     className="wall-sound"
@@ -127,25 +165,7 @@ export function WallPhone(props: {
                     <Standing view={view} />
                 </>
             )}
-            {game.phase === "over" && (
-                <button
-                    className="broadcast-action"
-                    type="button"
-                    onClick={() => void send({ type: "again", game: game.number })}
-                >
-                    Noch eine Runde
-                </button>
-            )}
-            {game.phase === "over" && opener && (
-                <button className="wall-invite" type="button" onClick={close}>
-                    Runde schließen
-                </button>
-            )}
-            {game.phase === "over" && code && !opener && (
-                <Link className="back-link" href="/">
-                    Zur Startseite
-                </Link>
-            )}
+            {children}
             {message && <p role="alert">{message}</p>}
         </main>
     );

@@ -86,6 +86,9 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
                     <Link className="back-link" href="/wall">
                         Wall Go ohne Host
                     </Link>
+                    <Link className="back-link" href="/wall/solo">
+                        Wall Go gegen den Computer
+                    </Link>
                     <Link className="back-link" href="/host">
                         Host-Anmeldung
                     </Link>

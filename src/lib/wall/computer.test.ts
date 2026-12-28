@@ -1,0 +1,45 @@
+import { describe, expect, it } from "vitest";
+import { computerAction, type Level } from "./computer";
+import { applyHostAction, applyPlayerAction, createWallState, winners, type WallState } from "./game";
+
+// The same numbers every run.
+function seeded(seed: number) {
+    return () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+}
+
+export function match(first: Level, second: Level, seed: number, count = 2) {
+    const random = seeded(seed);
+    const levels = [first, second, second, second].slice(0, count);
+    let state: WallState = createWallState({ seconds: 0 });
+    levels.forEach((_, i) => {
+        state = applyPlayerAction(state, `t${i}`, { type: "join", name: `P${i}` }, 0, () => `p${i}`);
+    });
+    // Seats rotate from game to game, so both sides begin equally often.
+    state = applyHostAction({ ...state, games: seed % 2 }, { type: "new", game: seed % 2 }, 0);
+    for (let turns = 0; state.game!.phase !== "over"; turns++) {
+        if (turns > 300) throw new Error("The game never ends.");
+        const i = Number(state.game!.turn.playerId.slice(1));
+        const before = state;
+        state = applyPlayerAction(state, `t${i}`, computerAction(state, levels[i], random), 0, () => "");
+        if (state === before) throw new Error("The computer made a move that does nothing.");
+    }
+    return winners(state.players, state.game!);
+}
+
+const points = (first: Level, second: Level, games: number) =>
+    Array.from({ length: games }, (_, i) => match(first, second, i + 1)).reduce(
+        (sum, won) => sum + (won.includes("p0") ? (won.length > 1 ? 0.5 : 1) : 0),
+        0,
+    ) / games;
+
+describe("the computer opponent", () => {
+    it("plays whole games at every level and with several opponents", () => {
+        for (const level of ["easy", "medium", "hard"] as const) expect(() => match(level, level, 7)).not.toThrow();
+        expect(() => match("medium", "easy", 3, 4)).not.toThrow();
+    });
+
+    it("is stronger the higher the level", () => {
+        expect(points("medium", "easy", 6)).toBeGreaterThanOrEqual(0.7);
+        expect(points("hard", "medium", 6)).toBeGreaterThanOrEqual(0.6);
+    }, 60000);
+});
