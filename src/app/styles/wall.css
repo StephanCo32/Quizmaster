@@ -1,6 +1,6 @@
 /*
  * Wall Go looks like the game on a table: a black board with raised squares, block walls with cut ends
- * and flat round stones, on light paper for phone and TV. The Host page stays in the app's violet.
+ * and flat round stones, on the violet stage of the app.
  */
 .wall-board {
     position: relative;
@@ -193,25 +193,6 @@
     opacity: 0.45;
 }
 
-/* Light paper under phone and TV */
-.wall-phone,
-.wall-screen {
-    --paper: #1d1c1a;
-    --muted: #5c574f;
-    --raised: #fff;
-    --line: #d8d4cd;
-    --line-strong: #bdb8ae;
-    --gold: #7a5430;
-    --accent: #242322;
-    --accent-2: #7a5430;
-    --on-accent: #fff;
-    color: var(--paper);
-    color-scheme: light;
-}
-body:has(.wall-phone) {
-    background: #e9e7e3;
-}
-
 /* Phone */
 .wall-phone {
     display: flex;
@@ -220,7 +201,6 @@ body:has(.wall-phone) {
     min-height: 100svh;
     margin: 0;
     padding: 14px max(14px, calc(50% - 246px));
-    background: radial-gradient(circle at 40% 20%, #fff, #e9e7e3);
     box-sizing: border-box;
 }
 .wall-phone > header {
@@ -255,7 +235,7 @@ body:has(.wall-phone) {
     min-height: 48px;
     padding: 4px;
     color: var(--paper);
-    background: #fff;
+    background: transparent;
     border: 2px dashed var(--line-strong);
     border-radius: var(--radius-s);
     font: inherit;
@@ -264,7 +244,7 @@ body:has(.wall-phone) {
 .wall-sides button[aria-pressed="true"] {
     color: #241708;
     background: #d2ab82;
-    border: 2px solid #242322;
+    border: 2px solid #fff;
 }
 .wall-sides button:disabled {
     opacity: 0.3;
@@ -285,7 +265,7 @@ body:has(.wall-phone) {
     padding: 3vmin;
     overflow: hidden;
     box-sizing: border-box;
-    background: radial-gradient(circle at 40% 30%, #fff, #e9e7e3);
+    background: radial-gradient(circle at 50% 0, #3a2070, var(--bg) 70%);
 }
 .wall-screen .wall-board {
     width: min(92vmin, 56vw);
