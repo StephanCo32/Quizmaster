@@ -56,6 +56,8 @@ export type WallState = {
     game: Game | null;
     // Opened from a phone, without a Host: whoever came first starts it, and nobody watches.
     open?: boolean;
+    // Whoever opened it has ended it: the code is gone and every phone goes home.
+    closed?: boolean;
 };
 
 export class WallRuleError extends Error {}
@@ -361,6 +363,8 @@ export const playerActionSchema = z.discriminatedUnion("type", [
     }),
     // Only for somebody who could do nothing but tear a wall down and does not want to.
     z.object({ type: z.literal("pass"), turn }),
+    // Ends a round without a Host, between two games.
+    z.object({ type: z.literal("close") }),
     // Begins a round without a Host.
     z.object({ type: z.literal("start") }),
     // The next game, asked for from a phone so that the Host is not needed.
@@ -377,6 +381,10 @@ export function applyPlayerAction(
 ): WallState {
     const state = settle(before, now);
     const you = state.players.find((p) => p.token === token);
+    if (state.closed) {
+        if (action.type === "join" && !you) throw new WallRuleError("Die Runde ist geschlossen.");
+        return state;
+    }
     if (action.type === "join") {
         if (you) return state;
         if (state.open) {
@@ -387,6 +395,10 @@ export function applyPlayerAction(
         return { ...state, players: [...state.players, { id: newId(), token, name: action.name, out: false }] };
     }
     if (!you || you.out) return state;
+    if (action.type === "close") {
+        if (!state.open || state.players[0]?.id !== you.id || (state.game && state.game.phase !== "over")) return state;
+        return { ...state, closed: true };
+    }
     if (action.type === "start") {
         if (!state.open || state.game || state.players[0]?.id !== you.id) return state;
         return startGame(state, now);
@@ -479,6 +491,7 @@ export function toWallView(revision: number, state: WallState, now: number, toke
         players: state.players.map(({ id, name, out }) => ({ id, name, out })),
         you: you?.id ?? null,
         open: state.open ?? false,
+        closed: state.closed ?? false,
     };
 }
 export type WallView = ReturnType<typeof toWallView>;

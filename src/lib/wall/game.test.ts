@@ -260,6 +260,19 @@ describe("a round without a Host", () => {
         expect(() => join(full, "Emre")).toThrow("voll");
     });
 
+    it("is closed by whoever opened it, but not in the middle of a game", () => {
+        const close = (state: WallState, name: string) =>
+            applyPlayerAction(state, `t-${name}`, { type: "close" }, 0, newId);
+        const two = join(open(), "Ben");
+        expect(close(two, "Ben").closed).toBeUndefined();
+        const running = start(two, "Anna");
+        expect(close(running, "Anna")).toBe(running);
+        const closed = close(two, "Anna");
+        expect(closed.closed).toBe(true);
+        expect(() => join(closed, "Carla")).toThrow("geschlossen");
+        expect(start(closed, "Anna")).toBe(closed);
+    });
+
     it("cannot be started from the phones when a Host runs it", () => {
         const state = lobby(2);
         expect(applyPlayerAction(state, "t-Anna", { type: "start" }, 0, newId)).toBe(state);

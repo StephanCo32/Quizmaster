@@ -6,18 +6,8 @@ import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { NO_CONNECTION, send } from "@/lib/ui/send";
 import { BREAK_CHOICES, type Settings } from "@/lib/wall/game";
 import { WallPhone } from "./phone";
+import { keepSeat, seatKey, type Seat } from "./seat";
 
-type Seat = { token: string; name: string };
-
-// Each phone keeps its seat, so a reload or a closed tab comes straight back to it.
-const seatKey = (code: string) => `wall-seat:${code}`;
-const keep = (code: string, seat: Seat) => {
-    try {
-        localStorage.setItem(seatKey(code), JSON.stringify(seat));
-    } catch {
-        // A phone without storage keeps its seat until the page is left.
-    }
-};
 function useStoredSeat(code: string) {
     const stored = useSyncExternalStore(
         () => () => undefined,
@@ -75,7 +65,7 @@ export function NewWallRound() {
             return;
         }
         const { code } = (await response.json()) as { code: string };
-        keep(code, { token, name: name.trim() });
+        keepSeat(code, { token, name: name.trim() });
         router.push(`/wall/${code}`);
     }
 
@@ -140,7 +130,7 @@ function JoinWallRound(props: { code: string; gameId: string; typed: string; onJ
             setBusy(false);
             return;
         }
-        keep(props.code, seat);
+        keepSeat(props.code, seat);
         props.onJoined(seat);
     }
 

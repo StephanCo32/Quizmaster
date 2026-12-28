@@ -45,6 +45,20 @@ test("two people play a Wall Go without a Host", async ({ browser }) => {
     // A reload keeps the seat.
     await ben.reload();
     await expect(ben.getByText("Du bist dran!")).toBeVisible();
+    // Another round, closed again before it starts: both phones end up on the start page and the code is gone.
+    await visit(anna, "/wall");
+    await anna.getByLabel("Dein Name").fill("Anna");
+    await anna.getByRole("button", { name: "Runde öffnen" }).click();
+    await expect(anna).toHaveURL(/\/wall\/[A-Z2-9]{6}$/);
+    const next = anna.url().slice(-6);
+    await visit(ben, `/wall/${next}`);
+    await ben.getByLabel("Dein Name").fill("Ben");
+    await ben.getByRole("button", { name: "Mitspielen" }).click();
+    await expect(ben.getByText("Anna startet die Runde.")).toBeVisible();
+    await anna.getByRole("button", { name: "Runde schließen" }).click();
+    for (const phone of [anna, ben]) await expect(phone.getByLabel("Lobby-Code")).toBeVisible();
+    await ben.goto(`/wall/${next}`);
+    await expect(ben.getByText("Dieser Link führt ins Leere.")).toBeVisible();
     expect(room.errors).toEqual([]);
     await closeRooms();
 });
