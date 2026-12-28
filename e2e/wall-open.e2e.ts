@@ -7,7 +7,7 @@ test("two people play a Wall Go without a Host", async ({ browser }) => {
     const ben = await room.open("Ben", "phone");
 
     await visit(anna, "/");
-    await anna.getByRole("link", { name: "Wall Go ohne Host" }).click();
+    await anna.getByRole("link", { name: "Mit Freunden" }).click();
     // The start page has a name field too, so wait for the new page before typing.
     await expect(anna.getByRole("heading", { name: "Eigene Runde" })).toBeVisible();
     await anna.getByLabel("Dein Name").fill("Anna");

@@ -256,12 +256,12 @@ einen goldenen Ring), die neue Mauer leuchtet, auf einer eingerissenen liegt ⚒
 für die Geräusche und „Musik an“ für die Spannungsmusik (eigene Komposition), am Handy „Ton aus“ und
 „Musik aus“ antippen.
 
-**Ohne Host (zu zweit unterwegs):** Auf der Startseite „Wall Go ohne Host“, Namen eingeben, „Runde öffnen“.
+**Ohne Host (zu zweit unterwegs):** Auf der Startseite bei Wall Go „Mit Freunden“, Namen eingeben, „Runde öffnen“.
 Die anderen öffnen den geteilten Link oder tippen den Code auf der Startseite ein. Wer die Runde geöffnet
 hat, drückt „Start“; danach reicht „Noch eine Runde“. 2 bis 4 Personen,
 ein Fernseher ist freiwillig. Mit „Runde schließen“ (vor dem Start oder nach einem Spiel) endet die Runde:
 Alle Handys landen auf der Startseite und der Code gilt nicht mehr.
 
-**Allein gegen den Computer:** Auf der Startseite „Wall Go gegen den Computer“, dann eine Stufe von
+**Allein gegen den Computer:** Auf der Startseite bei Wall Go „Gegen Computer“, dann eine Stufe von
 1 (ganz leicht) bis 10 wählen. Der Computer überlegt jedes Mal ein paar Sekunden. Ohne Zeitlimit und ohne „Mauer einreißen“ (wie immer zu zweit). Die Runde läuft nur auf
 diesem Handy; Neuladen beginnt von vorn.

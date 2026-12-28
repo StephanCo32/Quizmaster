@@ -1,0 +1,119 @@
+/* The start page: join by code, the Wall Go poster, the way in for the Host. */
+.start-grid {
+    display: grid;
+    gap: 18px;
+    align-content: start;
+    width: min(100%, 980px);
+    margin: 16px auto;
+    padding: 0 16px;
+    box-sizing: border-box;
+}
+.start-grid .auth-panel {
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+}
+.start-grid h1,
+.start-grid h2 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 1.15;
+}
+.start-grid p {
+    margin: 4px 0 0;
+    color: var(--muted);
+}
+.start-wall {
+    display: grid;
+    gap: 14px;
+    align-content: space-between;
+    padding: 18px;
+    border: 1px solid var(--gold);
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgb(109 75 209 / 35%), rgb(255 255 255 / 3%));
+}
+.start-wall .broadcast-kicker {
+    margin: 0 0 4px;
+    color: var(--gold);
+}
+.start-wall-head {
+    display: flex;
+    gap: 12px;
+    justify-content: space-between;
+    align-items: center;
+}
+.start-board {
+    display: grid;
+    flex: none;
+    grid-template-columns: repeat(4, 22px);
+    gap: 4px;
+    padding: 8px;
+    background: #171717;
+    border-radius: 10px;
+    transform: rotate(4deg);
+}
+.start-board span {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    background: #2c2b29;
+    border-radius: 3px;
+}
+.start-board .walled {
+    box-shadow: 4px 0 0 #d2ab82;
+}
+.start-board i {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #d2ab82;
+}
+.start-board i.second {
+    background: #f4f1ea;
+}
+.start-wall-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+.start-wall-choices a {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 18px 6px;
+    border-radius: 16px;
+    font-weight: 800;
+    text-align: center;
+    text-decoration: none;
+}
+.start-wall-choices .start-friends {
+    background: var(--gold);
+    color: #241708;
+}
+.start-wall-choices .start-computer {
+    background: #6d4bd1;
+    color: #fff;
+}
+.start-host {
+    justify-self: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    color: var(--muted);
+    text-decoration: none;
+}
+@media (min-width: 900px) {
+    .start-grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: stretch;
+        margin-top: 48px;
+    }
+    .start-host {
+        grid-column: 1 / -1;
+    }
+}

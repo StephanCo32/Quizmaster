@@ -1,10 +1,26 @@
 "use client";
 
-import { ArrowRight, Radio } from "lucide-react";
+import { ArrowRight, Bot, ChevronRight, Monitor, Radio, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { NO_CONNECTION, send } from "@/lib/ui/send";
+
+// A few squares of the board, as the picture for Wall Go.
+const PIECES: Record<number, string> = { 1: "first", 8: "second", 11: "first", 18: "second" };
+const WALLED = [2, 7, 12];
+
+function MiniBoard() {
+    return (
+        <div className="start-board" aria-hidden="true">
+            {[...Array(20).keys()].map((cell) => (
+                <span key={cell} className={WALLED.includes(cell) ? "walled" : undefined}>
+                    {PIECES[cell] && <i className={PIECES[cell]} />}
+                </span>
+            ))}
+        </div>
+    );
+}
 
 export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
     const router = useRouter();
@@ -78,22 +94,12 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
                     <Radio size={16} /> Mitspielen
                 </span>
             </header>
-            <div className="auth-grid">
-                <section className="auth-intro">
-                    <p className="broadcast-kicker">Rein in die Runde</p>
-                    <h1>Mitspielen</h1>
-                    <p>Gib den Code vom Fernseher ein, wähle deinen Namen und nimm Platz in der Lobby.</p>
-                    <Link className="back-link" href="/wall">
-                        Wall Go ohne Host
-                    </Link>
-                    <Link className="back-link" href="/wall/solo">
-                        Wall Go gegen den Computer
-                    </Link>
-                    <Link className="back-link" href="/host">
-                        Host-Anmeldung
-                    </Link>
-                </section>
+            <div className="start-grid">
                 <form className="broadcast-panel auth-panel" onSubmit={submit}>
+                    <div>
+                        <h1>Mitspielen</h1>
+                        <p>Gib den Code vom Fernseher ein und wähle deinen Namen.</p>
+                    </div>
                     <label>
                         Lobby-Code
                         <input
@@ -125,6 +131,31 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
                         <ArrowRight aria-hidden="true" />
                     </button>
                 </form>
+                <section className="start-wall">
+                    <div className="start-wall-head">
+                        <div>
+                            <p className="broadcast-kicker">Sofort spielbar</p>
+                            <h2>Wall Go</h2>
+                            <p>Zieh deine Figuren, bau Mauern, sichere dir die meisten Felder.</p>
+                        </div>
+                        <MiniBoard />
+                    </div>
+                    <div className="start-wall-choices">
+                        <Link className="start-friends" href="/wall">
+                            <Users aria-hidden="true" />
+                            Mit Freunden
+                        </Link>
+                        <Link className="start-computer" href="/wall/solo">
+                            <Bot aria-hidden="true" />
+                            Gegen Computer
+                        </Link>
+                    </div>
+                </section>
+                <Link className="start-host" href="/host">
+                    <Monitor size={18} aria-hidden="true" />
+                    Gastgeber-Anmeldung
+                    <ChevronRight size={18} aria-hidden="true" />
+                </Link>
             </div>
         </main>
     );
