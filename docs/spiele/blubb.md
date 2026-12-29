@@ -34,6 +34,10 @@ Höchstens drei liegen bereit; eingesetzt wird es statt der nächsten Blase.
 | Farbsauger | entfernt alle Blasen in der Farbe, die er trifft |
 | Fernrohr | die Ziellinie zeigt drei Schüsse lang den ganzen Weg mit Abprallern |
 
+## Klang zum Testen
+
+Im Spiel lässt sich vorläufig zwischen Set 1 (Wasser) und 2 (Glockenspiel) wählen, bis der Klang feststeht.
+
 ## Aussehen
 
 Unter Wasser: gläserne Blasen, ein Oktopus als Werfer. Gewählt am 29.12.2026 aus acht Entwürfen.

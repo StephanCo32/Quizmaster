@@ -278,6 +278,29 @@
     font-size: 12px;
     text-align: center;
 }
+.blubb-slots .blubb-sets {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    color: var(--sea-soft);
+    font-size: 12px;
+}
+.blubb-slots .blubb-sets button {
+    display: block;
+    width: auto;
+    min-height: 32px;
+    padding: 0 12px;
+    border: 1px solid var(--sea-edge);
+    border-radius: 999px;
+}
+.blubb-slots .blubb-sets button[aria-pressed="true"] {
+    border-color: #59e3d0;
+    background: #59e3d0;
+    color: #06243a;
+    font-weight: 800;
+}
 .blubb-legend {
     display: none;
 }

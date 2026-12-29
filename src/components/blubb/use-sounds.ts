@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { barSeconds, playBar, playEffect, type Effect } from "@/lib/blubb/sounds";
+import { barSeconds, playBar, playEffect, SOUND_SET, type Effect } from "@/lib/blubb/sounds";
 import { openAudio } from "@/lib/ui/audio";
 import { useStored } from "./use-stored";
 
@@ -9,6 +9,8 @@ import { useStored } from "./use-stored";
 export function useBlubbSounds(running: boolean) {
     const [effects, setEffects] = useStored("blubb.effects", 1);
     const [music, setMusic] = useStored("blubb.music", 1);
+    // For trying out: which of the sound sets plays.
+    const [set, setSet] = useStored("blubb.set", SOUND_SET);
     const audio = useRef<AudioContext | null>(null);
 
     const wake = useCallback(() => void openAudio(audio), []);
@@ -16,9 +18,9 @@ export function useBlubbSounds(running: boolean) {
         (effect: Effect, delay = 0, step = 0) => {
             const context = audio.current;
             if (!effects || !context) return;
-            playEffect({ context, out: context.destination }, effect, context.currentTime + delay, step);
+            playEffect({ context, out: context.destination }, effect, context.currentTime + delay, step, set);
         },
-        [effects],
+        [effects, set],
     );
 
     // Bars are written a little ahead of time.
@@ -35,8 +37,8 @@ export function useBlubbSounds(running: boolean) {
             // A tab that slept does not play what it missed.
             at = Math.max(at, context.currentTime);
             while (at < context.currentTime + 1) {
-                playBar({ context, out }, bar++, at);
-                at += barSeconds();
+                playBar({ context, out }, bar++, at, set);
+                at += barSeconds(set);
             }
         };
         write();
@@ -45,13 +47,20 @@ export function useBlubbSounds(running: boolean) {
             clearInterval(timer);
             out.disconnect();
         };
-    }, [playing]);
+    }, [playing, set]);
 
     return {
         wake,
         play,
         effects: effects === 1,
         music: music === 1,
+        set,
+        // Choosing a set plays one of its sounds at once.
+        chooseSet: (next: number) => {
+            const context = openAudio(audio);
+            setSet(next);
+            if (effects) playEffect({ context, out: context.destination }, "power", context.currentTime, 0, next);
+        },
         toggleEffects: () => {
             wake();
             setEffects(effects ? 0 : 1);

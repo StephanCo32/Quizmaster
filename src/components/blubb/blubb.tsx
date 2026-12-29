@@ -387,6 +387,19 @@ export function Blubb() {
                     </button>
                 )}
                 {Boolean(game?.scope) && <p>Fernrohr: noch {game!.scope} Schüsse</p>}
+                <div className="blubb-sets" role="group" aria-label="Klang zum Testen">
+                    Klang:
+                    {["Wasser", "Glockenspiel"].map((name, i) => (
+                        <button
+                            key={name}
+                            type="button"
+                            aria-pressed={sound.set === i}
+                            onClick={() => sound.chooseSet(i)}
+                        >
+                            {i + 1} · {name}
+                        </button>
+                    ))}
+                </div>
             </div>
             <aside className="blubb-legend">
                 <h2>Power-ups</h2>
