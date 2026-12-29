@@ -47,4 +47,5 @@ next-env.d.ts
 
 # end-to-end tests
 /test-results/
+/screenshots/
 /playwright-report/

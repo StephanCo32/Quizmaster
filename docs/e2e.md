@@ -1,5 +1,8 @@
 # Durchspiel-Tests
 
+Pictures of every view, for showing a change: `npm run screenshots` (`shots/views.shots.ts`, output in
+`screenshots/`, not part of the tests).
+
 Die Tests in `e2e/` spielen alle sieben Spiele so durch wie an einem Abend, mit bis zu acht Spielern,
 Fernseher und Host in echten Browsern. Je Spiel gibt es eine ganze Runde und Störfälle wie
 Netzausfall, Neuladen und Doppeltipps:

@@ -20,7 +20,9 @@ Nur wenn der Nutzer für genau diese Änderung ja gesagt hat.
    - Deployment aus zwei Dateien: eine `package.json` (Abhängigkeit `next` in der Version des Repos,
      Skript `build`) und eine `vercel.json` mit `framework`, `regions` und `crons` wie im Repo, deren
      `installCommand` das Tarball genau dieses Commits von codeload.github.com auspackt und `npm ci` ausführt.
-6. **Prüfen:** Deployment `READY` mit der Produktionsdomain, `/api/health` meldet ok, keine neuen
-   Laufzeitfehler, eine geänderte Seite antwortet.
+6. **Prüfen:** Deployment `READY` mit der Produktionsdomain, `node scripts/check-release.mjs <URL>` (oder
+   dieselben zwei Seiten über den Connector: `/api/health` meldet ok, die Startseite zeigt „Mitspielen“),
+   keine neuen Laufzeitfehler, eine geänderte Seite antwortet. Geht etwas nicht, auf das vorige Deployment
+   zurückstellen; Migrationen bleiben stehen. Der Workflow tut beides selbst.
 7. Arbeitsbranch neu von `origin/main` aufsetzen.
 8. Sagen, was live ist und was nicht auf echten Geräten geprüft wurde.

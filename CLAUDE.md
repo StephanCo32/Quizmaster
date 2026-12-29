@@ -79,6 +79,9 @@ npx supabase db reset && npm run check
 npx supabase db reset && npm run test:e2e
 ```
 
+`npm run screenshots` photographs the Host, TV and phone view of every game into `screenshots/` (same
+local Supabase; `-- -g rangelei` for one game).
+
 `check` runs format, lint, types, unit tests, database tests and both builds. Database tests expect an
 empty database, so reset after e2e. `npm run format` fixes formatting.
 
