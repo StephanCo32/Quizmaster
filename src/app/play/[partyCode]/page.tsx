@@ -2,15 +2,12 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { Ceremony } from "@/components/ceremony/ceremony";
 import { ceremonyFor } from "@/lib/evening-store";
-import { CallPhone } from "@/components/leitung/phone";
-import { HammerPhone } from "@/components/hammer/phone";
 import { FollowParty } from "@/components/party-game/follow-party";
+import { PHONES } from "@/components/party-game/phones";
 import { PlayerLobby } from "@/components/player/player-lobby";
-import { RangeleiPhone } from "@/components/rangelei/phone";
-import { WallPhone } from "@/components/wall/phone";
-import { Buzzer } from "@/components/zeit/buzzer";
 import { getPartyByCode, getPartyGame, partyPlayer, seatToken } from "@/lib/party-game/store";
-import { screenKey } from "@/lib/party-game/types";
+import { GAMES } from "@/lib/party-game/games";
+import { gameIdOf, screenKey } from "@/lib/party-game/types";
 import { getPlayerId } from "@/lib/player/identity";
 import { getPlayerPartySnapshot } from "@/lib/player/parties";
 
@@ -38,55 +35,31 @@ export default async function PlayerPartyPage({ params }: { params: Promise<{ pa
             </>
         );
     // Somebody the Host removed stays on the Quizmaster page, which says so.
-    const elsewhere = game.kind !== null && game.kind !== "quizmaster";
-    const player = elsewhere ? await partyPlayer(partyId, playerId) : null;
-    if (player && game.kind === "leitung" && game.callGameId)
-        return (
-            <>
-                {follow}
-                <CallPhone gameId={game.callGameId} seat={{ token: seatToken(playerId), name: player.name }} />
-            </>
-        );
-    if (player && game.kind === "hammer" && game.hammerGameId)
-        return (
-            <>
-                {follow}
-                <HammerPhone gameId={game.hammerGameId} seat={{ token: seatToken(playerId), name: player.name }} />
-            </>
-        );
-    if (player && game.kind === "rangelei" && game.rankGameId)
-        return (
-            <>
-                {follow}
-                <RangeleiPhone gameId={game.rankGameId} seat={{ token: seatToken(playerId), name: player.name }} />
-            </>
-        );
-    if (player && game.kind === "wall" && game.wallGameId)
-        return (
-            <>
-                {follow}
-                <WallPhone gameId={game.wallGameId} seat={{ token: seatToken(playerId), name: player.name }} />
-            </>
-        );
-    if (player && game.kind === "zeit" && game.timeGameId)
-        return (
-            <>
-                {follow}
-                <Buzzer gameId={game.timeGameId} seat={{ token: seatToken(playerId), name: player.name }} />
-            </>
-        );
-    if (player && game.kind === "duell")
-        return (
-            <main className="zeit-phone" lang="de">
-                {follow}
-                <header>
-                    <strong>{player.name}</strong>
-                    <span>{canonicalCode}</span>
-                </header>
-                <h1>Duell um die Geld</h1>
-                <p className="zeit-status">Schau auf den Fernseher. Deine Einsätze sagst du laut an.</p>
-            </main>
-        );
+    const kind = game.kind === "quizmaster" ? null : game.kind;
+    const player = kind ? await partyPlayer(partyId, playerId) : null;
+    if (kind && player) {
+        const Phone = PHONES[kind];
+        const gameId = gameIdOf(game, kind);
+        if (Phone && gameId)
+            return (
+                <>
+                    {follow}
+                    <Phone gameId={gameId} seat={{ token: seatToken(playerId), name: player.name }} />
+                </>
+            );
+        if (!Phone)
+            return (
+                <main className="zeit-phone" lang="de">
+                    {follow}
+                    <header>
+                        <strong>{player.name}</strong>
+                        <span>{canonicalCode}</span>
+                    </header>
+                    <h1>{GAMES[kind].name}</h1>
+                    <p className="zeit-status">Schau auf den Fernseher. Deine Einsätze sagst du laut an.</p>
+                </main>
+            );
+    }
     return (
         <>
             {follow}

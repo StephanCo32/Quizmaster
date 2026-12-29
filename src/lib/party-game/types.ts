@@ -1,39 +1,23 @@
-export type GameKind = "quizmaster" | "duell" | "zeit" | "leitung" | "hammer" | "rangelei" | "wall";
+import { GAMES, RECORDED_KINDS, type RecordedKind } from "./games";
 
-export type PartyGame = {
+export type GameKind = "quizmaster" | RecordedKind;
+
+// The last game of each kind in this Party, so that it can be taken up again.
+export type GameIds = Record<(typeof GAMES)[RecordedKind]["idKey"], string | null>;
+
+export type PartyGame = GameIds & {
     kind: GameKind | null;
     revision: number;
     // The evening is over: every screen shows the winners.
     ceremony: boolean;
-    // The last game of each kind in this Party, so that it can be taken up again.
-    duelGameId: string | null;
-    timeGameId: string | null;
-    callGameId: string | null;
-    hammerGameId: string | null;
-    rankGameId: string | null;
-    wallGameId: string | null;
 };
 
-export const GAME_NAMES: Record<GameKind, string> = {
+export const GAME_NAMES = {
     quizmaster: "Quizmaster",
-    duell: "Duell um die Geld",
-    zeit: "Zeitauktion",
-    leitung: "Heiße Leitung",
-    hammer: "Unter dem Hammer",
-    rangelei: "Rangelei",
-    wall: "Wall Go",
-};
+    ...Object.fromEntries(RECORDED_KINDS.map((kind) => [kind, GAMES[kind].name])),
+} as Record<GameKind, string>;
 
-// Quizmaster lives in the Party itself; every other game has its own record.
-export const gameIdOf = (game: PartyGame, kind: Exclude<GameKind, "quizmaster">) =>
-    ({
-        duell: game.duelGameId,
-        zeit: game.timeGameId,
-        leitung: game.callGameId,
-        hammer: game.hammerGameId,
-        rangelei: game.rankGameId,
-        wall: game.wallGameId,
-    })[kind];
+export const gameIdOf = (game: PartyGame, kind: RecordedKind) => game[GAMES[kind].idKey];
 
 // What a screen shows; when this changes, it has to load another page.
 export const screenKey = (game: PartyGame) => {

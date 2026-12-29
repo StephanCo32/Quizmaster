@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ListLibrary } from "@/components/rangelei/library";
-import { RangeleiShell } from "@/components/rangelei/shell";
+import { GameShell } from "@/components/party-game/game-shell";
 import { getHost } from "@/lib/host/session";
 import { ensureLists, listRankLists } from "@/lib/rangelei/store";
 
@@ -12,8 +12,8 @@ export default async function RangeleiPage() {
     if (!host) redirect("/host?next=/host/rangelei");
     await ensureLists(host.id);
     return (
-        <RangeleiShell>
+        <GameShell kind="rangelei">
             <ListLibrary initial={await listRankLists(host.id)} />
-        </RangeleiShell>
+        </GameShell>
     );
 }

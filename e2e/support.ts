@@ -45,7 +45,8 @@ export async function closeRooms() {
     await Promise.all(contexts.splice(0).map((context) => context.close()));
 }
 
-export function createRoom(browser: Browser, meter?: ReturnType<typeof createMeter>) {
+// scale: 2 for pictures a person looks at.
+export function createRoom(browser: Browser, meter?: ReturnType<typeof createMeter>, scale = 1) {
     const errors: string[] = [];
     return {
         errors,
@@ -54,7 +55,11 @@ export function createRoom(browser: Browser, meter?: ReturnType<typeof createMet
             screen: keyof typeof SCREENS,
             cookie?: Awaited<ReturnType<typeof createHost>>["cookie"],
         ) {
-            const context = await browser.newContext({ viewport: SCREENS[screen], baseURL: BASE_URL });
+            const context = await browser.newContext({
+                viewport: SCREENS[screen],
+                deviceScaleFactor: scale,
+                baseURL: BASE_URL,
+            });
             if (cookie) await context.addCookies([cookie]);
             meter?.watch(context);
             contexts.push(context);

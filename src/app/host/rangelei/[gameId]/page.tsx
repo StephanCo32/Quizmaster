@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { ChangeGame } from "@/components/party-game/change-game";
 import { RangeleiHostControl } from "@/components/rangelei/host-control";
-import { RangeleiShell } from "@/components/rangelei/shell";
+import { GameShell } from "@/components/party-game/game-shell";
 import { getHost } from "@/lib/host/session";
 import { partyOfGame } from "@/lib/party-game/store";
 import { firstHostView, getRankGame, listRankLists } from "@/lib/rangelei/store";
@@ -18,8 +18,8 @@ export default async function RangeleiControlPage({ params }: { params: Promise<
     if (!game) notFound();
     const party = await partyOfGame("rangelei", game.id);
     return (
-        <RangeleiShell nav={party && <ChangeGame partyId={party.id} label="Spiel wechseln" />}>
+        <GameShell kind="rangelei" nav={party && <ChangeGame partyId={party.id} label="Spiel wechseln" />}>
             <RangeleiHostControl gameId={game.id} initial={firstHostView(game)} lists={await listRankLists(host.id)} />
-        </RangeleiShell>
+        </GameShell>
     );
 }

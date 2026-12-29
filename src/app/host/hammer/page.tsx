@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ItemLibrary } from "@/components/hammer/library";
-import { HammerShell } from "@/components/hammer/shell";
+import { GameShell } from "@/components/party-game/game-shell";
 import { getHost } from "@/lib/host/session";
 import { ensureItems, listItems } from "@/lib/hammer/store";
 
@@ -12,8 +12,8 @@ export default async function HammerPage() {
     if (!host) redirect("/host?next=/host/hammer");
     await ensureItems(host.id);
     return (
-        <HammerShell>
+        <GameShell kind="hammer">
             <ItemLibrary initial={await listItems(host.id)} />
-        </HammerShell>
+        </GameShell>
     );
 }

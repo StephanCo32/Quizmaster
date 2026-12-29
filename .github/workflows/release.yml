@@ -26,6 +26,7 @@ jobs:
       SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
       VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
       VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      APP_URL: ${{ secrets.APP_URL || 'https://quizmaster-ebon-beta.vercel.app' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -88,7 +89,26 @@ jobs:
           npx --yes vercel@59.4.0 build --prod --token="$VERCEL_TOKEN"
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      # What to go back to if the new version does not work. Without it there is no way back, only the report.
+      - name: Remember what is live
+        id: live
+        continue-on-error: true
+        run: |
+          id=$(npx --yes vercel@59.4.0 inspect "$APP_URL" --json --token="$VERCEL_TOKEN" | jq -r '.id // empty')
+          echo "id=$id" >> "$GITHUB_OUTPUT"
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       - name: Deploy production
+        id: deploy
         run: npx --yes vercel@59.4.0 deploy --prebuilt --prod --token="$VERCEL_TOKEN"
         env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      - name: Check the release
+        run: node scripts/check-release.mjs "$APP_URL"
+      # Migrations stay applied: they have to work with the version before as well.
+      - name: Go back to the version before
+        if: failure() && steps.deploy.outcome == 'success' && steps.live.outputs.id != ''
+        run: npx --yes vercel@59.4.0 rollback "$PREVIOUS" --yes --token="$VERCEL_TOKEN"
+        env:
+          PREVIOUS: ${{ steps.live.outputs.id }}
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}

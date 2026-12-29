@@ -15,6 +15,6 @@ Lege die Schritte als Aufgabenliste an. An jedem 🛑 endet dein Zug mit einer F
 4. **Ansichten** nach dem Muster eines vorhandenen Spiels, Einhängepunkte laut Abschnitt 7 der
    Pflichtliste. **Ton** nach dem Abschnitt „Ton und Spielgefühl“.
 5. **Prüfen:** `npx supabase db reset && npm run check`, dann `npx supabase db reset && npm run test:e2e`.
-   Screenshots jeder Ansicht.
+   Jede neue Ansicht in `shots/views.shots.ts` aufnehmen, `npm run screenshots` und die Bilder ansehen.
 6. **Doku:** `docs/spieleabend.md`, Steckbrief, Tabelle in `CLAUDE.md`.
 7. Screenshots zeigen und fragen, ob gemergt und live gestellt werden soll. 🛑 Danach `/release`.

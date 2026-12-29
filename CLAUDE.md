@@ -25,6 +25,7 @@ release.
 | `src/components/player/player-lobby.tsx` | Player's phone: same pattern, in `lobby/` |
 | `src/components/display/display-overview.tsx` | Shared screen: same pattern, in `overview/` |
 | `src/components/party-game/`, `src/lib/party-game/` | One Lobby for all games: the Host chooses, phones and TV follow |
+| `src/lib/game-store.ts`, `src/lib/party-game/games.ts` | How every one-document game is read and changed; the list of games |
 | `src/lib/csv.ts`, `src/lib/realtime/use-time-view.ts` | Shared by several games: CSV reader, keeping one game's view current |
 | `src/components/duel/` | Duell: host control, TV screen, question library |
 | `src/components/zeit/`, `src/lib/zeit/` | Zeitauktion: Host control, TV screen, buzzer phone; rules in `game.ts` |
@@ -77,6 +78,9 @@ npx supabase db reset && npm run check
 ```bash
 npx supabase db reset && npm run test:e2e
 ```
+
+`npm run screenshots` photographs the Host, TV and phone view of every game into `screenshots/` (same
+local Supabase; `-- -g rangelei` for one game).
 
 `check` runs format, lint, types, unit tests, database tests and both builds. Database tests expect an
 empty database, so reset after e2e. `npm run format` fixes formatting.
