@@ -21,7 +21,7 @@ export const BREAK_CHOICES: { value: Settings["breaks"]; label: string }[] = [
 
 // `color` is what somebody has picked; without it they get the first one that is free.
 export type Player = { id: string; token: string; name: string; out: boolean; color?: number };
-export const COLOR_NAMES = ["Sand", "Weiß", "Ziegelrot", "Taubenblau"];
+export const COLOR_NAMES = ["Sand", "Weiß", "Ziegelrot", "Taubenblau", "Moosgrün", "Senfgelb", "Pflaume", "Rosé"];
 export type Piece = { id: string; owner: string; at: number };
 // A wall stands between two neighbouring squares and remembers who built it.
 export type Walls = Record<string, string>;
@@ -219,7 +219,7 @@ export function colorsOf(players: Omit<Player, "token">[], seats: string[]) {
         }
     for (const id of seats)
         if (colors[id] === undefined) {
-            colors[id] = [0, 1, 2, 3].find((color) => !taken.has(color)) ?? 0;
+            colors[id] = COLOR_NAMES.findIndex((_, color) => !taken.has(color));
             taken.add(colors[id]);
         }
     return colors;
@@ -397,7 +397,7 @@ export const playerActionSchema = z.discriminatedUnion("type", [
             .number()
             .int()
             .min(0)
-            .max(MAX_SEATS - 1),
+            .max(COLOR_NAMES.length - 1),
     }),
     // Ends a round without a Host, between two games.
     z.object({ type: z.literal("close") }),

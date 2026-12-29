@@ -14,6 +14,7 @@ import {
     winners,
     type Game,
     type WallState,
+    playerActionSchema,
 } from "./game";
 
 const NAMES = ["Anna", "Ben", "Carla", "David", "Emre"];
@@ -296,6 +297,11 @@ describe("Wall Go colours", () => {
         expect(colors(picked)).toEqual({ a: 1, b: 0 });
         expect(colors(pick(picked, "a", 0))).toEqual({ a: 1, b: 0 });
         expect(colors(pick(picked, "a", 3))).toEqual({ a: 3, b: 0 });
+    });
+
+    it("offers eight colours", () => {
+        expect(colors(pick(two(), "a", 7))).toEqual({ a: 7, b: 0 });
+        expect(() => playerActionSchema.parse({ type: "color", color: 8 })).toThrow();
     });
 
     it("keeps the colours while pieces are moving", () => {

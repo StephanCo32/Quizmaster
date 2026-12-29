@@ -13,12 +13,16 @@ import {
     type WallView,
 } from "@/lib/wall/game";
 
-// Tan, white, terracotta and blue-grey: the face of a stone or wall, its side, and the letter on it.
+// In the order of COLOR_NAMES: the face of a stone or wall, its side, and the letter on it.
 const COLORS = [
     { face: "#d2ab82", edge: "#9c7a55", ink: "#241708" },
     { face: "#f7f5f0", edge: "#bdb9b0", ink: "#1c1c1c" },
     { face: "#b35436", edge: "#7d3620", ink: "#ffffff" },
     { face: "#7f9db3", edge: "#54708a", ink: "#0f1c26" },
+    { face: "#6f8f52", edge: "#4a6335", ink: "#ffffff" },
+    { face: "#e0b12f", edge: "#a47e14", ink: "#241a00" },
+    { face: "#8a5a94", edge: "#5f3a68", ink: "#ffffff" },
+    { face: "#e3a0a8", edge: "#b06b75", ink: "#2b0f14" },
 ];
 export const SIDE_NAMES: Record<Side, string> = { n: "Oben", e: "Rechts", s: "Unten", w: "Links" };
 

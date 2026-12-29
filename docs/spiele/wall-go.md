@@ -9,7 +9,7 @@ Figuren ziehen und Mauern bauen; das größte eigene Gebiet gewinnt.
 | Spieler-Handy | aufstellen (wählen, bestätigen), ziehen, bauen |
 | Display (Publikum am Fernseher) | Brett |
 | Ohne Host / allein | „Mit Freunden“ (`/wall`) und „Gegen Computer“ (`/wall/solo`, Stufe 1–10) |
-| Farbe | Sand, Weiß, Ziegelrot, Taubenblau; im Warteraum, beim Aufstellen und zwischen den Spielen wählbar |
+| Farbe | Sand, Weiß, Ziegelrot, Taubenblau, Moosgrün, Senfgelb, Pflaume, Rosé; im Warteraum, beim Aufstellen und zwischen den Spielen wählbar |
 | Ton | Effekte und Musik an Display und Handy, die Schalter bleiben wie zuletzt |
 | Code | `src/components/wall/`, `src/lib/wall/` |
 

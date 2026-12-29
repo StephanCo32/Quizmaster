@@ -475,11 +475,16 @@
     }
 }
 
+/* Two rows of four, with the word above them. */
 .wall-colors {
-    display: flex;
-    align-items: center;
+    display: grid;
+    grid-template-columns: repeat(4, 44px);
     justify-content: center;
-    gap: 10px;
+    justify-items: center;
+    gap: 12px;
+}
+.wall-colors span {
+    grid-column: 1 / -1;
 }
 .wall-colors button {
     width: 44px;
