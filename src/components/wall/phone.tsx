@@ -161,7 +161,7 @@ export function PhoneGame(props: {
             </p>
             <LastTurn view={view} />
             {!playing && <p>Diese Runde schaust du zu. In der nächsten bist du dabei.</p>}
-            {playing && game.phase !== "moving" && <ColorPicker view={view} send={send} />}
+            {playing && game.phase === "over" && <ColorPicker view={view} send={send} />}
             {mine ? (
                 <Turn key={game.turn.number} view={view} send={send} />
             ) : (

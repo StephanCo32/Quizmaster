@@ -304,10 +304,20 @@ describe("Wall Go colours", () => {
         expect(() => playerActionSchema.parse({ type: "color", color: 8 })).toThrow();
     });
 
-    it("keeps the colours while pieces are moving", () => {
+    it("keeps the colours once a piece has been placed, until the game is over", () => {
         const started = applyHostAction(two(), { type: "new", game: 0 }, 0);
         expect(colors(pick(started, "a", 2))).toEqual({ a: 2, b: expect.any(Number) });
-        const moving = { ...started, game: { ...started.game!, phase: "moving" as const } };
-        expect(colors(pick(moving, "a", 2))).toEqual(colors(moving));
+        const placed = applyPlayerAction(
+            started,
+            // The join helper uses the name as the id.
+            started.game!.turn.playerId,
+            { type: "place", turn: 1, cell: 0 },
+            0,
+            () => "x",
+        );
+        expect(placed.game!.last).not.toBeNull();
+        expect(colors(pick(placed, "a", 2))).toEqual(colors(placed));
+        const over = { ...placed, game: { ...placed.game!, phase: "over" as const } };
+        expect(colors(pick(over, "a", 2)).a).toBe(2);
     });
 });
