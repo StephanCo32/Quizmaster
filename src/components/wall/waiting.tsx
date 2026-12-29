@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { QrCode } from "@/components/ui/join-qr";
 import { MAX_SEATS, type WallView } from "@/lib/wall/game";
+import { colorVars } from "./board";
 
 // Before the first game of a round without a Host: who is here, how to invite, and the start.
-export function WaitingRoom({ view, code, onStart }: { view: WallView; code: string; onStart: () => void }) {
+export function WaitingRoom(props: { view: WallView; code: string; onStart: () => void; children: ReactNode }) {
+    const { view, code, onStart, children } = props;
     const [copied, setCopied] = useState(false);
     const first = view.players[0]?.id === view.you;
 
@@ -33,9 +35,15 @@ export function WaitingRoom({ view, code, onStart }: { view: WallView; code: str
             </button>
             <ul aria-label="Dabei">
                 {view.players.map((player) => (
-                    <li key={player.id}>{player.name}</li>
+                    <li key={player.id}>
+                        {view.colors[player.id] !== undefined && (
+                            <span className="wall-dot" style={colorVars(view, player.id)} aria-hidden="true" />
+                        )}
+                        {player.name}
+                    </li>
                 ))}
             </ul>
+            {children}
             {first ? (
                 <button className="broadcast-action" type="button" disabled={view.players.length < 2} onClick={onStart}>
                     {view.players.length < 2 ? "Warte auf Mitspieler" : "Start"}

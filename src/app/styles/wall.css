@@ -474,3 +474,41 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* Two rows of four, with the word above them. */
+.wall-colors {
+    display: grid;
+    grid-template-columns: repeat(4, 44px);
+    justify-content: center;
+    justify-items: center;
+    gap: 12px;
+}
+.wall-colors span {
+    grid-column: 1 / -1;
+}
+.wall-colors button {
+    width: 44px;
+    height: 44px;
+    border: 3px solid transparent;
+    border-radius: 50%;
+    background: var(--face);
+    color: #1c1c1c;
+    font-weight: 800;
+    cursor: pointer;
+}
+.wall-colors button[aria-pressed="true"] {
+    border-color: #fff;
+    box-shadow: 0 0 0 3px #000;
+}
+.wall-colors button:disabled {
+    opacity: 0.35;
+    cursor: default;
+}
+.wall-waiting li .wall-dot {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    margin-right: 10px;
+    border-radius: 50%;
+    vertical-align: -2px;
+}

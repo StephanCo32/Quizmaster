@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { barSeconds, playBar, playEffect, type Effect } from "@/lib/blubb/sounds";
 import { openAudio } from "@/lib/ui/audio";
-import { useStored } from "./use-stored";
+import { useStored } from "@/lib/ui/use-stored";
 
 // Whether this tab is the one being looked at: behind another tab or window it keeps quiet.
 const inFront = () => document.visibilityState === "visible" && document.hasFocus();

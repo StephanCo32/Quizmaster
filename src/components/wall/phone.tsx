@@ -17,6 +17,7 @@ import { Board, clockText, colorVars, headline, LastTurn, SIDE_NAMES, Standing }
 import { useWallSounds } from "./use-sounds";
 import { dropSeat } from "./seat";
 import { useWall } from "./use-wall";
+import { ColorPicker, useRememberedColor } from "./color-picker";
 import { WaitingRoom } from "./waiting";
 
 type Send = (action: object) => Promise<void>;
@@ -48,6 +49,7 @@ export function WallPhone(props: {
     }, [view, send, seat.name]);
 
     const sound = useWallSounds(view, left);
+    useRememberedColor(view, send);
 
     // A closed round sends everybody back to the start page.
     const router = useRouter();
@@ -74,7 +76,9 @@ export function WallPhone(props: {
                 <header>
                     <strong>{seat.name}</strong>
                 </header>
-                <WaitingRoom view={view} code={code} onStart={() => void send({ type: "start" })} />
+                <WaitingRoom view={view} code={code} onStart={() => void send({ type: "start" })}>
+                    <ColorPicker view={view} send={send} />
+                </WaitingRoom>
                 {opener && (
                     <button className="wall-invite" type="button" onClick={close}>
                         Runde schließen
@@ -131,7 +135,7 @@ export function PhoneGame(props: {
         <main className="wall-phone" lang="de">
             <header>
                 <strong>
-                    {playing && <span className="wall-dot" style={colorVars(game, view.you!)} aria-hidden="true" />}
+                    {playing && <span className="wall-dot" style={colorVars(view, view.you!)} aria-hidden="true" />}
                     {name}
                 </strong>
                 <button
@@ -157,6 +161,7 @@ export function PhoneGame(props: {
             </p>
             <LastTurn view={view} />
             {!playing && <p>Diese Runde schaust du zu. In der nächsten bist du dabei.</p>}
+            {playing && game.phase !== "moving" && <ColorPicker view={view} send={send} />}
             {mine ? (
                 <Turn key={game.turn.number} view={view} send={send} />
             ) : (

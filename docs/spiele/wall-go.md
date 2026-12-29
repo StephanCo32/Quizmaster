@@ -9,10 +9,17 @@ Figuren ziehen und Mauern bauen; das größte eigene Gebiet gewinnt.
 | Spieler-Handy | aufstellen (wählen, bestätigen), ziehen, bauen |
 | Display (Publikum am Fernseher) | Brett |
 | Ohne Host / allein | „Mit Freunden“ (`/wall`) und „Gegen Computer“ (`/wall/solo`, Stufe 1–10) |
-| Ton | Effekte und Musik an Display und Handy |
+| Farbe | Sand, Weiß, Ziegelrot, Taubenblau, Moosgrün, Senfgelb, Pflaume, Rosé; im Warteraum, beim Aufstellen und zwischen den Spielen wählbar |
+| Ton | Effekte und Musik an Display und Handy, die Schalter bleiben wie zuletzt |
 | Code | `src/components/wall/`, `src/lib/wall/` |
 
 Bedienung: [spieleabend.md](../spieleabend.md).
+
+## Farben
+
+Ohne eigene Wahl gilt die Sitzreihenfolge. Eine gewählte Farbe ist für die anderen gesperrt: wer zuerst
+wählt, behält sie. Wessen gemerkte Farbe schon vergeben ist, bekommt die erste freie und kann eine andere
+nehmen. Beim Ziehen ändert sich nichts.
 
 ## Offen gegenüber der Pflichtliste
 

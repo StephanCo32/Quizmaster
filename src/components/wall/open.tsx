@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { NO_CONNECTION, send } from "@/lib/ui/send";
+import { usePlayerName } from "@/lib/ui/use-player-name";
 import { BREAK_CHOICES, type Settings } from "@/lib/wall/game";
 import { WallPhone } from "./phone";
 import { keepSeat, seatKey, type Seat } from "./seat";
@@ -44,7 +45,7 @@ function Frame({ title, text, children }: { title: string; text: string; childre
 
 export function NewWallRound() {
     const router = useRouter();
-    const [name, setName] = useState("");
+    const { name, type: setName, remember } = usePlayerName();
     const [breaks, setBreaks] = useState<Settings["breaks"]>("auto");
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
@@ -66,6 +67,7 @@ export function NewWallRound() {
         }
         const { code } = (await response.json()) as { code: string };
         keepSeat(code, { token, name: name.trim() });
+        remember();
         router.push(`/wall/${code}`);
     }
 
@@ -110,7 +112,7 @@ export function OpenWallRound({ code, gameId, name }: { code: string; gameId: st
 }
 
 function JoinWallRound(props: { code: string; gameId: string; typed: string; onJoined: (seat: Seat) => void }) {
-    const [name, setName] = useState(props.typed);
+    const { name, type: setName, remember } = usePlayerName(props.typed);
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
 
@@ -131,6 +133,7 @@ function JoinWallRound(props: { code: string; gameId: string; typed: string; onJ
             return;
         }
         keepSeat(props.code, seat);
+        remember();
         props.onJoined(seat);
     }
 

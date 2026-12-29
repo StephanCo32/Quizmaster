@@ -2,7 +2,7 @@
 
 import { useCallback, useSyncExternalStore } from "react";
 
-// A number that stays on this device: the record and the sound switches.
+// What this device remembers: the name, the record, the sound switches, the Wall Go colour.
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
     listeners.add(listener);
@@ -35,6 +35,33 @@ export function useStored(key: string, fallback: number) {
                 localStorage.setItem(key, String(next));
             } catch {
                 // Then it lasts until the page is closed.
+            }
+            for (const listener of listeners) listener();
+        },
+        [key],
+    );
+    return [value, set] as const;
+}
+
+// The same for a text, such as the name typed last.
+export function useStoredText(key: string) {
+    const value = useSyncExternalStore(
+        subscribe,
+        () => {
+            try {
+                return localStorage.getItem(key) ?? "";
+            } catch {
+                return "";
+            }
+        },
+        () => "",
+    );
+    const set = useCallback(
+        (next: string) => {
+            try {
+                localStorage.setItem(key, next);
+            } catch {
+                // Then it is typed again next time.
             }
             for (const listener of listeners) listener();
         },

@@ -19,7 +19,9 @@ export const BREAK_CHOICES: { value: Settings["breaks"]; label: string }[] = [
     { value: 3, label: "3× pro Person" },
 ];
 
-export type Player = { id: string; token: string; name: string; out: boolean };
+// `color` is what somebody has picked; without it they get the first one that is free.
+export type Player = { id: string; token: string; name: string; out: boolean; color?: number };
+export const COLOR_NAMES = ["Sand", "Weiß", "Ziegelrot", "Taubenblau", "Moosgrün", "Senfgelb", "Pflaume", "Rosé"];
 export type Piece = { id: string; owner: string; at: number };
 // A wall stands between two neighbouring squares and remembers who built it.
 export type Walls = Record<string, string>;
@@ -206,6 +208,31 @@ function advance(state: WallState, game: Game, now: number): WallState {
     return over(game);
 }
 
+// Who plays in which colour. A picked colour is kept; if two have picked it, whoever came first keeps it.
+export function colorsOf(players: Omit<Player, "token">[], seats: string[]) {
+    const colors: Record<string, number> = {};
+    const taken = new Set<number>();
+    for (const player of players)
+        if (seats.includes(player.id) && player.color !== undefined && !taken.has(player.color)) {
+            colors[player.id] = player.color;
+            taken.add(player.color);
+        }
+    for (const id of seats)
+        if (colors[id] === undefined) {
+            colors[id] = COLOR_NAMES.findIndex((_, color) => !taken.has(color));
+            taken.add(colors[id]);
+        }
+    return colors;
+}
+
+// Those who have a colour right now: who plays, or before the first game who will.
+const colored = (players: Omit<Player, "token">[], game: Game | null) =>
+    game?.seats ??
+    players
+        .filter((p) => !p.out)
+        .map((p) => p.id)
+        .slice(0, MAX_SEATS);
+
 // Those who had to watch last time come first, and somebody else begins each game.
 function seatsFor(state: WallState, number: number): string[] {
     const here = state.players.filter((p) => !p.out).map((p) => p.id);
@@ -363,6 +390,15 @@ export const playerActionSchema = z.discriminatedUnion("type", [
     }),
     // Only for somebody who could do nothing but tear a wall down and does not want to.
     z.object({ type: z.literal("pass"), turn }),
+    // Picks a colour; not while the pieces are on their way.
+    z.object({
+        type: z.literal("color"),
+        color: z
+            .number()
+            .int()
+            .min(0)
+            .max(COLOR_NAMES.length - 1),
+    }),
     // Ends a round without a Host, between two games.
     z.object({ type: z.literal("close") }),
     // Begins a round without a Host.
@@ -395,6 +431,12 @@ export function applyPlayerAction(
         return { ...state, players: [...state.players, { id: newId(), token, name: action.name, out: false }] };
     }
     if (!you || you.out) return state;
+    if (action.type === "color") {
+        const others = colored(state.players, state.game).filter((id) => id !== you.id);
+        const picked = state.players.some((p) => others.includes(p.id) && p.color === action.color);
+        if (state.game?.phase === "moving" || picked) return state;
+        return { ...state, players: state.players.map((p) => (p.id === you.id ? { ...p, color: action.color } : p)) };
+    }
     if (action.type === "close") {
         if (!state.open || state.players[0]?.id !== you.id || (state.game && state.game.phase !== "over")) return state;
         return { ...state, closed: true };
@@ -488,7 +530,8 @@ export function toWallView(revision: number, state: WallState, now: number, toke
         settings: state.settings,
         games: state.games,
         game: state.game,
-        players: state.players.map(({ id, name, out }) => ({ id, name, out })),
+        players: state.players.map(({ id, name, out, color }) => ({ id, name, out, color })),
+        colors: colorsOf(state.players, colored(state.players, state.game)),
         you: you?.id ?? null,
         open: state.open ?? false,
         closed: state.closed ?? false,

@@ -1,9 +1,10 @@
 "use client";
 
 import { openAudio } from "@/lib/ui/audio";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ringPhone } from "./ring-phone";
 import { ownSounds, type SoundSlot } from "./sound-store";
+import { useSoundSwitch } from "@/lib/ui/use-sound-switch";
 
 // frequency, start, length, wave
 type Note = [number, number, number, OscillatorType?];
@@ -58,7 +59,6 @@ function synthesize(context: AudioContext, notes: Note[]) {
 
 // Each number only ever grows while something happens; a rise plays its sound.
 export function useShowSounds(counts: Record<SoundSlot, number>) {
-    const [enabled, setEnabled] = useState(false);
     const audio = useRef<AudioContext | null>(null);
     const before = useRef(counts);
 
@@ -79,11 +79,12 @@ export function useShowSounds(counts: Record<SoundSlot, number>) {
         }
     }
 
+    const { enabled, toggle: flip } = useSoundSwitch("quizmaster.effects", () => openAudio(audio));
     function toggle() {
         if (!enabled) {
             synthesize(openAudio(audio), [[660, 0, 0.2]]);
         }
-        setEnabled(!enabled);
+        flip();
     }
 
     useEffect(() => {
