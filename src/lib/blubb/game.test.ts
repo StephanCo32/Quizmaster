@@ -5,7 +5,8 @@ import {
     colorCount,
     disarm,
     inDanger,
-    missLimit,
+    rowEvery,
+    shotsLeft,
     newGame,
     ROWS,
     SHOOTER,
@@ -73,13 +74,15 @@ describe("a shot", () => {
         expect(shot!.gained).toBe(3 * 10 + 20 + 500);
     });
 
-    it("moves a new row in after enough shots that burst nothing", () => {
-        const start = board(["111111111"], { current: 2, misses: missLimit(0) - 1 });
+    it("moves a new row in after enough shots, and counts down to it", () => {
+        expect(shotsLeft(board(["1"]))).toBe(6);
+        const start = board(["111111111"], { current: 2, waited: rowEvery(0) - 1 });
+        expect(shotsLeft(start)).toBe(1);
         const { state, shot } = shoot(start, 0, seeded());
         expect(shot!.popped).toHaveLength(0);
         expect(shot!.rowsAdded).toBe(1);
         expect(state.shift).toBe(1);
-        expect(state.misses).toBe(0);
+        expect(state.waited).toBe(0);
         expect(count(state)).toBeGreaterThan(10);
     });
 
@@ -151,9 +154,8 @@ describe("power-ups", () => {
 
 describe("over time", () => {
     it("brings more colours and moves the ceiling more often", () => {
-        expect([colorCount(0), colorCount(1500), colorCount(4000)]).toEqual([4, 5, 6]);
-        expect(missLimit(0)).toBe(5);
-        expect(missLimit(200)).toBe(2);
+        expect([colorCount(0), colorCount(3000)]).toEqual([5, 6]);
+        expect([rowEvery(0), rowEvery(30), rowEvery(60), rowEvery(200)]).toEqual([6, 5, 4, 3]);
     });
 
     it("plays many random shots without breaking", () => {

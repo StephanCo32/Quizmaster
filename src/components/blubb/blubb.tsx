@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeftRight, ChevronLeft, Music, Volume2, VolumeX } from "lucide-react";
+import { ArrowLeftRight, ChevronLeft, Music, Undo2, Volume2, VolumeX } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -15,6 +15,7 @@ import {
     POWERS,
     SHOOTER,
     shoot,
+    shotsLeft,
     swap,
     takePowerUp,
     trace,
@@ -165,6 +166,7 @@ export function Blubb() {
     const loaded = game?.armed ?? null;
     const danger = game ? inDanger(game) && !game.over : false;
     const slots = [0, 1, 2].map((i) => game?.powers[i]);
+    const left = game ? shotsLeft(game) : 0;
     const newRecord = Boolean(game?.over && game.score > before && before > 0);
 
     return (
@@ -314,6 +316,43 @@ export function Blubb() {
                             )}
                         </g>
                     )}
+                    {game && !game.over && (
+                        // How many shots until the next row moves in.
+                        <g
+                            className={left === 1 ? "blubb-wait soon" : "blubb-wait"}
+                            transform="translate(64 506)"
+                            role="img"
+                            aria-label={`Neue Reihe in ${left} ${left === 1 ? "Schuss" : "Schüssen"}`}
+                        >
+                            <rect x="-52" y="-22" width="104" height="54" rx="16" />
+                            {Array.from({ length: left }, (_, i) => (
+                                <circle key={i} cx={(i - (left - 1) / 2) * 15} cy="-6" r="5.5" />
+                            ))}
+                            <text y="22">neue Reihe</text>
+                        </g>
+                    )}
+                    {loaded && !flight && (
+                        // Back to an ordinary shot: left of the octopus.
+                        <g
+                            className="blubb-next blubb-back"
+                            transform="translate(90 568)"
+                            role="button"
+                            aria-label={`${POWERS[loaded].name} zurücklegen`}
+                            tabIndex={0}
+                            onPointerDown={(event) => event.stopPropagation()}
+                            onPointerUp={(event) => event.stopPropagation()}
+                            onClick={() => setGame(game && disarm(game))}
+                            onKeyDown={(event) => {
+                                if (event.key === "Enter") setGame(game && disarm(game));
+                            }}
+                        >
+                            <circle r="25" />
+                            <g transform="translate(-13 -13)">
+                                <Undo2 width="26" height="26" />
+                            </g>
+                            <text y="38">zurück</text>
+                        </g>
+                    )}
                     {game && (
                         <g
                             className="blubb-next"
@@ -342,7 +381,7 @@ export function Blubb() {
                         <ul>
                             <li>Ziehen zum Zielen, loslassen schießt.</li>
                             <li>Drei gleiche platzen. Was dann lose hängt, fällt mit und zählt doppelt.</li>
-                            <li>Nach ein paar Fehlschüssen rückt eine neue Reihe nach.</li>
+                            <li>Die Punkte unten links zählen die Schüsse bis zur nächsten Reihe.</li>
                             <li>Blasen mit Zeichen bringen dir ein Power-up.</li>
                             <li>Erreichen die Blasen die Linie, ist Schluss.</li>
                         </ul>
@@ -381,25 +420,7 @@ export function Blubb() {
                         </span>
                     ),
                 )}
-                {loaded && (
-                    <button type="button" className="blubb-back" onClick={() => setGame(game && disarm(game))}>
-                        {POWERS[loaded].name} zurücklegen
-                    </button>
-                )}
                 {Boolean(game?.scope) && <p>Fernrohr: noch {game!.scope} Schüsse</p>}
-                <div className="blubb-sets" role="group" aria-label="Klang zum Testen">
-                    Klang:
-                    {["Wasser", "Glockenspiel"].map((name, i) => (
-                        <button
-                            key={name}
-                            type="button"
-                            aria-pressed={sound.set === i}
-                            onClick={() => sound.chooseSet(i)}
-                        >
-                            {i + 1} · {name}
-                        </button>
-                    ))}
-                </div>
             </div>
             <aside className="blubb-legend">
                 <h2>Power-ups</h2>
