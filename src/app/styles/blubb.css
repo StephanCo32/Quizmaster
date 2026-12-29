@@ -1,0 +1,438 @@
+/* Tiefenblubb, the bubble shooter: under water, on the phone as one column, on a laptop as three. */
+.blubb {
+    --sea-soft: #8fc6dd;
+    --sea-edge: rgb(120 220 255 / 28%);
+    --sea-panel: rgb(5 38 61 / 72%);
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template:
+        "head" auto
+        "stats" auto
+        "field" minmax(0, 1fr)
+        "slots" auto / 100%;
+    color: #eafaff;
+    background: linear-gradient(180deg, #0b5c83 0%, #06304f 45%, #03111f 100%);
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+.blubb-head {
+    grid-area: head;
+    display: grid;
+    grid-template-columns: 96px 1fr 96px;
+    align-items: center;
+    padding: max(8px, env(safe-area-inset-top)) 10px 4px;
+}
+.blubb-head h1 {
+    margin: 0;
+    font-size: 18px;
+    text-align: center;
+}
+.blubb-head > span {
+    display: flex;
+    justify-content: end;
+    gap: 4px;
+}
+.blubb-head a,
+.blubb-head button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: #eafaff;
+    cursor: pointer;
+}
+.blubb-head button[aria-pressed="false"] {
+    opacity: 0.4;
+}
+.blubb-stats {
+    grid-area: stats;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin: 0;
+    padding: 0 14px 4px;
+}
+.blubb-stats div {
+    padding: 6px 14px;
+    border: 1px solid var(--sea-edge);
+    border-radius: 14px;
+    background: var(--sea-panel);
+}
+.blubb-stats dt {
+    color: var(--sea-soft);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+.blubb-stats dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+.blubb-field {
+    grid-area: field;
+    position: relative;
+    min-height: 0;
+}
+.blubb-field > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+}
+.blubb-ray {
+    opacity: 0.055;
+}
+.blubb-line {
+    stroke: var(--sea-soft);
+    stroke-opacity: 0.5;
+    stroke-width: 2;
+    stroke-dasharray: 3 9;
+}
+.blubb-line.danger {
+    stroke: #ff6b7d;
+    stroke-opacity: 1;
+    stroke-width: 3;
+    animation: blubb-blink 0.7s steps(2) infinite;
+}
+.blubb-dot {
+    stroke: #fff;
+    stroke-width: 1.2;
+}
+.blubb-mark {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 2.5;
+    stroke-dasharray: 6 6;
+    animation: blubb-fade 3.5s forwards;
+}
+.blubb-next {
+    cursor: pointer;
+    color: var(--sea-soft);
+}
+.blubb-next > circle {
+    fill: var(--sea-panel);
+    stroke: var(--sea-edge);
+    stroke-width: 1.5;
+}
+.blubb-rows {
+    animation: blubb-drop 0.35s ease-out;
+}
+.blubb-pop {
+    opacity: 0;
+    animation: blubb-pop 0.45s ease-out forwards;
+}
+.blubb-fall {
+    animation: blubb-fall 0.9s cubic-bezier(0.5, 0, 1, 0.6) forwards;
+}
+.blubb-gain {
+    fill: #fff;
+    stroke: #03111f;
+    stroke-width: 4;
+    paint-order: stroke;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 800;
+    text-anchor: middle;
+    animation: blubb-gain 1.3s ease-out forwards;
+}
+.blubb-rising {
+    animation: blubb-rise 9s linear infinite;
+}
+.blubb-eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: blubb-blinking 5s infinite;
+}
+.blubb-card {
+    position: absolute;
+    inset: auto 0 0;
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    box-sizing: border-box;
+    width: min(92%, 380px);
+    height: fit-content;
+    max-height: 100%;
+    overflow: auto;
+    margin: auto;
+    top: 0;
+    padding: 20px;
+    border: 1px solid var(--sea-edge);
+    border-radius: 22px;
+    background: rgb(3 25 42 / 94%);
+    box-shadow: 0 14px 40px rgb(0 0 0 / 45%);
+    text-align: center;
+}
+.blubb-card h2 {
+    margin: 0;
+    font-size: 22px;
+}
+.blubb-card ul {
+    margin: 0;
+    padding-left: 18px;
+    list-style: disc;
+    color: #c6e7f4;
+    line-height: 1.5;
+    text-align: left;
+}
+.blubb-card p {
+    margin: 0;
+    color: var(--sea-soft);
+}
+.blubb-card .blubb-final {
+    color: #fff;
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 800;
+}
+.blubb-card a {
+    color: var(--sea-soft);
+}
+.blubb-go {
+    min-height: 50px;
+    padding: 0 28px;
+    border: 0;
+    border-radius: 999px;
+    background: #59e3d0;
+    color: #06243a;
+    font-weight: 800;
+    cursor: pointer;
+}
+.blubb-slots {
+    grid-area: slots;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 6px 14px;
+    padding: 6px 10px max(12px, env(safe-area-inset-bottom));
+}
+.blubb-slots button,
+.blubb-empty {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    width: 92px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #eafaff;
+    font-size: 11px;
+    cursor: pointer;
+}
+.blubb-empty {
+    color: var(--sea-soft);
+    cursor: default;
+}
+.blubb-empty::before {
+    content: "";
+    width: 46px;
+    height: 46px;
+    border: 2px dashed var(--sea-soft);
+    border-radius: 16px;
+    opacity: 0.6;
+}
+.blubb-badge {
+    box-sizing: content-box;
+    padding: 1px;
+    border: 2px solid var(--badge);
+    border-radius: 16px;
+    background: color-mix(in srgb, var(--badge) 34%, transparent);
+}
+.blubb-badge.bomb {
+    --badge: #ff6b7d;
+}
+.blubb-badge.rainbow {
+    --badge: #ffc94d;
+}
+.blubb-badge.bolt {
+    --badge: #45d98a;
+}
+.blubb-badge.vortex {
+    --badge: #3fb8ff;
+}
+.blubb-badge.scope {
+    --badge: #b57bff;
+}
+.blubb-slots .blubb-back {
+    width: 100%;
+    min-height: 32px;
+    color: #ffe27a;
+    font-size: 13px;
+    text-decoration: underline;
+}
+.blubb-slots p {
+    width: 100%;
+    margin: 0;
+    color: var(--sea-soft);
+    font-size: 12px;
+    text-align: center;
+}
+.blubb-legend {
+    display: none;
+}
+@media (min-width: 900px) {
+    .blubb {
+        grid-template:
+            "head field legend" 1fr
+            "stats field legend" auto
+            "slots field legend" 1fr / 1fr minmax(0, 480px) 1fr;
+        column-gap: 28px;
+        padding: 0 24px;
+    }
+    .blubb-head {
+        align-self: end;
+        justify-self: end;
+        grid-template-columns: auto;
+        justify-items: start;
+        gap: 6px;
+        width: 270px;
+        padding: 0 0 14px;
+    }
+    .blubb-head h1 {
+        font-size: 28px;
+    }
+    .blubb-head > span {
+        justify-content: start;
+    }
+    .blubb-stats {
+        justify-self: end;
+        flex-direction: column;
+        width: 270px;
+        padding: 0;
+    }
+    .blubb-slots {
+        align-self: start;
+        justify-self: end;
+        justify-content: start;
+        width: 270px;
+        padding: 16px 0 0;
+        gap: 6px;
+    }
+    .blubb-slots button,
+    .blubb-empty {
+        width: 82px;
+    }
+    .blubb-field {
+        border-inline: 1px solid var(--sea-edge);
+        background: rgb(0 0 0 / 18%);
+    }
+    .blubb-legend {
+        grid-area: legend;
+        display: block;
+        align-self: center;
+        width: 270px;
+        padding: 18px;
+        border: 1px solid var(--sea-edge);
+        border-radius: 18px;
+        background: var(--sea-panel);
+    }
+    .blubb-legend h2 {
+        margin: 0 0 12px;
+        font-size: 16px;
+    }
+    .blubb-legend ul {
+        display: grid;
+        gap: 12px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+    .blubb-legend li {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        font-size: 13px;
+    }
+    .blubb-legend b {
+        display: block;
+    }
+    .blubb-legend li span,
+    .blubb-legend p {
+        color: var(--sea-soft);
+    }
+    .blubb-legend li b {
+        color: #eafaff;
+    }
+    .blubb-legend p {
+        margin: 14px 0 0;
+        font-size: 12px;
+    }
+}
+@keyframes blubb-blink {
+    50% {
+        stroke-opacity: 0.25;
+    }
+}
+@keyframes blubb-fade {
+    70% {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+@keyframes blubb-drop {
+    from {
+        transform: translateY(-38px);
+    }
+}
+@keyframes blubb-pop {
+    from {
+        opacity: 1;
+        transform: scale(0.6);
+    }
+    to {
+        opacity: 0;
+        transform: scale(1.6);
+    }
+}
+@keyframes blubb-fall {
+    to {
+        opacity: 0.2;
+        transform: translateY(620px);
+    }
+}
+@keyframes blubb-gain {
+    70% {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+        transform: translateY(-46px);
+    }
+}
+@keyframes blubb-rise {
+    from {
+        transform: translateY(120px);
+    }
+    to {
+        transform: translateY(-260px);
+    }
+}
+@keyframes blubb-blinking {
+    0%,
+    94%,
+    100% {
+        transform: scaleY(1);
+    }
+    97% {
+        transform: scaleY(0.1);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .blubb *,
+    .blubb *::before {
+        animation: none !important;
+    }
+}

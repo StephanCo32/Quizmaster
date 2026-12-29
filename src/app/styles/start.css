@@ -1,4 +1,4 @@
-/* The start page: join by code, the Wall Go poster, the way in for the Host. */
+/* The start page: join by code, the games for right now, the way in for the Host. */
 .start-grid {
     display: grid;
     gap: 18px;
@@ -23,28 +23,52 @@
     margin: 4px 0 0;
     color: var(--muted);
 }
-.start-wall {
+.start-solo {
     display: grid;
-    gap: 14px;
-    align-content: space-between;
-    padding: 18px;
-    border: 1px solid var(--gold);
-    border-radius: 22px;
-    background: linear-gradient(160deg, rgb(109 75 209 / 35%), rgb(255 255 255 / 3%));
+    gap: 12px;
+    align-content: start;
 }
-.start-wall .broadcast-kicker {
-    margin: 0 0 4px;
+.start-solo .broadcast-kicker {
+    margin: 0;
     color: var(--gold);
 }
-.start-wall-head {
-    display: flex;
-    gap: 12px;
-    justify-content: space-between;
+/* One row per game: its picture, what it is, and the ways in. */
+.start-game {
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
+    gap: 12px 14px;
     align-items: center;
+    padding: 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 22px;
+    background: linear-gradient(160deg, rgb(109 75 209 / 30%), rgb(255 255 255 / 3%));
+}
+.start-grid .start-game h2 {
+    font-size: 20px;
+}
+.start-grid .start-game p {
+    font-size: 14px;
+    line-height: 1.35;
+}
+.start-grid .start-game .start-record {
+    color: var(--gold);
+    font-weight: 700;
+}
+.start-poster {
+    justify-self: center;
+    width: 92px;
+    overflow: hidden;
+    border-radius: 10px;
+    box-shadow: 0 6px 16px rgb(0 0 0 / 35%);
+    transform: rotate(-4deg);
+}
+.start-poster svg {
+    display: block;
+    width: 100%;
 }
 .start-board {
     display: grid;
-    flex: none;
+    justify-self: center;
     grid-template-columns: repeat(4, 22px);
     gap: 4px;
     padding: 8px;
@@ -72,26 +96,39 @@
 .start-board i.second {
     background: #f4f1ea;
 }
-.start-wall-choices {
+.start-choices {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-column: 1 / -1;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     gap: 10px;
 }
-.start-wall-choices a {
-    display: grid;
-    justify-items: center;
+.start-choices a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
     gap: 8px;
-    padding: 18px 6px;
-    border-radius: 16px;
+    min-height: 48px;
+    padding: 4px 6px;
+    border-radius: 14px;
+    font-size: 13px;
     font-weight: 800;
     text-align: center;
     text-decoration: none;
 }
-.start-wall-choices .start-friends {
+.start-choices svg {
+    flex: none;
+    width: 20px;
+}
+.start-choices .start-play {
+    background: #59e3d0;
+    color: #06243a;
+}
+.start-choices .start-friends {
     background: var(--gold);
     color: #241708;
 }
-.start-wall-choices .start-computer {
+.start-choices .start-computer {
     background: #6d4bd1;
     color: #fff;
 }

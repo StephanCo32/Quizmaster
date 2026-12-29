@@ -1,4 +1,4 @@
-# Blubb (Arbeitstitel)
+# Tiefenblubb
 
 Bunte Blasen von unten nach oben schießen: Drei oder mehr gleiche platzen, und was dann lose hängt, fällt
 mit. Die Decke rückt nach; man spielt so lange wie möglich auf den eigenen Punkterekord.
@@ -9,7 +9,7 @@ mit. Die Decke rückt nach; man spielt so lange wie möglich auf den eigenen Pun
 | Host | keiner |
 | Spieler-Handy | zielen (ziehen), loslassen schießt; nächste Blase tauschen; Power-up antippen |
 | Display (Publikum am Fernseher) | keins |
-| Ohne Host / allein | nur so: Kachel auf der Startseite, `/blubb`; am Laptop mit der Maus |
+| Ohne Host / allein | nur so: Kachel auf der Startseite, `/blubb`; am Laptop mit Maus oder Tastatur (Pfeile, Leertaste, S) |
 | Ton | Schuss, Platzen (steigt bei Ketten), Fallen, Power-up, Decke rückt nach, Ende, neuer Rekord; Musik |
 | Code | `src/lib/blubb/`, `src/components/blubb/` (nur im Browser, ohne Server) |
 
@@ -34,10 +34,13 @@ Höchstens drei liegen bereit; eingesetzt wird es statt der nächsten Blase.
 | Farbsauger | entfernt alle Blasen in der Farbe, die er trifft |
 | Fernrohr | die Ziellinie zeigt drei Schüsse lang den ganzen Weg mit Abprallern |
 
+## Aussehen
+
+Unter Wasser: gläserne Blasen, ein Oktopus als Werfer. Gewählt am 29.12.2026 aus acht Entwürfen.
+
 ## Startseite
 
-Mit zwei sofort spielbaren Spielen wird die Startseite neu aufgeteilt: Beitreten bleibt oben, darunter je
-eine Kachel für Wall Go und Blubb.
+Beitreten bleibt oben (am Laptop links), daneben eine Zeile je sofort spielbarem Spiel mit Bild und Knöpfen.
 
 ## Offen gegenüber der Pflichtliste
 

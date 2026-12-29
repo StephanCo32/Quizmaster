@@ -1,9 +1,11 @@
 "use client";
 
-import { ArrowRight, Bot, ChevronRight, Monitor, Radio, Users } from "lucide-react";
+import { ArrowRight, Bot, ChevronRight, Monitor, Play, Radio, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { Poster } from "@/components/blubb/art";
+import { useStored } from "@/components/blubb/use-stored";
 import { NO_CONNECTION, send } from "@/lib/ui/send";
 
 // A few squares of the board, as the picture for Wall Go.
@@ -24,6 +26,7 @@ function MiniBoard() {
 
 export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
     const router = useRouter();
+    const [record] = useStored("blubb.record", 0);
     const [partyCode, setPartyCode] = useState(initialCode);
     const [nickname, setNickname] = useState("");
     const [error, setError] = useState<string | null>(null);
@@ -131,26 +134,42 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
                         <ArrowRight aria-hidden="true" />
                     </button>
                 </form>
-                <section className="start-wall">
-                    <div className="start-wall-head">
+                <div className="start-solo">
+                    <p className="broadcast-kicker">Sofort spielbar</p>
+                    <section className="start-game">
+                        <div className="start-poster">
+                            <Poster />
+                        </div>
                         <div>
-                            <p className="broadcast-kicker">Sofort spielbar</p>
+                            <h2>Tiefenblubb</h2>
+                            <p>Blasen schießen, Ketten sprengen, Rekord jagen.</p>
+                            {record > 0 && <p className="start-record">Rekord {record.toLocaleString("de-DE")}</p>}
+                        </div>
+                        <div className="start-choices">
+                            <Link className="start-play" href="/blubb">
+                                <Play aria-hidden="true" />
+                                Tiefenblubb spielen
+                            </Link>
+                        </div>
+                    </section>
+                    <section className="start-game">
+                        <MiniBoard />
+                        <div>
                             <h2>Wall Go</h2>
                             <p>Zieh deine Figuren, bau Mauern, sichere dir die meisten Felder.</p>
                         </div>
-                        <MiniBoard />
-                    </div>
-                    <div className="start-wall-choices">
-                        <Link className="start-friends" href="/wall">
-                            <Users aria-hidden="true" />
-                            Mit Freunden
-                        </Link>
-                        <Link className="start-computer" href="/wall/solo">
-                            <Bot aria-hidden="true" />
-                            Gegen Computer
-                        </Link>
-                    </div>
-                </section>
+                        <div className="start-choices">
+                            <Link className="start-friends" href="/wall">
+                                <Users aria-hidden="true" />
+                                Mit Freunden
+                            </Link>
+                            <Link className="start-computer" href="/wall/solo">
+                                <Bot aria-hidden="true" />
+                                Gegen Computer
+                            </Link>
+                        </div>
+                    </section>
+                </div>
                 <Link className="start-host" href="/host">
                     <Monitor size={18} aria-hidden="true" />
                     Gastgeber-Anmeldung
