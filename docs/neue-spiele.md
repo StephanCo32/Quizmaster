@@ -17,12 +17,12 @@ abweicht, steht das dort mit Grund.
 
 ## 1. Ansichten
 
-★ Für jedes Spiel werden **Host, Spieler und Publikum** einzeln entworfen.
+★ Für jedes Spiel werden **Host, Spieler und Display (Publikum am Fernseher)** einzeln entworfen.
 
 | Ansicht | Gerät | Aufgabe | Pflicht? |
 | --- | --- | --- | --- |
 | **Host** | Laptop | Spiel anlegen, steuern, korrigieren | ★ immer |
-| **Display** (Publikum) | Fernseher | Zeigt allen den Stand | ★ immer |
+| **Display** (Publikum am Fernseher) | Fernseher | Zeigt allen den Stand | ★ immer |
 | **Spieler** | eigenes Handy | Tippen, abstimmen, bereit melden | nur wenn Spieler selbst etwas eingeben |
 | **Ohne Host / allein** | eigenes Handy | Von der Startseite aus spielen | nur wenn es für das Spiel Sinn ergibt |
 

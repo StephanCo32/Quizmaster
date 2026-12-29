@@ -7,7 +7,7 @@ Alle haben gleich viel Zeit; pro Runde gewinnt, wer den Buzzer am längsten häl
 | Spieler | bis 8 |
 | Host | Runden starten, korrigieren |
 | Spieler-Handy | Buzzer |
-| Display | laufende Zeit, Rundensieger |
+| Display (Publikum am Fernseher) | laufende Zeit, Rundensieger |
 | Ohne Host / allein | nein |
 | Ton | Effekte am Display |
 | Code | `src/components/zeit/`, `src/lib/zeit/` |
