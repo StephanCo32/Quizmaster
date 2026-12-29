@@ -390,7 +390,7 @@ export const playerActionSchema = z.discriminatedUnion("type", [
     }),
     // Only for somebody who could do nothing but tear a wall down and does not want to.
     z.object({ type: z.literal("pass"), turn }),
-    // Picks a colour; not while the pieces are on their way.
+    // Picks a colour; only between games.
     z.object({
         type: z.literal("color"),
         color: z
@@ -434,7 +434,10 @@ export function applyPlayerAction(
     if (action.type === "color") {
         const others = colored(state.players, state.game).filter((id) => id !== you.id);
         const picked = state.players.some((p) => others.includes(p.id) && p.color === action.color);
-        if (state.game?.phase === "moving" || picked) return state;
+        // Once somebody has placed a piece, the colours stay. A game started from the Lobby begins before the
+        // phones are there, so until then they may still bring the colour they remember.
+        const running = state.game && state.game.phase !== "over" && (state.game.phase === "moving" || state.game.last);
+        if (running || picked) return state;
         return { ...state, players: state.players.map((p) => (p.id === you.id ? { ...p, color: action.color } : p)) };
     }
     if (action.type === "close") {

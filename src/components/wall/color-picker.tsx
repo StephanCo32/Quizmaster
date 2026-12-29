@@ -15,7 +15,7 @@ export function useRememberedColor(view: WallView | null, send: Send) {
     useEffect(() => {
         if (asked.current || !view?.you) return;
         asked.current = true;
-        if (color >= 0 && view.game?.phase !== "moving") void send({ type: "color", color });
+        if (color >= 0) void send({ type: "color", color });
     }, [view, color, send]);
 }
 
