@@ -265,3 +265,11 @@ Alle Handys landen auf der Startseite und der Code gilt nicht mehr.
 **Allein gegen den Computer:** Auf der Startseite bei Wall Go „Gegen Computer“, dann eine Stufe von
 1 (ganz leicht) bis 10 wählen. Der Computer überlegt jedes Mal ein paar Sekunden. Ohne Zeitlimit und ohne „Mauer einreißen“ (wie immer zu zweit). Die Runde läuft nur auf
 diesem Handy; Neuladen beginnt von vorn.
+
+## Tiefenblubb (allein)
+
+Der Bubble Shooter braucht weder Lobby noch Fernseher: auf der Startseite „Tiefenblubb spielen“, dann
+„Losblubbern“. Am Handy ziehen zum Zielen und loslassen, am Laptop mit der Maus oder mit Pfeiltasten und
+Leertaste (S tauscht die Blase). Drei gleiche platzen; was dann lose hängt, fällt mit. Blasen mit Zeichen
+bringen ein Power-up, höchstens drei liegen bereit. Die Runde endet, wenn die Blasen die Linie erreichen.
+Rekord und Ton-Einstellungen bleiben auf dem Gerät. Eine angefangene Runde wird nicht gespeichert.

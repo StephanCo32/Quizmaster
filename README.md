@@ -3,7 +3,7 @@
 Seven party games for people sharing the same room: Quizmaster (picture captions), Duell um die
 Geld (estimating and betting), Zeitauktion (holding a buzzer), Heiße Leitung (guessing hidden
 words in a mock TV phone-in show), Unter dem Hammer (bidding on items of unknown worth), Rangelei (putting
-entries into a ranking, one after the other) and Wall Go (moving pieces and walling in territory). A Host runs the evening on a laptop, a shared screen shows it
+entries into a ranking, one after the other) and Wall Go (moving pieces and walling in territory). On the start page there is also Tiefenblubb, a bubble shooter for one. A Host runs the evening on a laptop, a shared screen shows it
 and the Players join on their phones. The interface is German.
 
 How to run an evening with friends: [docs/spieleabend.md](docs/spieleabend.md) (German).

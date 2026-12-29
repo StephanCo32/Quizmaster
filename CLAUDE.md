@@ -1,6 +1,6 @@
 # Quizmaster: working notes
 
-Seven party games for friends in one room: **Quizmaster** (picture captions),
+Seven party games for friends in one room, plus the solo bubble shooter **Tiefenblubb**: **Quizmaster** (picture captions),
 **Duell um die Geld** (estimating and betting), **Zeitauktion** (holding a buzzer against a
 time budget), **Heiße Leitung** (guessing hidden words in a mock TV phone-in show),
 **Unter dem Hammer** (bidding on items whose worth nobody knows), **Rangelei** (putting entries into a ranking) and
@@ -33,6 +33,7 @@ release.
 | `src/components/hammer/`, `src/lib/hammer/` | Unter dem Hammer: Host control, TV auction, bidding phone, items with CSV and Amazon bookmarklet; rules in `game.ts`, drawings in `public/hammer/` |
 | `src/components/rangelei/`, `src/lib/rangelei/` | Rangelei: Host control, TV ranking, phone, lists with CSV; rules in `game.ts`, starter lists in `starters.ts` |
 | `src/components/wall/`, `src/lib/wall/` | Wall Go: board, phone, TV, a small Host page; rules in `game.ts` |
+| `src/components/blubb/`, `src/lib/blubb/` | Tiefenblubb: solo, browser only (no server, no Lobby), record in `localStorage`; rules in `game.ts` |
 | `src/lib/duel/game.ts` | All Duell rules as pure functions; the tests sit next to it |
 | `src/lib/report/`, `api/client-errors` | Error log of phones and TV, table `client_errors`; read it when an evening went wrong |
 | `src/lib/realtime/` | How pages notice changes and refetch |

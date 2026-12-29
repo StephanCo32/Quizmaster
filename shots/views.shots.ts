@@ -55,6 +55,18 @@ test("start page", async ({ browser }) => {
     await shoot("start", { player: phone, host: desk });
 });
 
+test("blubb", async ({ browser }) => {
+    const room = createRoom(browser, undefined, 2);
+    const phone = await room.open("player", "phone");
+    const desk = await room.open("laptop", "desk");
+    await desk.setViewportSize(LAPTOP);
+    for (const page of [phone, desk]) {
+        await visit(page, "/blubb");
+        await page.getByRole("button", { name: "Losblubbern" }).click();
+    }
+    await shoot("blubb", { player: phone, host: desk });
+});
+
 test("lobby", async ({ browser }) => {
     const { host, tv, phones } = await lobby(browser);
     await shoot("lobby", { host, display: tv, player: phones[0] });
