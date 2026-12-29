@@ -1,5 +1,9 @@
 # Spieleabend
 
+**Was das Gerät sich merkt** (nur dort, ohne Cookies): den zuletzt benutzten Namen, die Ton-Schalter und bei
+Wall Go die Farbe. War der Ton zuletzt an, kommt er mit dem ersten Tippen wieder, weil Browser vorher nichts
+abspielen.
+
 ## Eine Lobby für alle Spiele
 
 1. Host: `/host`, „Neue Lobby“. Die Lobby öffnet sich mit QR-Code; „Anzeige öffnen“ für den Fernseher.

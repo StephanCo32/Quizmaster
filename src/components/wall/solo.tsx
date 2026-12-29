@@ -12,6 +12,8 @@ import {
     toWallView,
     type WallState,
 } from "@/lib/wall/game";
+import { useStored } from "@/lib/ui/use-stored";
+import { ColorSwatches } from "./color-picker";
 import { PhoneGame } from "./phone";
 import { useWallSounds } from "./use-sounds";
 
@@ -21,19 +23,21 @@ const COMPUTER = "computer";
 const THINKING_MS = { placing: [2000, 4000], moving: [3000, 6000] } as const;
 
 // No clock and no server: the whole round lives on this one phone.
-function newRound(): WallState {
+function newRound(color: number): WallState {
     let state = createWallState({ seconds: 0 });
     for (const [token, name] of [
         [YOU, "Du"],
         [COMPUTER, "Computer"],
     ])
         state = applyPlayerAction(state, token, { type: "join", name }, 0, () => token);
+    if (color >= 0) state = applyPlayerAction(state, YOU, { type: "color", color }, 0, () => YOU);
     return applyHostAction(state, { type: "new", game: 0 }, 0);
 }
 
 export function SoloWall() {
     const [level, setLevel] = useState<Level | null>(null);
     const [state, setState] = useState<WallState | null>(null);
+    const [color, setColor] = useStored("quizmaster.wall-color", -1);
     useStayAwake(() => undefined);
     const view = state ? toWallView(0, state, 0, YOU) : null;
     const sound = useWallSounds(view, null);
@@ -73,13 +77,14 @@ export function SoloWall() {
                             type="button"
                             onClick={() => {
                                 setLevel(choice);
-                                setState(newRound());
+                                setState(newRound(color));
                             }}
                         >
                             {choice}
                         </button>
                     ))}
                 </div>
+                <ColorSwatches picked={color < 0 ? 0 : color} onPick={setColor} />
                 <Link className="back-link" href="/">
                     Zur Startseite
                 </Link>

@@ -28,7 +28,7 @@ import {
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
 import { COLORS, Defs, Glass, Octopus, PowerBall, Sea, Sign } from "./art";
 import { useBlubbSounds } from "./use-sounds";
-import { useStored } from "./use-stored";
+import { useStored } from "@/lib/ui/use-stored";
 
 const IDS = "field";
 // Board units per second.

@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Poster } from "@/components/blubb/art";
-import { useStored } from "@/components/blubb/use-stored";
+import { usePlayerName } from "@/lib/ui/use-player-name";
+import { useStored } from "@/lib/ui/use-stored";
 import { NO_CONNECTION, send } from "@/lib/ui/send";
 
 // A few squares of the board, as the picture for Wall Go.
@@ -28,7 +29,7 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
     const router = useRouter();
     const [record] = useStored("blubb.record", 0);
     const [partyCode, setPartyCode] = useState(initialCode);
-    const [nickname, setNickname] = useState("");
+    const { name: nickname, type: setNickname, remember } = usePlayerName();
     const [error, setError] = useState<string | null>(null);
     const [busy, setBusy] = useState(false);
 
@@ -46,6 +47,7 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
         const statusResponse = await send(`/api/play/status/${code}`);
         // Not a Lobby: it may be a Wall Go round that somebody opened on their phone.
         if (statusResponse.status === 404 && (await send(`/api/wall/open/${code}`)).ok) {
+            remember();
             router.push(`/wall/${code}?name=${encodeURIComponent(nickname.trim())}`);
             return;
         }
@@ -83,6 +85,7 @@ export function PlayerJoin({ initialCode = "" }: { initialCode?: string }) {
             setBusy(false);
             return;
         }
+        remember();
         router.push(`/play/${code}`);
     }
 

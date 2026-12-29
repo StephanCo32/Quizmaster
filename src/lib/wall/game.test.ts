@@ -278,3 +278,30 @@ describe("a round without a Host", () => {
         expect(applyPlayerAction(state, "t-Anna", { type: "start" }, 0, newId)).toBe(state);
     });
 });
+
+describe("Wall Go colours", () => {
+    const join = (state: WallState, token: string) =>
+        applyPlayerAction(state, token, { type: "join", name: token }, 0, () => token);
+    const pick = (state: WallState, token: string, color: number) =>
+        applyPlayerAction(state, token, { type: "color", color }, 0, () => token);
+    const colors = (state: WallState) => toWallView(0, state, 0).colors;
+    const two = () => join(join(createWallState({ seconds: 0 }), "a"), "b");
+
+    it("follows the seats until somebody picks", () => {
+        expect(colors(two())).toEqual({ a: 0, b: 1 });
+    });
+
+    it("gives a picked colour to whoever picked it first, and moves the other one on", () => {
+        const picked = pick(two(), "b", 0);
+        expect(colors(picked)).toEqual({ a: 1, b: 0 });
+        expect(colors(pick(picked, "a", 0))).toEqual({ a: 1, b: 0 });
+        expect(colors(pick(picked, "a", 3))).toEqual({ a: 3, b: 0 });
+    });
+
+    it("keeps the colours while pieces are moving", () => {
+        const started = applyHostAction(two(), { type: "new", game: 0 }, 0);
+        expect(colors(pick(started, "a", 2))).toEqual({ a: 2, b: expect.any(Number) });
+        const moving = { ...started, game: { ...started.game!, phase: "moving" as const } };
+        expect(colors(pick(moving, "a", 2))).toEqual(colors(moving));
+    });
+});

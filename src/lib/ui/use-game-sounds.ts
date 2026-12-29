@@ -1,12 +1,12 @@
 "use client";
 
 import { openAudio } from "@/lib/ui/audio";
-import { useEffect, useRef, useState } from "react";
+import { useSoundSwitch } from "@/lib/ui/use-sound-switch";
+import { useEffect, useRef } from "react";
 
 // Short synthesised tones, so there are no audio files. Browsers only allow sound after a click.
 // `step` counts things that appear one at a time: hints, revealed captions.
 export function useGameSounds(secondsLeft: number | null, celebrate: boolean, step = 0) {
-    const [enabled, setEnabled] = useState(false);
     const audio = useRef<AudioContext | null>(null);
     const wasShown = useRef(celebrate);
     const lastStep = useRef(step);
@@ -25,12 +25,13 @@ export function useGameSounds(secondsLeft: number | null, celebrate: boolean, st
         oscillator.stop(start + seconds);
     }
 
+    const { enabled, toggle: flip } = useSoundSwitch("quizmaster.effects", () => openAudio(audio));
     function toggle() {
         if (!enabled) {
             openAudio(audio);
             tone(660, 0.2);
         }
-        setEnabled(!enabled);
+        flip();
     }
 
     useEffect(() => {

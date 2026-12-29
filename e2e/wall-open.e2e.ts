@@ -28,6 +28,11 @@ test("two people play a Wall Go without a Host", async ({ browser }) => {
     // Anna sees him come in without doing anything.
     await expect(anna.getByRole("list", { name: "Dabei" }).getByText("Ben")).toBeVisible({ timeout: 3000 });
     await expect(anna.getByRole("img", { name: new RegExp(`/wall/${code}$`) })).toBeVisible();
+    // A colour that has been picked is taken for everybody else.
+    await ben.getByRole("button", { name: "Ziegelrot" }).click();
+    await expect(anna.getByRole("button", { name: "Ziegelrot, vergeben an Ben" })).toBeDisabled({ timeout: 3000 });
+    await anna.getByRole("button", { name: "Taubenblau" }).click();
+    await expect(ben.getByRole("button", { name: "Taubenblau, vergeben an Anna" })).toBeDisabled({ timeout: 3000 });
     await expectNoSidewaysScroll(anna, ben);
     await anna.screenshot({ path: "test-results/wall-open-waiting.png" });
 
@@ -48,12 +53,14 @@ test("two people play a Wall Go without a Host", async ({ browser }) => {
     await expect(ben.getByText("Du bist dran!")).toBeVisible();
     // Another round, closed again before it starts: both phones end up on the start page and the code is gone.
     await visit(anna, "/wall");
-    await anna.getByLabel("Dein Name").fill("Anna");
+    // The phone remembers the name, and Anna's colour comes with her into the next round.
+    await expect(anna.getByLabel("Dein Name")).toHaveValue("Anna");
     await anna.getByRole("button", { name: "Runde öffnen" }).click();
     await expect(anna).toHaveURL(/\/wall\/[A-Z2-9]{6}$/);
     const next = anna.url().slice(-6);
+    await expect(anna.getByRole("button", { name: "Taubenblau" })).toHaveAttribute("aria-pressed", "true");
     await visit(ben, `/wall/${next}`);
-    await ben.getByLabel("Dein Name").fill("Ben");
+    await expect(ben.getByLabel("Dein Name")).toHaveValue("Ben");
     await ben.getByRole("button", { name: "Mitspielen" }).click();
     await expect(ben.getByText("Anna startet die Runde.")).toBeVisible();
     await anna.getByRole("button", { name: "Runde schließen" }).click();
