@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { TopicLibrary } from "@/components/leitung/library";
-import { LeitungShell } from "@/components/leitung/shell";
+import { GameShell } from "@/components/party-game/game-shell";
 import { getHost } from "@/lib/host/session";
 import { ensureTopics, listTopics } from "@/lib/leitung/store";
 
@@ -12,8 +12,8 @@ export default async function LeitungPage() {
     if (!host) redirect("/host?next=/host/leitung");
     await ensureTopics(host.id);
     return (
-        <LeitungShell>
+        <GameShell kind="leitung">
             <TopicLibrary initial={await listTopics(host.id)} />
-        </LeitungShell>
+        </GameShell>
     );
 }

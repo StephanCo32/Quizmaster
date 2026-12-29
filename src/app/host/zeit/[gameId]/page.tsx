@@ -3,7 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { ChangeGame } from "@/components/party-game/change-game";
 import { ZeitHostControl } from "@/components/zeit/host-control";
-import { ZeitShell } from "@/components/zeit/shell";
+import { GameShell } from "@/components/party-game/game-shell";
 import { getHost } from "@/lib/host/session";
 import { partyOfGame } from "@/lib/party-game/store";
 import { firstHostView, getTimeGame } from "@/lib/zeit/store";
@@ -18,13 +18,13 @@ export default async function ZeitControlPage({ params }: { params: Promise<{ ga
     if (!game) notFound();
     const party = await partyOfGame("zeit", game.id);
     return (
-        <ZeitShell nav={party && <ChangeGame partyId={party.id} label="Spiel wechseln" />}>
+        <GameShell kind="zeit" nav={party && <ChangeGame partyId={party.id} label="Spiel wechseln" />}>
             <ZeitHostControl
                 gameId={game.id}
                 title={game.title}
                 initial={firstHostView(game)}
                 fromLobby={Boolean(party)}
             />
-        </ZeitShell>
+        </GameShell>
     );
 }

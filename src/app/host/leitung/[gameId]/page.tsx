@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { CallHostControl } from "@/components/leitung/host-control";
-import { LeitungShell } from "@/components/leitung/shell";
+import { GameShell } from "@/components/party-game/game-shell";
 import { ChangeGame } from "@/components/party-game/change-game";
 import { getHost } from "@/lib/host/session";
 import { firstHostView, getCallGame, listTopics } from "@/lib/leitung/store";
@@ -18,8 +18,8 @@ export default async function LeitungControlPage({ params }: { params: Promise<{
     if (!game) notFound();
     const party = await partyOfGame("leitung", game.id);
     return (
-        <LeitungShell nav={party && <ChangeGame partyId={party.id} label="Spiel wechseln" />}>
+        <GameShell kind="leitung" nav={party && <ChangeGame partyId={party.id} label="Spiel wechseln" />}>
             <CallHostControl gameId={game.id} initial={firstHostView(game)} topics={await listTopics(host.id)} />
-        </LeitungShell>
+        </GameShell>
     );
 }

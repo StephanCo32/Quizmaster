@@ -1,65 +1,20 @@
 import "server-only";
-import { publishLobbyInvalidation } from "@/lib/realtime/lobby-invalidation";
+import { gameStore } from "@/lib/game-store";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { HammerGameRow, HammerItemRow } from "@/lib/supabase/database.types";
-import { createHammerState, toHammerScreen, toHostView, type HammerState, type Item, type Settings } from "./game";
+import { createHammerState, toHammerScreen, toHostView, type Item, type Settings } from "./game";
 import { STARTER_ITEMS, type ItemInput } from "./items";
 
-const fail = (error: unknown): never => {
-    throw new Error("hammer_game_unavailable", { cause: error });
-};
-const games = () => createSupabaseAdminClient().from("hammer_games");
+const store = gameStore("hammer_games", "hammer_game_unavailable");
+const { fail } = store;
+export const listHammerGames = store.list;
+export const getHammerGame = store.get;
+export const changeHammerGame = store.change;
 const items = () => createSupabaseAdminClient().from("hammer_items");
-
-export async function listHammerGames(hostId: string): Promise<HammerGameRow[]> {
-    const { data, error } = await games().select("*").eq("host_id", hostId).order("created_at", { ascending: false });
-    if (error) fail(error);
-    return data!;
-}
-
-export async function getHammerGame(gameId: string, hostId?: string): Promise<HammerGameRow | null> {
-    let query = games().select("*").eq("id", gameId);
-    if (hostId) query = query.eq("host_id", hostId);
-    const { data, error } = await query.maybeSingle();
-    if (error) fail(error);
-    return data;
-}
 
 export async function createHammerGame(hostId: string, title: string, settings: Partial<Settings> = {}) {
     await ensureItems(hostId);
-    const { data, error } = await games()
-        .insert({ host_id: hostId, title, state: createHammerState(settings) })
-        .select("id")
-        .single();
-    if (error) fail(error);
-    return data!.id;
-}
-
-// Phones bid at the same moment, so a change is applied again on the newest state until it goes through.
-export async function changeHammerGame(
-    gameId: string,
-    change: (state: HammerState) => HammerState,
-    hostId?: string,
-): Promise<HammerGameRow | null> {
-    for (let attempt = 0; attempt < 30; attempt++) {
-        const game = await getHammerGame(gameId, hostId);
-        if (!game) return null;
-        const state = change(game.state);
-        if (state === game.state) return game;
-        const { data, error } = await games()
-            .update({ state, revision: game.revision + 1 })
-            .eq("id", gameId)
-            .eq("revision", game.revision)
-            .select("*")
-            .maybeSingle();
-        if (error) fail(error);
-        if (data) {
-            await publishLobbyInvalidation({ gameSessionId: gameId, revision: data.revision, affectsPlayers: true });
-            return data;
-        }
-        await new Promise((resolve) => setTimeout(resolve, Math.random() * 40));
-    }
-    return fail("busy");
+    return store.create(hostId, title, createHammerState(settings));
 }
 
 export async function listItems(hostId: string): Promise<HammerItemRow[]> {

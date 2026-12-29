@@ -1,73 +1,21 @@
 import "server-only";
-import { publishLobbyInvalidation } from "@/lib/realtime/lobby-invalidation";
+import { gameStore } from "@/lib/game-store";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { RankGameRow, RankListRow } from "@/lib/supabase/database.types";
-import {
-    createRangeleiState,
-    toHostView,
-    toRangeleiScreen,
-    type List,
-    type RangeleiState,
-    type Settings,
-} from "./game";
+import { createRangeleiState, toHostView, toRangeleiScreen, type List, type Settings } from "./game";
 import type { ListInput } from "./lists";
 import { STARTER_LISTS } from "./starters";
 
-const fail = (error: unknown): never => {
-    throw new Error("rangelei_game_unavailable", { cause: error });
-};
-const games = () => createSupabaseAdminClient().from("rank_games");
+const store = gameStore("rank_games", "rangelei_game_unavailable");
+const { fail } = store;
+export const listRankGames = store.list;
+export const getRankGame = store.get;
+export const changeRankGame = store.change;
 const lists = () => createSupabaseAdminClient().from("rank_lists");
-
-export async function listRankGames(hostId: string): Promise<RankGameRow[]> {
-    const { data, error } = await games().select("*").eq("host_id", hostId).order("created_at", { ascending: false });
-    if (error) fail(error);
-    return data!;
-}
-
-export async function getRankGame(gameId: string, hostId?: string): Promise<RankGameRow | null> {
-    let query = games().select("*").eq("id", gameId);
-    if (hostId) query = query.eq("host_id", hostId);
-    const { data, error } = await query.maybeSingle();
-    if (error) fail(error);
-    return data;
-}
 
 export async function createRankGame(hostId: string, title: string, settings: Partial<Settings> = {}) {
     await ensureLists(hostId);
-    const { data, error } = await games()
-        .insert({ host_id: hostId, title, state: createRangeleiState(settings) })
-        .select("id")
-        .single();
-    if (error) fail(error);
-    return data!.id;
-}
-
-// Phones tap at the same moment, so a change is applied again on the newest state until it goes through.
-export async function changeRankGame(
-    gameId: string,
-    change: (state: RangeleiState) => RangeleiState,
-    hostId?: string,
-): Promise<RankGameRow | null> {
-    for (let attempt = 0; attempt < 30; attempt++) {
-        const game = await getRankGame(gameId, hostId);
-        if (!game) return null;
-        const state = change(game.state);
-        if (state === game.state) return game;
-        const { data, error } = await games()
-            .update({ state, revision: game.revision + 1 })
-            .eq("id", gameId)
-            .eq("revision", game.revision)
-            .select("*")
-            .maybeSingle();
-        if (error) fail(error);
-        if (data) {
-            await publishLobbyInvalidation({ gameSessionId: gameId, revision: data.revision, affectsPlayers: true });
-            return data;
-        }
-        await new Promise((resolve) => setTimeout(resolve, Math.random() * 40));
-    }
-    return fail("busy");
+    return store.create(hostId, title, createRangeleiState(settings));
 }
 
 export async function listRankLists(hostId: string): Promise<RankListRow[]> {

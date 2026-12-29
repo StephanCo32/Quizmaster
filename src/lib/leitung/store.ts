@@ -1,29 +1,16 @@
 import "server-only";
-import { publishLobbyInvalidation } from "@/lib/realtime/lobby-invalidation";
+import { gameStore } from "@/lib/game-store";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { CallGameRow, CallTopicRow } from "@/lib/supabase/database.types";
-import { createCallState, settle, toCallScreen, toHostView, type CallState, type Topic } from "./game";
+import { createCallState, settle, toCallScreen, toHostView, type Topic } from "./game";
 import { STARTER_TOPICS, type TopicInput } from "./topics";
 
-const fail = (error: unknown): never => {
-    throw new Error("call_game_unavailable", { cause: error });
-};
-const games = () => createSupabaseAdminClient().from("call_games");
+const store = gameStore("call_games", "call_game_unavailable");
+const { fail } = store;
+export const listCallGames = store.list;
+export const getCallGame = store.get;
+export const changeCallGame = store.change;
 const topics = () => createSupabaseAdminClient().from("call_topics");
-
-export async function listCallGames(hostId: string): Promise<CallGameRow[]> {
-    const { data, error } = await games().select("*").eq("host_id", hostId).order("created_at", { ascending: false });
-    if (error) fail(error);
-    return data!;
-}
-
-export async function getCallGame(gameId: string, hostId?: string): Promise<CallGameRow | null> {
-    let query = games().select("*").eq("id", gameId);
-    if (hostId) query = query.eq("host_id", hostId);
-    const { data, error } = await query.maybeSingle();
-    if (error) fail(error);
-    return data;
-}
 
 // Who got through is stored the first time somebody reads it. Otherwise a call from within the window
 // that is saved late would draw again, after a phone was already told that it is through.
@@ -35,39 +22,7 @@ export async function getDecidedCallGame(gameId: string, hostId?: string) {
 
 export async function createCallGame(hostId: string, title: string) {
     await ensureTopics(hostId);
-    const { data, error } = await games()
-        .insert({ host_id: hostId, title, state: createCallState() })
-        .select("id")
-        .single();
-    if (error) fail(error);
-    return data!.id;
-}
-
-// Phones call at the same moment, so a change is applied again on the newest state until it goes through.
-export async function changeCallGame(
-    gameId: string,
-    change: (state: CallState) => CallState,
-    hostId?: string,
-): Promise<CallGameRow | null> {
-    for (let attempt = 0; attempt < 30; attempt++) {
-        const game = await getCallGame(gameId, hostId);
-        if (!game) return null;
-        const state = change(game.state);
-        if (state === game.state) return game;
-        const { data, error } = await games()
-            .update({ state, revision: game.revision + 1 })
-            .eq("id", gameId)
-            .eq("revision", game.revision)
-            .select("*")
-            .maybeSingle();
-        if (error) fail(error);
-        if (data) {
-            await publishLobbyInvalidation({ gameSessionId: gameId, revision: data.revision, affectsPlayers: true });
-            return data;
-        }
-        await new Promise((resolve) => setTimeout(resolve, Math.random() * 40));
-    }
-    return fail("busy");
+    return store.create(hostId, title, createCallState());
 }
 
 export async function listTopics(hostId: string): Promise<CallTopicRow[]> {

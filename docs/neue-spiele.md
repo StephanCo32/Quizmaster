@@ -115,12 +115,13 @@ Quizmaster hat alle drei. Beim Duell führt der Host alles, die Spieler brauchen
 
 ### Wo ein neues Spiel eingehängt wird
 
-- `src/lib/party-game/types.ts`: Art, Name (`GAME_NAMES`) und Spiel-ID (`gameIdOf`)
+- `src/lib/party-game/games.ts`: Name, Beschreibung, Spielerzahl, Knopftexte, ID-Spalte. Danach zeigt
+  die Typprüfung, was noch fehlt.
 - eine Migration: neue Art und ID-Spalte in `party_games`, dazu `database.types.ts`
-- `src/lib/party-game/store.ts`: Spalte lesen und schreiben
+- `src/lib/<spiel>/store.ts`: auf `gameStore` aus `src/lib/game-store.ts` aufsetzen, Tabelle dort eintragen
 - `src/app/api/host/parties/[partyId]/game/route.ts`: starten und die Lobby-Spieler setzen
-- `src/components/party-game/lobby-hub.tsx`: Auswahl für den Host
-- `src/app/play/[partyCode]/page.tsx` und `src/app/display/[partyCode]/page.tsx`: Handy und Fernseher
+- `src/components/party-game/`: Karte in `lobby-hub.tsx`, Handy in `phones.ts`, Fernseher in `screens.tsx`,
+  Kopf der Host-Seiten in `game-shell.tsx`
 - `src/lib/evening-store.ts`: Siegerehrung
 - `scripts/test-players.mjs`: Test-Mitspieler
 

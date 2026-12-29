@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { z } from "zod";
 import { HammerHostControl } from "@/components/hammer/host-control";
-import { HammerShell } from "@/components/hammer/shell";
+import { GameShell } from "@/components/party-game/game-shell";
 import { ChangeGame } from "@/components/party-game/change-game";
 import { getHost } from "@/lib/host/session";
 import { firstHostView, getHammerGame, listItems } from "@/lib/hammer/store";
@@ -18,8 +18,8 @@ export default async function HammerControlPage({ params }: { params: Promise<{ 
     if (!game) notFound();
     const party = await partyOfGame("hammer", game.id);
     return (
-        <HammerShell nav={party && <ChangeGame partyId={party.id} label="Spiel wechseln" />}>
+        <GameShell kind="hammer" nav={party && <ChangeGame partyId={party.id} label="Spiel wechseln" />}>
             <HammerHostControl gameId={game.id} initial={firstHostView(game)} items={await listItems(host.id)} />
-        </HammerShell>
+        </GameShell>
     );
 }

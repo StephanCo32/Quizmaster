@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { ZeitGameList } from "@/components/zeit/game-list";
-import { ZeitShell } from "@/components/zeit/shell";
+import { GameShell } from "@/components/party-game/game-shell";
 import { getHost } from "@/lib/host/session";
 import { listTimeGames } from "@/lib/zeit/store";
 
@@ -12,7 +12,7 @@ export default async function ZeitHomePage() {
     if (!host) redirect("/host?next=/host/zeit");
     const games = await listTimeGames(host.id);
     return (
-        <ZeitShell>
+        <GameShell kind="zeit">
             <ZeitGameList
                 initialGames={games.map((game) => ({
                     id: game.id,
@@ -20,6 +20,6 @@ export default async function ZeitHomePage() {
                     summary: `${game.state.players.map((player) => player.name).join(", ") || "noch niemand"} · ${game.state.history.length}/${game.state.rounds} Runden`,
                 }))}
             />
-        </ZeitShell>
+        </GameShell>
     );
 }

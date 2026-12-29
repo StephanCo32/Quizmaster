@@ -3,12 +3,13 @@
 import { Trophy, UserRoundX } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { DisplayLink } from "@/components/host/party/display-link";
 import type { HostParty } from "@/components/host/party/use-host-party";
 import { JoinQr } from "@/components/ui/join-qr";
 import { EveningStanding } from "./evening-standing";
-import type { PartyGame } from "@/lib/party-game/types";
+import { GAMES, type RecordedKind } from "@/lib/party-game/games";
+import { gameIdOf, type PartyGame } from "@/lib/party-game/types";
 import { send } from "@/lib/ui/send";
 import { DEFAULT_SETTINGS } from "@/lib/hammer/game";
 import { DEFAULT_SETTINGS as RANK_SETTINGS } from "@/lib/rangelei/game";
@@ -63,13 +64,47 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
     }
 
     const tooMany = players.length > MAX_PLAYERS;
-    // Says why a start button is grey.
-    const missing = (needed: number) =>
-        players.length < needed && (
-            <p className="lobby-missing">
-                {needed - players.length === 1 ? "Noch 1 Spieler nötig" : `Noch ${needed} Spieler nötig`}
-            </p>
+    // One game to choose, with whatever its Host settles before it starts.
+    function card(kind: RecordedKind, choice: Record<string, unknown>, settings?: ReactNode) {
+        const entry = GAMES[kind];
+        const short = entry.minPlayers - players.length;
+        return (
+            <article className="broadcast-panel duel-form">
+                <h2>{entry.name}</h2>
+                <p>{entry.description}</p>
+                {settings}
+                <button
+                    className="broadcast-action"
+                    type="button"
+                    disabled={busy || tooMany || short > 0}
+                    onClick={() => void choose({ kind, ...choice })}
+                >
+                    {entry.start}
+                </button>
+                {/* Says why the start button is grey. */}
+                {short > 0 && (
+                    <p className="lobby-missing">
+                        {short === 1 ? "Noch 1 Spieler nötig" : `Noch ${short} Spieler nötig`}
+                    </p>
+                )}
+                {gameIdOf(game, kind) && (
+                    <button
+                        className="back-link"
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void choose({ kind, resume: true })}
+                    >
+                        {entry.resume}
+                    </button>
+                )}
+                {"manage" in entry && (
+                    <Link className="back-link" href={`/host/${kind}`}>
+                        {entry.manage}
+                    </Link>
+                )}
+            </article>
         );
+    }
 
     return (
         <main className="broadcast-shell duel-admin lobby-hub" lang="de">
@@ -171,36 +206,17 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                                 Quizmaster wählen
                             </button>
                         </article>
-                        <article className="broadcast-panel duel-form">
-                            <h2>Duell um die Geld</h2>
-                            <p>Schätzen und setzen. Du führst das Geld, alle schauen auf den Fernseher.</p>
+                        {card(
+                            "duell",
+                            { startMoney: Number(money) },
                             <label>
                                 Startgeld in €
                                 <input type="number" min={1} value={money} onChange={(e) => setMoney(e.target.value)} />
-                            </label>
-                            <button
-                                className="broadcast-action"
-                                type="button"
-                                disabled={busy || tooMany || players.length < 2}
-                                onClick={() => void choose({ kind: "duell", startMoney: Number(money) })}
-                            >
-                                Duell starten
-                            </button>
-                            {missing(2)}
-                            {game.duelGameId && (
-                                <button
-                                    className="back-link"
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => void choose({ kind: "duell", resume: true })}
-                                >
-                                    Letztes Duell weiterspielen
-                                </button>
-                            )}
-                        </article>
-                        <article className="broadcast-panel duel-form">
-                            <h2>Zeitauktion</h2>
-                            <p>Wer den Buzzer am längsten hält, gewinnt die Runde.</p>
+                            </label>,
+                        )}
+                        {card(
+                            "zeit",
+                            { rounds: Number(rounds), minutes: Number(minutes) },
                             <div className="duel-form-row">
                                 <label>
                                     Runden
@@ -220,58 +236,12 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                                         onChange={(e) => setMinutes(e.target.value)}
                                     />
                                 </label>
-                            </div>
-                            <button
-                                className="broadcast-action"
-                                type="button"
-                                disabled={busy || tooMany || players.length < 1}
-                                onClick={() =>
-                                    void choose({ kind: "zeit", rounds: Number(rounds), minutes: Number(minutes) })
-                                }
-                            >
-                                Zeitauktion starten
-                            </button>
-                            {missing(1)}
-                            {game.timeGameId && (
-                                <button
-                                    className="back-link"
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => void choose({ kind: "zeit", resume: true })}
-                                >
-                                    Letzte Zeitauktion weiterspielen
-                                </button>
-                            )}
-                        </article>
-                        <article className="broadcast-panel duel-form">
-                            <h2>Heiße Leitung</h2>
-                            <p>Begriffe unter Geldscheinen erraten. Wer durchkommt, darf antworten.</p>
-                            <button
-                                className="broadcast-action"
-                                type="button"
-                                disabled={busy || tooMany || players.length < 1}
-                                onClick={() => void choose({ kind: "leitung" })}
-                            >
-                                Leitung öffnen
-                            </button>
-                            {missing(1)}
-                            {game.callGameId && (
-                                <button
-                                    className="back-link"
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => void choose({ kind: "leitung", resume: true })}
-                                >
-                                    Letzte Leitung weiterspielen
-                                </button>
-                            )}
-                            <Link className="back-link" href="/host/leitung">
-                                Themen verwalten
-                            </Link>
-                        </article>
-                        <article className="broadcast-panel duel-form">
-                            <h2>Unter dem Hammer</h2>
-                            <p>Auf Gegenstände bieten, deren wahren Wert keiner kennt.</p>
+                            </div>,
+                        )}
+                        {card("leitung", {})}
+                        {card(
+                            "hammer",
+                            { startMoney: Number(budget) },
                             <label>
                                 Startgeld in €
                                 <input
@@ -280,33 +250,11 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                                     value={budget}
                                     onChange={(e) => setBudget(e.target.value)}
                                 />
-                            </label>
-                            <button
-                                className="broadcast-action"
-                                type="button"
-                                disabled={busy || tooMany || players.length < 1}
-                                onClick={() => void choose({ kind: "hammer", startMoney: Number(budget) })}
-                            >
-                                Auktion eröffnen
-                            </button>
-                            {missing(1)}
-                            {game.hammerGameId && (
-                                <button
-                                    className="back-link"
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => void choose({ kind: "hammer", resume: true })}
-                                >
-                                    Letzte Auktion weiterspielen
-                                </button>
-                            )}
-                            <Link className="back-link" href="/host/hammer">
-                                Gegenstände verwalten
-                            </Link>
-                        </article>
-                        <article className="broadcast-panel duel-form">
-                            <h2>Rangelei</h2>
-                            <p>Reihum in eine Rangliste einsortieren. Daneben kostet ein Leben.</p>
+                            </label>,
+                        )}
+                        {card(
+                            "rangelei",
+                            { lives: Number(lives) },
                             <label>
                                 Leben pro Person
                                 <input
@@ -316,36 +264,11 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                                     value={lives}
                                     onChange={(e) => setLives(e.target.value)}
                                 />
-                            </label>
-                            <button
-                                className="broadcast-action"
-                                type="button"
-                                disabled={busy || tooMany || players.length < 1}
-                                onClick={() => void choose({ kind: "rangelei", lives: Number(lives) })}
-                            >
-                                Rangelei starten
-                            </button>
-                            {missing(1)}
-                            {game.rankGameId && (
-                                <button
-                                    className="back-link"
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => void choose({ kind: "rangelei", resume: true })}
-                                >
-                                    Letzte Rangelei weiterspielen
-                                </button>
-                            )}
-                            <Link className="back-link" href="/host/rangelei">
-                                Listen verwalten
-                            </Link>
-                        </article>
-                        <article className="broadcast-panel duel-form">
-                            <h2>Wall Go</h2>
-                            <p>
-                                Figur ziehen, Mauer bauen, das größte Gebiet gewinnt. 2 bis 4 spielen am Handy, weitere
-                                schauen zu.
-                            </p>
+                            </label>,
+                        )}
+                        {card(
+                            "wall",
+                            { breaks },
                             <label>
                                 Mauer einreißen
                                 <select
@@ -360,27 +283,8 @@ export function LobbyHub({ host, game }: { host: HostParty; game: PartyGame }) {
                                         </option>
                                     ))}
                                 </select>
-                            </label>
-                            <button
-                                className="broadcast-action"
-                                type="button"
-                                disabled={busy || tooMany || players.length < 2}
-                                onClick={() => void choose({ kind: "wall", breaks })}
-                            >
-                                Wall Go starten
-                            </button>
-                            {missing(2)}
-                            {game.wallGameId && (
-                                <button
-                                    className="back-link"
-                                    type="button"
-                                    disabled={busy}
-                                    onClick={() => void choose({ kind: "wall", resume: true })}
-                                >
-                                    Letztes Wall Go weiterspielen
-                                </button>
-                            )}
-                        </article>
+                            </label>,
+                        )}
                         {tooMany && (
                             <p role="status">
                                 Alle Spiele außer Quizmaster gehen mit höchstens {MAX_PLAYERS} Spielern.

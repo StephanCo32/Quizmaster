@@ -45,6 +45,8 @@ const schema = z.discriminatedUnion("kind", [
         startMoney: z.number().int().min(1).max(1_000_000).optional(),
     }),
 ]);
+const newId = () => crypto.randomUUID();
+
 const refuse = (error: string, status = 409) => NextResponse.json({ error }, { status });
 
 export async function POST(request: Request, context: { params: Promise<{ partyId: string }> }) {
@@ -97,20 +99,17 @@ export async function POST(request: Request, context: { params: Promise<{ partyI
         await choosePartyGame(id, "wall", { wallGameId: gameId });
         return NextResponse.json({ url: `/host/wall/${gameId}` });
     }
+    // Everybody takes a seat, one after the other, in the order they came.
+    const seatAll = <State>(join: (state: State, token: string, name: string) => State) => {
+        return (state: State) =>
+            players.reduce((next, player) => join(next, seatToken(player.playerId), player.name), state);
+    };
     if (choice.kind === "leitung") {
         const gameId = await createCallGame(host.id, "Spieleabend");
-        await changeCallGame(gameId, (state) =>
-            players.reduce(
-                (next, player) =>
-                    seatCaller(
-                        next,
-                        seatToken(player.playerId),
-                        { type: "join", name: player.name },
-                        Date.now(),
-                        Math.random,
-                        () => crypto.randomUUID(),
-                    ),
-                state,
+        await changeCallGame(
+            gameId,
+            seatAll((state, token, name) =>
+                seatCaller(state, token, { type: "join", name }, Date.now(), Math.random, newId),
             ),
         );
         await choosePartyGame(id, "leitung", { callGameId: gameId });
@@ -118,14 +117,9 @@ export async function POST(request: Request, context: { params: Promise<{ partyI
     }
     if (choice.kind === "rangelei") {
         const gameId = await createRankGame(host.id, "Spieleabend", choice.lives ? { lives: choice.lives } : {});
-        await changeRankGame(gameId, (state) =>
-            players.reduce(
-                (next, player) =>
-                    seatRanker(next, seatToken(player.playerId), { type: "join", name: player.name }, Date.now(), () =>
-                        crypto.randomUUID(),
-                    ),
-                state,
-            ),
+        await changeRankGame(
+            gameId,
+            seatAll((state, token, name) => seatRanker(state, token, { type: "join", name }, Date.now(), newId)),
         );
         await choosePartyGame(id, "rangelei", { rankGameId: gameId });
         return NextResponse.json({ url: `/host/rangelei/${gameId}` });
@@ -133,14 +127,9 @@ export async function POST(request: Request, context: { params: Promise<{ partyI
     if (choice.kind === "hammer") {
         const startMoney = choice.startMoney ?? DEFAULT_SETTINGS.startMoney;
         const gameId = await createHammerGame(host.id, "Spieleabend", { startMoney });
-        await changeHammerGame(gameId, (state) =>
-            players.reduce(
-                (next, player) =>
-                    seatBidder(next, seatToken(player.playerId), { type: "join", name: player.name }, Date.now(), () =>
-                        crypto.randomUUID(),
-                    ),
-                state,
-            ),
+        await changeHammerGame(
+            gameId,
+            seatAll((state, token, name) => seatBidder(state, token, { type: "join", name }, Date.now(), newId)),
         );
         await choosePartyGame(id, "hammer", { hammerGameId: gameId });
         return NextResponse.json({ url: `/host/hammer/${gameId}` });
@@ -151,18 +140,9 @@ export async function POST(request: Request, context: { params: Promise<{ partyI
         choice.rounds ?? DEFAULT_ROUNDS,
         choice.minutes ?? DEFAULT_MINUTES,
     );
-    await changeTimeGame(gameId, (state) =>
-        players.reduce(
-            (next, player) =>
-                applyPlayerAction(
-                    next,
-                    seatToken(player.playerId),
-                    { type: "join", name: player.name },
-                    Date.now(),
-                    () => crypto.randomUUID(),
-                ),
-            state,
-        ),
+    await changeTimeGame(
+        gameId,
+        seatAll((state, token, name) => applyPlayerAction(state, token, { type: "join", name }, Date.now(), newId)),
     );
     await choosePartyGame(id, "zeit", { timeGameId: gameId });
     return NextResponse.json({ url: `/host/zeit/${gameId}` });
