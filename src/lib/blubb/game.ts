@@ -85,7 +85,7 @@ function neighbours(state: State, { row, col }: Cell): Cell[] {
 
 export const colorCount = (score: number) => (score >= 3000 ? 6 : 5);
 // Every so many shots a new row moves in, hit or miss; sooner the longer the round lasts.
-export const rowEvery = (shots: number) => (shots < 20 ? 6 : shots < 50 ? 5 : shots < 90 ? 4 : 3);
+export const rowEvery = (shots: number) => (shots < 20 ? 6 : shots < 50 ? 5 : 4);
 export const shotsLeft = (state: State) => Math.max(1, rowEvery(state.shots) - state.waited);
 const multiplier = (chain: number) => Math.min(5, Math.max(1, chain));
 

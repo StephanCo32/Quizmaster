@@ -16,7 +16,7 @@ mit. Die Decke rückt nach; man spielt so lange wie möglich auf den eigenen Pun
 ## Eine Runde
 
 - Fünf Farben, ab 3000 Punkten sechs.
-- Nach 6 Schüssen rückt eine neue Reihe nach, ob Treffer oder nicht; mit der Zeit nach 5, 4 und 3. Eine
+- Nach 6 Schüssen rückt eine neue Reihe nach, ob Treffer oder nicht; mit der Zeit nach 5 und dann 4. Eine
   Anzeige unten links zählt herunter.
 - Eine Ziellinie zeigt die Richtung bis zum ersten Abprall.
 - Punkte: geplatzte Blasen einfach, heruntergefallene doppelt, Ketten hintereinander mit Faktor.

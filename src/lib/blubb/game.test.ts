@@ -155,7 +155,7 @@ describe("power-ups", () => {
 describe("over time", () => {
     it("brings more colours and moves the ceiling more often", () => {
         expect([colorCount(0), colorCount(3000)]).toEqual([5, 6]);
-        expect([rowEvery(0), rowEvery(30), rowEvery(60), rowEvery(200)]).toEqual([6, 5, 4, 3]);
+        expect([rowEvery(0), rowEvery(30), rowEvery(60), rowEvery(200)]).toEqual([6, 5, 4, 4]);
     });
 
     it("plays many random shots without breaking", () => {
