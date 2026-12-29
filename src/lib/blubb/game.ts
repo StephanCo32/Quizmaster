@@ -12,7 +12,7 @@ export const ROWS = 12;
 export const MAX_ANGLE = (80 * Math.PI) / 180;
 const MAX_POWERS = 3;
 const SCOPE_SHOTS = 3;
-const START_ROWS = 5;
+const START_ROWS = 6;
 
 export const POWERS = {
     bomb: { name: "Bombe", what: "Sprengt alles im Umkreis" },
@@ -39,7 +39,8 @@ export type State = {
     scope: number;
     score: number;
     chain: number;
-    misses: number;
+    // Shots since the last new row.
+    waited: number;
     shots: number;
     over: boolean;
 };
@@ -82,9 +83,10 @@ function neighbours(state: State, { row, col }: Cell): Cell[] {
     ].filter((cell) => cell.row >= 0 && cell.col >= 0 && cell.col < columns(state, cell.row));
 }
 
-export const colorCount = (score: number) => (score >= 4000 ? 6 : score >= 1500 ? 5 : 4);
-// Shots without a burst until the ceiling moves; fewer the longer the round lasts.
-export const missLimit = (shots: number) => Math.max(2, 5 - Math.floor(shots / 30));
+export const colorCount = (score: number) => (score >= 3000 ? 6 : 5);
+// Every so many shots a new row moves in, hit or miss; sooner the longer the round lasts.
+export const rowEvery = (shots: number) => (shots < 20 ? 6 : shots < 50 ? 5 : 4);
+export const shotsLeft = (state: State) => Math.max(1, rowEvery(state.shots) - state.waited);
 const multiplier = (chain: number) => Math.min(5, Math.max(1, chain));
 
 const pick = <T>(list: T[], random: Random) => list[Math.floor(random() * list.length)];
@@ -97,7 +99,7 @@ function newRow(state: State, random: Random): (Bubble | null)[] {
         const color = col > 0 && random() < 0.45 ? row[col - 1].color : pick(colors, random);
         row.push({ color });
     }
-    if (random() < 0.5) pick(row, random).power = pick(KINDS, random);
+    if (random() < 0.35) pick(row, random).power = pick(KINDS, random);
     return row;
 }
 
@@ -110,7 +112,7 @@ function pushRow(state: State, random: Random) {
 // Only colours that are still on the board come into the launcher.
 function loadColor(state: State, random: Random) {
     const present = [...new Set(state.rows.flatMap((row) => row.flatMap((bubble) => (bubble ? [bubble.color] : []))))];
-    return pick(present.length ? present.sort() : [0, 1, 2, 3], random);
+    return pick(present.length ? present.sort() : [0, 1, 2, 3, 4], random);
 }
 
 const present = (state: State, color: number) => state.rows.some((row) => row.some((b) => b?.color === color));
@@ -126,7 +128,7 @@ export function newGame(random: Random = Math.random): State {
         scope: 0,
         score: 0,
         chain: 0,
-        misses: 0,
+        waited: 0,
         shots: 0,
         over: false,
     };
@@ -278,7 +280,7 @@ export function shoot(state: State, angle: number, random: Random = Math.random)
     const fallen = popped.length ? take(next, loose(next)) : [];
     next.shots += 1;
     next.chain = popped.length ? state.chain + 1 : 0;
-    next.misses = popped.length ? 0 : state.misses + 1;
+    next.waited = state.waited + 1;
     let gained = (popped.length * 10 + fallen.length * 20) * multiplier(next.chain);
 
     const earned: Power[] = [];
@@ -300,13 +302,14 @@ export function shoot(state: State, angle: number, random: Random = Math.random)
     if (empty) {
         gained += 500;
         next.rows = [];
+        next.waited = 0;
     }
     next.score += gained;
     if (empty) {
         for (; rowsAdded < START_ROWS; rowsAdded++) pushRow(next, random);
-    } else if (next.misses >= missLimit(next.shots)) {
+    } else if (next.waited >= rowEvery(next.shots)) {
         pushRow(next, random);
-        next.misses = 0;
+        next.waited = 0;
         rowsAdded = 1;
     }
     // Trailing empty rows are dropped.

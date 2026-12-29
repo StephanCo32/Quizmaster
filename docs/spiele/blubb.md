@@ -10,13 +10,14 @@ mit. Die Decke rückt nach; man spielt so lange wie möglich auf den eigenen Pun
 | Spieler-Handy | zielen (ziehen), loslassen schießt; nächste Blase tauschen; Power-up antippen |
 | Display (Publikum am Fernseher) | keins |
 | Ohne Host / allein | nur so: Kachel auf der Startseite, `/blubb`; am Laptop mit Maus oder Tastatur (Pfeile, Leertaste, S) |
-| Ton | Schuss, Platzen (steigt bei Ketten), Fallen, Power-up, Decke rückt nach, Ende, neuer Rekord; Musik |
+| Ton | Wasserklänge: Schuss, Platzen (steigt bei Ketten), Fallen, Power-up, Decke rückt nach, Ende, neuer Rekord; Musik; still, sobald Tab oder Fenster nicht vorne ist |
 | Code | `src/lib/blubb/`, `src/components/blubb/` (nur im Browser, ohne Server) |
 
 ## Eine Runde
 
-- Sechs Farben, am Anfang vier; mit den Punkten kommen weitere dazu.
-- Nach einigen Schüssen ohne Treffer rückt eine neue Reihe nach, mit der Zeit öfter.
+- Fünf Farben, ab 3000 Punkten sechs.
+- Nach 6 Schüssen rückt eine neue Reihe nach, ob Treffer oder nicht; mit der Zeit nach 5 und dann 4. Eine
+  Anzeige unten links zählt herunter.
 - Eine Ziellinie zeigt die Richtung bis zum ersten Abprall.
 - Punkte: geplatzte Blasen einfach, heruntergefallene doppelt, Ketten hintereinander mit Faktor.
 - Ende, wenn die Blasen die Schusslinie erreichen. Der Rekord bleibt auf dem Gerät gespeichert.
@@ -24,7 +25,8 @@ mit. Die Decke rückt nach; man spielt so lange wie möglich auf den eigenen Pun
 ## Power-ups
 
 Einzelne Blasen im Feld tragen ein Zeichen. Wer sie platzen oder fallen lässt, bekommt das Power-up.
-Höchstens drei liegen bereit; eingesetzt wird es statt der nächsten Blase.
+Höchstens drei liegen bereit; eingesetzt wird es statt der nächsten Blase, der Zurück-Knopf links neben dem
+Oktopus legt es wieder weg.
 
 | Power-up | Wirkung |
 | --- | --- |
@@ -33,10 +35,6 @@ Höchstens drei liegen bereit; eingesetzt wird es statt der nächsten Blase.
 | Blitz | räumt die ganze Reihe, die er trifft |
 | Farbsauger | entfernt alle Blasen in der Farbe, die er trifft |
 | Fernrohr | die Ziellinie zeigt drei Schüsse lang den ganzen Weg mit Abprallern |
-
-## Klang zum Testen
-
-Im Spiel lässt sich vorläufig zwischen Set 1 (Wasser) und 2 (Glockenspiel) wählen, bis der Klang feststeht.
 
 ## Aussehen
 

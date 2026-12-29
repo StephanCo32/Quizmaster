@@ -16,6 +16,7 @@
     user-select: none;
     -webkit-user-select: none;
     -webkit-touch-callout: none;
+    -webkit-tap-highlight-color: transparent;
 }
 .blubb-head {
     grid-area: head;
@@ -118,11 +119,51 @@
 .blubb-next {
     cursor: pointer;
     color: var(--sea-soft);
+    /* A tap must not leave a frame around it; the keyboard gets a ring of its own. */
+    outline: none;
+    -webkit-tap-highlight-color: transparent;
+}
+.blubb-next:focus-visible > circle {
+    stroke: #fff;
+    stroke-width: 3;
 }
 .blubb-next > circle {
     fill: var(--sea-panel);
     stroke: var(--sea-edge);
     stroke-width: 1.5;
+}
+.blubb-wait rect {
+    fill: var(--sea-panel);
+    stroke: var(--sea-edge);
+    stroke-width: 1.5;
+}
+.blubb-wait circle {
+    fill: #59e3d0;
+}
+.blubb-wait text {
+    fill: var(--sea-soft);
+    font-size: 11px;
+    text-anchor: middle;
+}
+.blubb-wait.soon circle {
+    fill: #ff6b7d;
+    animation: blubb-pulse 0.7s ease-in-out infinite alternate;
+}
+.blubb-wait.soon rect {
+    stroke: #ff6b7d;
+}
+.blubb-next.blubb-back {
+    color: #ffe27a;
+}
+.blubb-next.blubb-back > circle {
+    fill: rgb(255 226 122 / 18%);
+    stroke: #ffe27a;
+    stroke-width: 2;
+}
+.blubb-back text {
+    fill: #ffe27a;
+    font-size: 11px;
+    text-anchor: middle;
 }
 .blubb-rows {
     animation: blubb-drop 0.35s ease-out;
@@ -264,42 +305,12 @@
 .blubb-badge.scope {
     --badge: #b57bff;
 }
-.blubb-slots .blubb-back {
-    width: 100%;
-    min-height: 32px;
-    color: #ffe27a;
-    font-size: 13px;
-    text-decoration: underline;
-}
 .blubb-slots p {
     width: 100%;
     margin: 0;
     color: var(--sea-soft);
     font-size: 12px;
     text-align: center;
-}
-.blubb-slots .blubb-sets {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    gap: 8px;
-    width: 100%;
-    color: var(--sea-soft);
-    font-size: 12px;
-}
-.blubb-slots .blubb-sets button {
-    display: block;
-    width: auto;
-    min-height: 32px;
-    padding: 0 12px;
-    border: 1px solid var(--sea-edge);
-    border-radius: 999px;
-}
-.blubb-slots .blubb-sets button[aria-pressed="true"] {
-    border-color: #59e3d0;
-    background: #59e3d0;
-    color: #06243a;
-    font-weight: 800;
 }
 .blubb-legend {
     display: none;
@@ -395,6 +406,11 @@
 @keyframes blubb-blink {
     50% {
         stroke-opacity: 0.25;
+    }
+}
+@keyframes blubb-pulse {
+    to {
+        opacity: 0.35;
     }
 }
 @keyframes blubb-fade {
