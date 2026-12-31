@@ -114,7 +114,7 @@ export function WallPhone(props: {
                     Zur Startseite
                 </Link>
             )}
-            {game.phase === "over" && <GreetingAfterGame name={seat.name} game={game.number} />}
+            <GreetingAfterGame name={seat.name} game={game.number} over={game.phase === "over"} />
         </PhoneGame>
     );
 }

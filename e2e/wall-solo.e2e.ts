@@ -7,6 +7,9 @@ test("a game against the computer is played on one phone", async ({ browser }) =
     const phone = await room.open("Anna", "phone");
     await visit(phone, "/");
     await phone.getByRole("link", { name: "Gegen Computer" }).click();
+    // A name typed before the page is ready would be lost.
+    await phone.waitForURL("**/wall/solo");
+    await phone.waitForLoadState("networkidle");
     await phone.getByLabel("Dein Name").fill("Anna");
     await phone.getByRole("button", { name: "10", exact: true }).click();
     // Two placements of each side, then the computer answers every move.

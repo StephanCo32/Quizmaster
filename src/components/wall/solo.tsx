@@ -122,7 +122,7 @@ export function SoloWall() {
             <Link className="back-link" href="/">
                 Zur Startseite
             </Link>
-            {game.phase === "over" && <GreetingAfterGame name={typed} game={game.number} />}
+            <GreetingAfterGame name={typed} game={game.number} over={game.phase === "over"} />
         </PhoneGame>
     );
 }
