@@ -17,30 +17,30 @@ release.
 
 ## Where things are
 
-| Path                                                   | What is in it                                                                                                                                      |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/app/**/page.tsx`                                  | Loads data on the server, hands it to one component                                                                                                |
-| `src/app/api/`                                         | Route handlers; they check who asks, then call `src/lib`                                                                                           |
-| `src/components/host/party-setup.tsx`                  | Host view: layout only. `party/use-host-party.ts` holds state and commands, one file per panel next to it                                          |
-| `src/components/player/player-lobby.tsx`               | Player's phone: same pattern, in `lobby/`                                                                                                          |
-| `src/components/display/display-overview.tsx`          | Shared screen: same pattern, in `overview/`                                                                                                        |
-| `src/components/party-game/`, `src/lib/party-game/`    | One Lobby for all games: the Host chooses, phones and TV follow                                                                                    |
-| `src/lib/game-store.ts`, `src/lib/party-game/games.ts` | How every one-document game is read and changed; the list of games                                                                                 |
-| `src/lib/csv.ts`, `src/lib/realtime/use-time-view.ts`  | Shared by several games: CSV reader, keeping one game's view current                                                                               |
-| `src/components/duel/`                                 | Duell: host control, TV screen, question library                                                                                                   |
-| `src/components/zeit/`, `src/lib/zeit/`                | Zeitauktion: Host control, TV screen, buzzer phone; rules in `game.ts`                                                                             |
-| `src/components/leitung/`, `src/lib/leitung/`          | Heiße Leitung: Host control, TV show, call button, topics with CSV; rules in `game.ts`                                                             |
-| `src/components/hammer/`, `src/lib/hammer/`            | Unter dem Hammer: Host control, TV auction, bidding phone, items with CSV and Amazon bookmarklet; rules in `game.ts`, drawings in `public/hammer/` |
-| `src/components/rangelei/`, `src/lib/rangelei/`        | Rangelei: Host control, TV ranking, phone, lists with CSV; rules in `game.ts`, starter lists in `starters.ts`                                      |
-| `src/components/wall/`, `src/lib/wall/`                | Wall Go: board, phone, TV, a small Host page; rules in `game.ts`                                                                                   |
-| `src/components/blubb/`, `src/lib/blubb/`              | Tiefenblubb: solo, browser only (no server, no Lobby), record in `localStorage`; rules in `game.ts`                                                |
-| `src/lib/duel/game.ts`                                 | All Duell rules as pure functions; the tests sit next to it                                                                                        |
-| `src/lib/report/`, `api/client-errors`                 | Error log of phones and TV, table `client_errors`; read it when an evening went wrong                                                              |
-| `src/lib/realtime/`                                    | How pages notice changes and refetch                                                                                                               |
-| `src/app/styles/`                                      | CSS, imported in order by `globals.css`; later files win                                                                                           |
-| `supabase/migrations/`                                 | Schema and the Quizmaster round logic (SQL functions)                                                                                              |
-| `supabase/tests/`                                      | pgTAP tests for that logic                                                                                                                         |
-| `e2e/`                                                 | Playwright, all seven games on real browsers ([docs/e2e.md](docs/e2e.md))                                                                          |
+| Path | What is in it |
+| --- | --- |
+| `src/app/**/page.tsx` | Loads data on the server, hands it to one component |
+| `src/app/api/` | Route handlers; they check who asks, then call `src/lib` |
+| `src/components/host/party-setup.tsx` | Host view: layout only. `party/use-host-party.ts` holds state and commands, one file per panel next to it |
+| `src/components/player/player-lobby.tsx` | Player's phone: same pattern, in `lobby/` |
+| `src/components/display/display-overview.tsx` | Shared screen: same pattern, in `overview/` |
+| `src/components/party-game/`, `src/lib/party-game/` | One Lobby for all games: the Host chooses, phones and TV follow |
+| `src/lib/game-store.ts`, `src/lib/party-game/games.ts` | How every one-document game is read and changed; the list of games |
+| `src/lib/csv.ts`, `src/lib/realtime/use-time-view.ts` | Shared by several games: CSV reader, keeping one game's view current |
+| `src/components/duel/` | Duell: host control, TV screen, question library |
+| `src/components/zeit/`, `src/lib/zeit/` | Zeitauktion: Host control, TV screen, buzzer phone; rules in `game.ts` |
+| `src/components/leitung/`, `src/lib/leitung/` | Heiße Leitung: Host control, TV show, call button, topics with CSV; rules in `game.ts` |
+| `src/components/hammer/`, `src/lib/hammer/` | Unter dem Hammer: Host control, TV auction, bidding phone, items with CSV and Amazon bookmarklet; rules in `game.ts`, drawings in `public/hammer/` |
+| `src/components/rangelei/`, `src/lib/rangelei/` | Rangelei: Host control, TV ranking, phone, lists with CSV; rules in `game.ts`, starter lists in `starters.ts` |
+| `src/components/wall/`, `src/lib/wall/` | Wall Go: board, phone, TV, a small Host page; rules in `game.ts` |
+| `src/components/blubb/`, `src/lib/blubb/` | Tiefenblubb: solo, browser only (no server, no Lobby), record in `localStorage`; rules in `game.ts` |
+| `src/lib/duel/game.ts` | All Duell rules as pure functions; the tests sit next to it |
+| `src/lib/report/`, `api/client-errors` | Error log of phones and TV, table `client_errors`; read it when an evening went wrong |
+| `src/lib/realtime/` | How pages notice changes and refetch |
+| `src/app/styles/` | CSS, imported in order by `globals.css`; later files win |
+| `supabase/migrations/` | Schema and the Quizmaster round logic (SQL functions) |
+| `supabase/tests/` | pgTAP tests for that logic |
+| `e2e/` | Playwright, all seven games on real browsers ([docs/e2e.md](docs/e2e.md)) |
 
 ## How the games keep state
 
