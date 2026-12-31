@@ -670,6 +670,11 @@
 .greeting.full .greeting-content > button {
     width: calc(100% - 28px);
 }
+/* Over the photograph here, but not over the words. */
+.greeting.full :is(.greeting-hearts, .greeting-works) {
+    z-index: 3;
+    bottom: 34%;
+}
 .greeting.full.special :is(small, h2) {
     color: var(--gold);
 }
