@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
+import { usePlayerName } from "@/lib/ui/use-player-name";
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
 import { computerAction, LEVELS, type Level } from "@/lib/wall/computer";
 import {
@@ -15,6 +16,7 @@ import {
 import { useStored } from "@/lib/ui/use-stored";
 import { ColorSwatches } from "./color-picker";
 import { PhoneGame } from "./phone";
+import { Greeting } from "./greeting";
 import { useWallSounds } from "./use-sounds";
 
 const YOU = "you";
@@ -23,10 +25,10 @@ const COMPUTER = "computer";
 const THINKING_MS = { placing: [2000, 4000], moving: [3000, 6000] } as const;
 
 // No clock and no server: the whole round lives on this one phone.
-function newRound(color: number): WallState {
+function newRound(you: string, color: number): WallState {
     let state = createWallState({ seconds: 0 });
     for (const [token, name] of [
-        [YOU, "Du"],
+        [YOU, you],
         [COMPUTER, "Computer"],
     ])
         state = applyPlayerAction(state, token, { type: "join", name }, 0, () => token);
@@ -38,6 +40,12 @@ export function SoloWall() {
     const [level, setLevel] = useState<Level | null>(null);
     const [state, setState] = useState<WallState | null>(null);
     const [color, setColor] = useStored("quizmaster.wall-color", -1);
+    const { name, type: setName, remember } = usePlayerName();
+    const typed = name.trim();
+    // The computer has its name already.
+    const ready = typed !== "" && typed.toLowerCase() !== "computer";
+    const [greetings, setGreetings] = useStored("quizmaster.wall-greetings", 0);
+    const [greeted, setGreeted] = useState(false);
     useStayAwake(() => undefined);
     const view = state ? toWallView(0, state, 0, YOU) : null;
     const sound = useWallSounds(view, null);
@@ -69,15 +77,22 @@ export function SoloWall() {
         return (
             <main className="wall-phone" lang="de">
                 <h1>Gegen den Computer</h1>
+                <label className="wall-name">
+                    Dein Name
+                    <input maxLength={30} value={name} onChange={(event) => setName(event.target.value)} />
+                </label>
                 <p>Wie stark soll er spielen? 1 ist ganz leicht, 10 am stärksten.</p>
                 <div className="wall-levels" role="group" aria-label="Stufe">
                     {LEVELS.map((choice) => (
                         <button
                             key={choice}
                             type="button"
+                            disabled={!ready}
                             onClick={() => {
+                                remember();
+                                setGreeted(false);
                                 setLevel(choice);
-                                setState(newRound(color));
+                                setState(newRound(typed, color));
                             }}
                         >
                             {choice}
@@ -92,12 +107,15 @@ export function SoloWall() {
         );
 
     return (
-        <PhoneGame view={view} name={`Du · Stufe ${level}`} left={null} sound={sound} send={send}>
+        <PhoneGame view={view} name={`${typed} · Stufe ${level}`} left={null} sound={sound} send={send}>
             {game.phase === "over" && (
                 <button
                     className="broadcast-action"
                     type="button"
-                    onClick={() => void send({ type: "again", game: game.number })}
+                    onClick={() => {
+                        setGreeted(false);
+                        void send({ type: "again", game: game.number });
+                    }}
                 >
                     Noch eine Runde
                 </button>
@@ -110,6 +128,16 @@ export function SoloWall() {
             <Link className="back-link" href="/">
                 Zur Startseite
             </Link>
+            {game.phase === "over" && !greeted && (
+                <Greeting
+                    name={typed}
+                    shown={greetings}
+                    onClose={() => {
+                        setGreeted(true);
+                        setGreetings(greetings + 1);
+                    }}
+                />
+            )}
         </PhoneGame>
     );
 }

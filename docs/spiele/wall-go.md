@@ -22,6 +22,13 @@ wählt, behält sie. Wessen gemerkte Farbe schon vergeben ist, bekommt die erste
 nehmen. Sobald die erste Figur gesetzt ist, ändert sich bis zum Spielende nichts. Bei einer Runde aus der
 Lobby startet das Spiel sofort; die gemerkte Farbe gilt dort, wenn das Handy vor der ersten Figur da ist.
 
+## Gruß nach dem Spiel
+
+Hat der eingegebene Name eine Zeile in `greetings` (klein geschrieben), erscheint nach jedem Spiel gegen den
+Computer ein Gruß mit einem Foto aus `greeting_photos`, abwechselnd als Polaroid und als Vollbild. Namen,
+Texte und Fotos stehen nur in der Datenbank. `until` beendet den Gruß; ganz weg ist er, wenn die Zeilen
+gelöscht sind.
+
 ## Offen gegenüber der Pflichtliste
 
 - Proberunde auf einem echten iPhone steht aus.
