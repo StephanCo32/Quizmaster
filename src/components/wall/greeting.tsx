@@ -20,7 +20,8 @@ const BURSTS = [
 ];
 
 // After each finished game, once. The count of closed greetings picks the next look and photograph.
-export function GreetingAfterGame({ name, game }: { name: string; game: number }) {
+// It is there from the start of a game, so that the photograph has arrived by the end of it.
+export function GreetingAfterGame({ name, game, over }: { name: string; game: number; over: boolean }) {
     const [shown, setShown] = useStored("quizmaster.wall-greetings", 0);
     const [closed, setClosed] = useState<number | null>(null);
     if (closed === game) return null;
@@ -29,6 +30,7 @@ export function GreetingAfterGame({ name, game }: { name: string; game: number }
             key={game}
             name={name}
             shown={shown}
+            over={over}
             onClose={() => {
                 setClosed(game);
                 setShown(shown + 1);
@@ -38,7 +40,8 @@ export function GreetingAfterGame({ name, game }: { name: string; game: number }
 }
 
 // Shows nothing unless the database has a greeting for this name.
-function Greeting({ name, shown, onClose }: { name: string; shown: number; onClose: () => void }) {
+function Greeting(props: { name: string; shown: number; over: boolean; onClose: () => void }) {
+    const { name, shown, over, onClose } = props;
     const [greeting, setGreeting] = useState<Data | null>(null);
     useEffect(() => {
         let gone = false;
@@ -58,7 +61,7 @@ function Greeting({ name, shown, onClose }: { name: string; shown: number; onClo
         };
     }, [name, shown]);
 
-    if (!greeting) return null;
+    if (!over || !greeting) return null;
     const { title, line, kicker, design, photo, special } = greeting;
     const picture = (
         <img

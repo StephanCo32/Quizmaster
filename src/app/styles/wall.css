@@ -542,7 +542,7 @@
     overflow: hidden;
     text-align: center;
     /* The finished board is seen first. */
-    animation: greeting-in 0.6s 1.5s both;
+    animation: greeting-in 0.3s 0.4s both;
 }
 .greeting h2 {
     max-width: none;
