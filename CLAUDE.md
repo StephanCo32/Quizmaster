@@ -89,6 +89,28 @@ empty database, so reset after e2e. `npm run format` fixes formatting.
 To try a game alone: `npm run dev`, open a new Lobby as Host, then `npm run mitspieler -- ABC123 8`
 (the Lobby's code and up to 8 test players, `scripts/test-players.mjs`, local only).
 
+## Working habits
+
+- Answer in the language of the latest message (German or English). Give short updates during long work.
+- Before asking to merge: run `check` and the e2e tests, try the change in a browser at phone size, and send
+  screenshots of what looks different. Say what was not tried on a real phone.
+- The question before a merge is about that change only; a yes does not carry over to the next one.
+- After a release: check that the changed page answers and that Vercel shows no new runtime errors.
+- A new look or a choice of colours or sounds: show drafts first and let me pick.
+
+### Local checks in a cloud session
+
+Start Docker if it is not running (`dockerd &`), then only what the app needs:
+
+```bash
+npx supabase start -x studio,imgproxy,vector,logflare,edge-runtime,mailpit,postgres-meta
+```
+
+Put the URL and the two keys it prints into `.env.local`, plus `APP_URL` and `CONTENT_ADMIN_SECRET`
+(any local value). Scripts other than Next.js do not read that file, so export it first
+(`set -a; . ./.env.local; set +a`). `next dev` writes `AGENTS.md` and may change `next-env.d.ts`; do not
+commit either. Run `npx supabase stop` when done.
+
 ## Releasing
 
 `.github/workflows/release.yml` applies migrations and deploys to Vercel; Git pushes alone deploy
