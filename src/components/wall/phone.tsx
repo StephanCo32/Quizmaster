@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { GreetingAfterGame } from "./greeting";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
@@ -113,6 +114,7 @@ export function WallPhone(props: {
                     Zur Startseite
                 </Link>
             )}
+            {game.phase === "over" && <GreetingAfterGame name={seat.name} game={game.number} />}
         </PhoneGame>
     );
 }

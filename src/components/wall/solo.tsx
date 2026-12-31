@@ -16,7 +16,7 @@ import {
 import { useStored } from "@/lib/ui/use-stored";
 import { ColorSwatches } from "./color-picker";
 import { PhoneGame } from "./phone";
-import { Greeting } from "./greeting";
+import { GreetingAfterGame } from "./greeting";
 import { useWallSounds } from "./use-sounds";
 
 const YOU = "you";
@@ -44,8 +44,6 @@ export function SoloWall() {
     const typed = name.trim();
     // The computer has its name already.
     const ready = typed !== "" && typed.toLowerCase() !== "computer";
-    const [greetings, setGreetings] = useStored("quizmaster.wall-greetings", 0);
-    const [greeted, setGreeted] = useState(false);
     useStayAwake(() => undefined);
     const view = state ? toWallView(0, state, 0, YOU) : null;
     const sound = useWallSounds(view, null);
@@ -90,7 +88,6 @@ export function SoloWall() {
                             disabled={!ready}
                             onClick={() => {
                                 remember();
-                                setGreeted(false);
                                 setLevel(choice);
                                 setState(newRound(typed, color));
                             }}
@@ -112,10 +109,7 @@ export function SoloWall() {
                 <button
                     className="broadcast-action"
                     type="button"
-                    onClick={() => {
-                        setGreeted(false);
-                        void send({ type: "again", game: game.number });
-                    }}
+                    onClick={() => void send({ type: "again", game: game.number })}
                 >
                     Noch eine Runde
                 </button>
@@ -128,16 +122,7 @@ export function SoloWall() {
             <Link className="back-link" href="/">
                 Zur Startseite
             </Link>
-            {game.phase === "over" && !greeted && (
-                <Greeting
-                    name={typed}
-                    shown={greetings}
-                    onClose={() => {
-                        setGreeted(true);
-                        setGreetings(greetings + 1);
-                    }}
-                />
-            )}
+            {game.phase === "over" && <GreetingAfterGame name={typed} game={game.number} />}
         </PhoneGame>
     );
 }

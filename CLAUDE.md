@@ -66,8 +66,8 @@ release.
   without the Host: a timeout plays for the Player, by chance, so the first read after it stores the result
   (`getSettledWallGame`). A round can also be opened from a phone (`/wall`): no Host, `host_id` null, found
   by its `code`; whoever opened it starts it. Solo (`/wall/solo`) runs only in
-  the browser: the computer player is `computer.ts`. Only when such a game is over is the server asked
-  whether the name has a greeting (`greetings`, `greeting_photos`: rows added by hand, never in the repository).
+  the browser: the computer player is `computer.ts`. When any Wall Go game is over, a phone asks the server
+  whether its name has a greeting (`greetings`, `greeting_photos`: rows added by hand, never in the repository).
 
 ## Checking a change
 

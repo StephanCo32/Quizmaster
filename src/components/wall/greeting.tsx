@@ -3,6 +3,7 @@
 /* eslint-disable @next/next/no-img-element -- the picture arrives as data from the server */
 import { useEffect, useState } from "react";
 import { send } from "@/lib/ui/send";
+import { useStored } from "@/lib/ui/use-stored";
 import type { Greeting as Data } from "@/lib/wall/greeting";
 
 // Fixed spots at the sides, so that no heart covers the cat or the words.
@@ -18,8 +19,26 @@ const BURSTS = [
     { left: "87%", top: "10%", color: "#ff7590" },
 ];
 
-// Mounted when a game is over; shows nothing unless the database has a greeting for this name.
-export function Greeting({ name, shown, onClose }: { name: string; shown: number; onClose: () => void }) {
+// After each finished game, once. The count of closed greetings picks the next look and photograph.
+export function GreetingAfterGame({ name, game }: { name: string; game: number }) {
+    const [shown, setShown] = useStored("quizmaster.wall-greetings", 0);
+    const [closed, setClosed] = useState<number | null>(null);
+    if (closed === game) return null;
+    return (
+        <Greeting
+            key={game}
+            name={name}
+            shown={shown}
+            onClose={() => {
+                setClosed(game);
+                setShown(shown + 1);
+            }}
+        />
+    );
+}
+
+// Shows nothing unless the database has a greeting for this name.
+function Greeting({ name, shown, onClose }: { name: string; shown: number; onClose: () => void }) {
     const [greeting, setGreeting] = useState<Data | null>(null);
     useEffect(() => {
         let gone = false;

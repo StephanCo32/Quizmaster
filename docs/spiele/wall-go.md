@@ -24,8 +24,8 @@ Lobby startet das Spiel sofort; die gemerkte Farbe gilt dort, wenn das Handy vor
 
 ## Gruß nach dem Spiel
 
-Hat der eingegebene Name eine Zeile in `greetings` (klein geschrieben), erscheint nach jedem Spiel gegen den
-Computer ein Gruß mit einem Foto aus `greeting_photos`, abwechselnd als Polaroid und als Vollbild. Namen,
+Hat der eingegebene Name eine Zeile in `greetings` (klein geschrieben), erscheint nach jedem Spiel (auch zu
+mehreren, nur auf dem eigenen Handy) ein Gruß mit einem Foto aus `greeting_photos`, abwechselnd als Polaroid und als Vollbild. Namen,
 Texte und Fotos stehen nur in der Datenbank. `until` beendet den Gruß; ganz weg ist er, wenn die Zeilen
 gelöscht sind.
 
