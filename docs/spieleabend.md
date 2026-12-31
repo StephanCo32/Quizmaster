@@ -266,7 +266,7 @@ hat, drückt „Start“; danach reicht „Noch eine Runde“. 2 bis 4 Personen,
 ein Fernseher ist freiwillig. Mit „Runde schließen“ (vor dem Start oder nach einem Spiel) endet die Runde:
 Alle Handys landen auf der Startseite und der Code gilt nicht mehr.
 
-**Allein gegen den Computer:** Auf der Startseite bei Wall Go „Gegen Computer“, dann eine Stufe von
+**Allein gegen den Computer:** Auf der Startseite bei Wall Go „Gegen Computer“, den Namen eingeben, dann eine Stufe von
 1 (ganz leicht) bis 10 wählen. Der Computer überlegt jedes Mal ein paar Sekunden. Ohne Zeitlimit und ohne „Mauer einreißen“ (wie immer zu zweit). Die Runde läuft nur auf
 diesem Handy; Neuladen beginnt von vorn.
 

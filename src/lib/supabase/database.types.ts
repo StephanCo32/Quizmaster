@@ -350,6 +350,18 @@ export type Database = {
                 Update: Partial<PartyGameRow>;
                 Relationships: [];
             };
+            greetings: {
+                Row: { name: string; content: unknown; until: string | null };
+                Insert: { name: string; content: unknown; until?: string | null };
+                Update: never;
+                Relationships: [];
+            };
+            greeting_photos: {
+                Row: { id: number; data: string; position: string; whole: boolean };
+                Insert: { data: string; position?: string; whole?: boolean };
+                Update: never;
+                Relationships: [];
+            };
             client_errors: {
                 Row: ClientErrorRow;
                 Insert: Omit<ClientErrorRow, "id">;
