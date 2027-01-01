@@ -321,10 +321,58 @@
 .wall-sides button:disabled {
     opacity: 0.3;
 }
-.wall-levels {
+.wall-levels,
+.wall-levels div {
     display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 8px;
+}
+.wall-levels div {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.wall-levels h2 {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+}
+.wall-levels small {
+    color: var(--muted);
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+}
+.wall-levels.master {
+    margin-top: 4px;
+    padding: 14px;
+    background: var(--panel);
+    border: 2px solid var(--gold);
+    border-radius: var(--radius);
+}
+.wall-levels.master div {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.wall-levels.master h2 {
+    color: var(--gold);
+}
+.wall-levels.master button {
+    background: var(--raised);
+    border-color: var(--gold);
+}
+@media (max-width: 374px) {
+    .wall-solo h1 {
+        font-size: 38px;
+    }
+}
+/* On a laptop the big heading would push the levels off the screen. */
+@media (min-width: 700px) {
+    .wall-solo h1 {
+        max-width: none;
+        font-size: 36px;
+    }
 }
 .wall-levels button {
     min-height: 56px;
@@ -520,6 +568,8 @@
     font-weight: 800;
 }
 .wall-name input {
+    box-sizing: border-box;
+    width: 100%;
     min-height: 52px;
     padding: 0 14px;
     color: var(--paper);

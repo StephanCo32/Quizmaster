@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { computerAction, LEVELS, type Level } from "./computer";
+import { computerAction, LEVELS, MASTER_LEVELS, type Level } from "./computer";
 import { applyHostAction, applyPlayerAction, createWallState, winners, type WallState } from "./game";
 
 // The same numbers every run.
@@ -34,7 +34,7 @@ const points = (first: Level, second: Level, games: number) =>
 
 describe("the computer opponent", () => {
     it("plays whole games at every level and with several opponents", () => {
-        for (const level of LEVELS) expect(() => match(level, 1, 7)).not.toThrow();
+        for (const level of [...LEVELS, ...MASTER_LEVELS]) expect(() => match(level, 1, 7)).not.toThrow();
         expect(() => match(6, 2, 3, 4)).not.toThrow();
     }, 120000);
 
@@ -46,4 +46,8 @@ describe("the computer opponent", () => {
         },
         120000,
     );
+
+    it("is clearly stronger at the master levels than at level 10", () => {
+        expect(points(12, 10, 20)).toBeGreaterThanOrEqual(0.7);
+    }, 120000);
 });

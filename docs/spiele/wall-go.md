@@ -8,7 +8,7 @@ Figuren ziehen und Mauern bauen; das größte eigene Gebiet gewinnt.
 | Host | nur starten; bei Hängern eingreifen |
 | Spieler-Handy | aufstellen (wählen, bestätigen), ziehen, bauen |
 | Display (Publikum am Fernseher) | Brett |
-| Ohne Host / allein | „Mit Freunden“ (`/wall`) und „Gegen Computer“ (`/wall/solo`, Stufe 1–10) |
+| Ohne Host / allein | „Mit Freunden“ (`/wall`) und „Gegen Computer“ (`/wall/solo`, Stufe 1–10, Meister 11–14) |
 | Farbe | Sand, Weiß, Ziegelrot, Taubenblau, Moosgrün, Senfgelb, Pflaume, Rosé; im Warteraum und zwischen den Spielen wählbar |
 | Ton | Effekte und Musik an Display und Handy, die Schalter bleiben wie zuletzt |
 | Code | `src/components/wall/`, `src/lib/wall/` |
@@ -31,11 +31,18 @@ gelöscht sind.
 
 ## Computerstufen
 
-Alle Stufen schauen gleich weit voraus (eigener Zug, Antwort, nächster eigener Zug). Sie unterscheiden sich
-nur darin, wie stark sie sich beim Bewerten irren (`MISTAKE` in `computer.ts`); große Fehler sind seltener als
-kleine. Gemessen Computer gegen Computer, je 600 Partien, Anfang abwechselnd: Jede Stufe gewinnt 70–77 %
-gegen die Stufe darunter (149–208 Elo), egal wer anfängt. Stufe 1 und 10 sind etwa so stark wie vor dieser
-Eichung. Wer Bewertung (`judge` in `engine.ts`) oder Suche ändert, muss die Fehler neu eichen.
+Die Stufen 1–10 schauen gleich weit voraus (eigener Zug, Antwort, nächster eigener Zug). Sie unterscheiden
+sich nur darin, wie stark sie sich beim Bewerten irren (`mistake` in `computer.ts`); große Fehler sind seltener
+als kleine. Die Meister-Stufen 11–14 schauen so weit voraus, wie ihr Vorrat an Stellungen reicht
+(`positions`, 10 000 bis 200 000 pro Zug); mehr als 300 000 brachten in der Messung nichts mehr.
+
+Gemessen Computer gegen Computer, Anfang abwechselnd, je 600 Partien (ab Stufe 11: 300, Stufe 14: 160): Jede
+Stufe gewinnt 70–79 % gegen die Stufe darunter, egal wer anfängt. Stufe 1 und 10 sind etwa so stark wie vor
+dieser Eichung. Wer Bewertung (`judge` in `engine.ts`) oder Suche ändert, muss alles neu eichen.
+
+Gerechnet wird neben der Seite in einem Web Worker (`think.ts`, `computer.worker.ts`), damit das Brett
+bedienbar bleibt; geht das nicht, rechnet die Seite selbst. Stufe 14 braucht bei vierfach gebremster CPU etwa
+eine halbe Sekunde pro Zug, Stufe 10 rund 10 ms; beides verschwindet in der Denkpause von 2 bis 6 Sekunden.
 
 `engine.ts` bildet die Regeln aus `game.ts` als Bitmasken nach, damit der Computer schnell rechnet. Ändern
 sich die Regeln, müssen beide mit; `engine.test.ts` vergleicht sie.

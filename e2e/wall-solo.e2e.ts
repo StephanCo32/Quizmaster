@@ -11,7 +11,7 @@ test("a game against the computer is played on one phone", async ({ browser }) =
     await phone.waitForURL("**/wall/solo");
     await phone.waitForLoadState("networkidle");
     await phone.getByLabel("Dein Name").fill("Anna");
-    await phone.getByRole("button", { name: "10", exact: true }).click();
+    await phone.getByRole("button", { name: "14", exact: true }).click();
     // Two placements of each side, then the computer answers every move.
     for (let turn = 0; turn < 2; turn++) {
         // The computer takes its time, twice in a row in the middle of placing.
@@ -20,6 +20,8 @@ test("a game against the computer is played on one phone", async ({ browser }) =
         await phone.getByRole("button", { name: "Figur setzen" }).click();
     }
     await expect(phone.getByText("Du bist dran!")).toBeVisible({ timeout: 15_000 });
+    // The computer has thought beside the page, not on it.
+    expect(phone.workers()).toHaveLength(1);
     await expectNoSidewaysScroll(phone);
     await phone.screenshot({ path: "test-results/wall-solo.png" });
     await visit(phone, "/wall/solo");
