@@ -8,7 +8,29 @@ and the Players join on their phones. The interface is German.
 
 How to run an evening with friends: [docs/spieleabend.md](docs/spieleabend.md) (German).
 
-The end-to-end tests that play all six games are described in [docs/e2e.md](docs/e2e.md).
+The end-to-end tests that play all seven games are described in [docs/e2e.md](docs/e2e.md).
+
+## Your own copy
+
+You can run your own Quizmaster with its own production, fully separate from this one. You need:
+
+- accounts at GitHub, Supabase and Vercel (the free plans are enough to start);
+- `git`, Node.js 24 with npm, the GitHub CLI `gh` (signed in with `gh auth login`) and, for signed
+  release tags, `gpg` with a signing key;
+- Bash (on Windows: Git Bash).
+
+1. Fork this repository on GitHub and clone **your fork**.
+2. Open the **Actions** tab of the fork once and enable the workflows.
+3. Run `./scripts/setup-production.sh`. It creates or links your Supabase and Vercel projects, stores
+   the values in your fork's `production` Environment and starts the first release.
+4. Open your site, then `/host`, and sign in with the email address of your Supabase account.
+
+Nothing needs to be edited in the code: the release fills in your address from the `APP_URL` secret.
+The database is built from `supabase/migrations/`; no data is copied from the original.
+
+**Sign-in emails:** Supabase's built-in mail service is meant for testing. It only delivers to the
+addresses of your Supabase organisation and only a few per hour. For other Hosts, set up your own SMTP
+server in Supabase under **Authentication → Emails**.
 
 ## Local development
 
@@ -52,7 +74,7 @@ npm run dev
 ```
 
 Copy the local API URL, publishable key, and service-role key printed by
-`supabase start` into `.env.local`. Then open `http://localhost:3000`.
+`supabase start` into `.env.local`, and set `CONTENT_ADMIN_SECRET` to any local value. Then open `http://localhost:3000`.
 
 Application routes:
 
@@ -93,9 +115,15 @@ is used only by the production release workflow. Do not run `supabase config pus
 against Production from a development checkout.
 
 Content admins sign in with their approved Supabase Auth email address and
-`CONTENT_ADMIN_SECRET`; this issues a 12-hour HttpOnly session cookie and does
-not send an email. Add each admin's Auth user ID to `content_admin_roles` in
-both the Development and Production Supabase projects.
+`CONTENT_ADMIN_SECRET` (set in Vercel for Production, in `.env.local` locally);
+this issues a 12-hour HttpOnly session cookie and does not send an email.
+
+To make the first admin, sign in once as Host, then run this in the SQL Editor of
+the Supabase project (Development and Production each on their own):
+
+```sql
+select public.ensure_content_admin(id) from auth.users where email = 'you@example.com';
+```
 
 For first-time provisioning, run the interactive wizard from a clean `main`
 checkout using Git Bash:
@@ -105,7 +133,8 @@ checkout using Git Bash:
 ```
 
 It creates or links the Supabase and Vercel projects, configures the protected
-GitHub `production` Environment, starts the first signed release, and guides
+GitHub `production` Environment (without protection rules; add your own under
+**Settings → Environments**), starts the first signed release, and guides
 uptime-monitor setup. Secret prompts are hidden; values are sent directly to
 Vercel and GitHub and are not written to a local environment file.
 
@@ -123,7 +152,7 @@ anyone with write access to the repository can release this way. If the
 `production` Environment only allows tags, add `main` under its deployment
 branches first.
 
-The protected `production` GitHub Environment must define:
+The `production` GitHub Environment must define:
 
 - `NEXT_PUBLIC_SUPABASE_URL`
 - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
@@ -134,7 +163,7 @@ The protected `production` GitHub Environment must define:
 - `VERCEL_TOKEN`
 - `VERCEL_ORG_ID`
 - `VERCEL_PROJECT_ID`
-- `APP_URL` (the canonical production URL, for example `https://quizmaster-ebon-beta.vercel.app`)
+- `APP_URL` (the canonical production URL, for example `https://your-app.vercel.app`)
 
 The release workflow verifies the tag, runs the full check, applies pending
 Supabase migrations, and deploys the exact commit to Vercel Frankfurt. Configure
