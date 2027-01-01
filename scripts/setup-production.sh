@@ -185,7 +185,8 @@ finish() {
 # ──────────────────────────────────────────────────────────────────────────
 
 TOTAL_STAGES=6
-REPOSITORY="StephanCo32/Quizmaster"
+# The repository this checkout was cloned from, so that a fork configures itself and not the original.
+REPOSITORY=$(git remote get-url origin | sed -E 's#/+$##; s#\.git$##; s#^.*[:/]([^/:]+/[^/]+)$#\1#')
 VERCEL_CLI="vercel@59.4.0"
 
 set_environment_secret() {
@@ -230,6 +231,9 @@ gh auth status >/dev/null 2>&1 || {
 if ! command -v gpg >/dev/null 2>&1 || [[ -z "$(gpg --list-secret-keys --with-colons 2>/dev/null | grep '^sec:' || true)" ]]; then
   warn "No GPG signing key was found. Configure one before the release stage."
 fi
+say "Setting up ${REPOSITORY}, the origin of this checkout."
+step "In a fork, open the repository's Actions tab once and enable the workflows."
+confirm "Is ${REPOSITORY} your own repository?" || exit 1
 say "GitHub access and repository state are ready."
 pause "Continue to Supabase?"
 
@@ -267,6 +271,16 @@ VERCEL_ORG_ID=$(node -p "require('./.vercel/project.json').orgId")
 set_vercel_environment NEXT_PUBLIC_SUPABASE_URL "$NEXT_PUBLIC_SUPABASE_URL" public
 set_vercel_environment NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY "$NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY" public
 set_vercel_environment SUPABASE_SERVICE_ROLE_KEY "$SUPABASE_SERVICE_ROLE_KEY" secret
+step "The production address is usually https://<project name>.vercel.app; see Domains in the Vercel project."
+ask APP_URL "Production URL [https://${VERCEL_PROJECT_NAME}.vercel.app]:"
+APP_URL="${APP_URL:-https://${VERCEL_PROJECT_NAME}.vercel.app}"
+APP_URL="${APP_URL%/}"
+set_vercel_environment APP_URL "$APP_URL" public
+step "Choose a long password for content admins (it is asked for when they sign in). Enter skips it."
+ask_secret CONTENT_ADMIN_SECRET "Content admin secret:"
+if [[ -n "$CONTENT_ADMIN_SECRET" ]]; then
+  set_vercel_environment CONTENT_ADMIN_SECRET "$CONTENT_ADMIN_SECRET" secret
+fi
 
 stage "GitHub Production environment"
 say "Create the protected secret boundary consumed by the Production release workflow."
@@ -281,6 +295,7 @@ set_environment_secret SUPABASE_PROJECT_ID "$SUPABASE_PROJECT_ID"
 set_environment_secret VERCEL_TOKEN "$VERCEL_TOKEN"
 set_environment_secret VERCEL_ORG_ID "$VERCEL_ORG_ID"
 set_environment_secret VERCEL_PROJECT_ID "$VERCEL_PROJECT_ID"
+set_environment_secret APP_URL "$APP_URL"
 
 stage "First signed release"
 say "The tag starts migration and deployment. Continue only after the latest main CI run succeeds."
@@ -293,8 +308,9 @@ say "The tag starts migration and deployment. Continue only after the latest mai
   exit 1
 }
 LATEST_CI=$(gh run list --repo "$REPOSITORY" --workflow CI --branch main --limit 1 \
-  --json conclusion --jq '.[0].conclusion')
-[[ "$LATEST_CI" == "success" ]] || {
+  --json conclusion --jq '.[0].conclusion // empty')
+# A new fork has no run yet; the release runs the full check itself.
+[[ -z "$LATEST_CI" || "$LATEST_CI" == "success" ]] || {
   warn "Latest main CI conclusion is '$LATEST_CI', not success. Re-run later."
   exit 1
 }
@@ -318,8 +334,7 @@ say "Create an independent monitor for the public health endpoint."
 step "Choose HTTP(s) monitoring and a five-minute interval."
 step "Use the Vercel Production URL followed by /api/health."
 step "Treat only HTTP 200 as healthy and attach your preferred alert contact."
-ask PRODUCTION_URL "Production URL (for the final summary):"
-note "Health endpoint: ${PRODUCTION_URL%/}/api/health"
+note "Health endpoint: ${APP_URL}/api/health"
 pause "Confirm the monitor is active."
 
 finish
