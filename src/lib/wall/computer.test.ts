@@ -38,8 +38,12 @@ describe("the computer opponent", () => {
         expect(() => match(6, 2, 3, 4)).not.toThrow();
     }, 120000);
 
-    it("is stronger the higher the level", () => {
-        expect(points(5, 1, 8)).toBeGreaterThanOrEqual(0.75);
-        expect(points(8, 4, 6)).toBeGreaterThanOrEqual(0.75);
-    }, 120000);
+    // Two levels apart, about nine of ten games are won, so a few games already show that the steps are there.
+    it.each(LEVELS.slice(2))(
+        "is clearly stronger at level %i than two below",
+        (level) => {
+            expect(points(level, (level - 2) as Level, 30)).toBeGreaterThanOrEqual(0.7);
+        },
+        120000,
+    );
 });

@@ -29,6 +29,17 @@ mehreren, nur auf dem eigenen Handy) ein Gruß mit einem Foto aus `greeting_phot
 Texte und Fotos stehen nur in der Datenbank. `until` beendet den Gruß; ganz weg ist er, wenn die Zeilen
 gelöscht sind.
 
+## Computerstufen
+
+Alle Stufen schauen gleich weit voraus (eigener Zug, Antwort, nächster eigener Zug). Sie unterscheiden sich
+nur darin, wie stark sie sich beim Bewerten irren (`MISTAKE` in `computer.ts`); große Fehler sind seltener als
+kleine. Gemessen Computer gegen Computer, je 600 Partien, Anfang abwechselnd: Jede Stufe gewinnt 70–77 %
+gegen die Stufe darunter (149–208 Elo), egal wer anfängt. Stufe 1 und 10 sind etwa so stark wie vor dieser
+Eichung. Wer Bewertung (`judge` in `engine.ts`) oder Suche ändert, muss die Fehler neu eichen.
+
+`engine.ts` bildet die Regeln aus `game.ts` als Bitmasken nach, damit der Computer schnell rechnet. Ändern
+sich die Regeln, müssen beide mit; `engine.test.ts` vergleicht sie.
+
 ## Offen gegenüber der Pflichtliste
 
 - Proberunde auf einem echten iPhone steht aus.
