@@ -22,6 +22,12 @@ wählt, behält sie. Wessen gemerkte Farbe schon vergeben ist, bekommt die erste
 nehmen. Sobald die erste Figur gesetzt ist, ändert sich bis zum Spielende nichts. Bei einer Runde aus der
 Lobby startet das Spiel sofort; die gemerkte Farbe gilt dort, wenn das Handy vor der ersten Figur da ist.
 
+## Stufen besiegen
+
+Gewinnt man allein gegen den Computer (ein Unentschieden zählt nicht), ist die Stufe auf diesem Handy
+abgehakt, und die Stufe nach der höchsten besiegten ist golden gerahmt. Über der Auswahl steht, wie viele
+besiegt sind.
+
 ## Gruß nach dem Spiel
 
 Hat der eingegebene Name eine Zeile in `greetings` (klein geschrieben), erscheint nach jedem Spiel (auch zu
