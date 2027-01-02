@@ -146,6 +146,34 @@ export function regions(players: Player[], game: Game): Region[] {
     return found;
 }
 
+// What the planned turn would newly give to someone: one entry for each territory it completes, with the
+// squares that do not belong to that player yet.
+export function gains(
+    players: Player[],
+    game: Game,
+    plan: { pieceId: string; to: number; side: Side; breakSide: Side | null },
+): { owner: string; cells: number[] }[] {
+    const piece = game.pieces.find((p) => p.id === plan.pieceId);
+    const next = neighbour(plan.to, plan.side);
+    if (!piece || next === null) return [];
+    const walls = plan.breakSide ? without(game.walls, piece.at, plan.breakSide) : { ...game.walls };
+    const after = {
+        ...game,
+        walls: { ...walls, [edgeKey(plan.to, next)]: piece.owner },
+        pieces: game.pieces.map((p) => (p.id === piece.id ? { ...p, at: plan.to } : p)),
+    };
+    const held = new Map<number, string>();
+    // Without a single wall the board belongs to nobody yet.
+    if (Object.keys(game.walls).length)
+        for (const part of regions(players, game))
+            if (part.owners.length === 1) for (const cell of part.cells) held.set(cell, part.owners[0]);
+    return regions(players, after).flatMap(({ cells, owners }) => {
+        if (owners.length !== 1) return [];
+        const fresh = cells.filter((cell) => held.get(cell) !== owners[0]).sort((a, b) => a - b);
+        return fresh.length ? [{ owner: owners[0], cells: fresh }] : [];
+    });
+}
+
 export type Score = { playerId: string; total: number; largest: number };
 
 export function scores(players: Player[], game: Game): Score[] {
