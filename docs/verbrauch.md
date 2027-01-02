@@ -2,10 +2,10 @@
 
 Gemessen mit den Durchspiel-Tests (`npm run test:e2e`), Stand Dezember 2026, mit 8 Spielern:
 
-| Durchlauf                              | Datenbankaufrufe | Realtime-Nachrichten | Anfragen an die App | Daten aus der Datenbank |
-| -------------------------------------- | ---------------: | -------------------: | ------------------: | ----------------------: |
-| Quizmaster: Lobby, 2 Runden, Abschluss |          ca. 510 |              ca. 580 |             ca. 390 |              ca. 1,6 MB |
-| Duell: 1 Frage, Einsätze, Finale       |           ca. 70 |               ca. 20 |              ca. 30 |              ca. 0,6 MB |
+| Durchlauf | Datenbankaufrufe | Realtime-Nachrichten | Anfragen an die App | Daten aus der Datenbank |
+| --- | ---: | ---: | ---: | ---: |
+| Quizmaster: Lobby, 2 Runden, Abschluss | ca. 510 | ca. 580 | ca. 390 | ca. 1,6 MB |
+| Duell: 1 Frage, Einsätze, Finale | ca. 70 | ca. 20 | ca. 30 | ca. 0,6 MB |
 
 Die Grenzen pro Monat:
 

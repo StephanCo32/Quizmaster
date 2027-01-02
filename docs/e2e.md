@@ -15,7 +15,7 @@ Netzausfall, Neuladen und Doppeltipps:
 | Heiße Leitung     | `leitung.e2e.ts`     | im selben Test                                                                  |
 | Unter dem Hammer  | `hammer.e2e.ts`      | im selben Test                                                                  |
 | Rangelei          | `rangelei.e2e.ts`    | zweiter Test in derselben Datei                                                 |
-| Wall Go           | `wall.e2e.ts`        | zweiter Test in derselben Datei                                                 |
+| Wall Go            | `wall.e2e.ts`        | zweiter Test in derselben Datei                                                 |
 
 Dazu kommen die gemeinsame Lobby (`lobby`), die Test-Mitspieler (`test-players`), das App-Symbol
 (`app-icon`) und das Fehlerprotokoll (`error-log`).
