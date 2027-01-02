@@ -19,16 +19,17 @@ abweicht, steht das dort mit Grund.
 
 ★ Für jedes Spiel werden **Host, Spieler und Display (Publikum am Fernseher)** einzeln entworfen.
 
-| Ansicht | Gerät | Aufgabe | Pflicht? |
-| --- | --- | --- | --- |
-| **Host** | Laptop | Spiel anlegen, steuern, korrigieren | ★ immer |
-| **Display** (Publikum am Fernseher) | Fernseher | Zeigt allen den Stand | ★ immer |
-| **Spieler** | eigenes Handy | Tippen, abstimmen, bereit melden | nur wenn Spieler selbst etwas eingeben |
-| **Ohne Host / allein** | eigenes Handy | Von der Startseite aus spielen | nur wenn es für das Spiel Sinn ergibt |
+| Ansicht                             | Gerät         | Aufgabe                             | Pflicht?                               |
+| ----------------------------------- | ------------- | ----------------------------------- | -------------------------------------- |
+| **Host**                            | Laptop        | Spiel anlegen, steuern, korrigieren | ★ immer                                |
+| **Display** (Publikum am Fernseher) | Fernseher     | Zeigt allen den Stand               | ★ immer                                |
+| **Spieler**                         | eigenes Handy | Tippen, abstimmen, bereit melden    | nur wenn Spieler selbst etwas eingeben |
+| **Ohne Host / allein**              | eigenes Handy | Von der Startseite aus spielen      | nur wenn es für das Spiel Sinn ergibt  |
 
 Quizmaster hat alle drei. Beim Duell führt der Host alles, die Spieler brauchen kein eigenes Gerät.
 
 **Host**
+
 - ★ Zuerst für den **Laptop** gebaut: Was in einer Runde gebraucht wird, passt ohne Scrollen auf
   1366×768, auch mit 8 Spielern. Die Breite wird genutzt (Steuerung neben den Spielern).
 - Auf dem Handy bleibt alles bedienbar, ohne seitliches Scrollen (Notfall und Vorbereitung).
@@ -37,18 +38,21 @@ Quizmaster hat alle drei. Beim Duell führt der Host alles, die Spieler brauchen
 - Vor allem, was sich nicht zurücknehmen lässt, kommt eine Nachfrage.
 
 **Display**
+
 - Aus dem ganzen Raum lesbar, passt ohne Scrollen auf einen 720p-Fernseher.
 - Zeigt nie Geheimes: keine Lösungen, Stimmen oder Punkte vor der Auflösung. Es bekommt diese Daten
   gar nicht erst geschickt.
 - Schalter für Ton und Vollbild, der Bildschirm bleibt wach.
 
 **Spieler**
+
 - Ein Blick, eine Aktion: groß, was jetzt zu tun ist.
 - Beitritt per QR-Code oder Code, ohne Konto.
 - Wer wartet, sieht, worauf, und kann wenn möglich schon vorwählen.
 - ★ Was sich nicht zurücknehmen lässt (etwa eine Figur setzen), wird erst gewählt und dann bestätigt.
 
 **Ohne Host / allein** (falls im Steckbrief)
+
 - Start über eine sichtbare Kachel auf der Startseite, nicht über einen Textlink.
 - Wer eine Runde öffnet, kann sie auch wieder schließen; alle landen auf der Startseite.
 - ★ Ein Computergegner lässt sich ein paar Sekunden Zeit, mit Zufall, damit man mitkommt.

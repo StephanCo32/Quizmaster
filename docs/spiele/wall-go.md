@@ -2,16 +2,16 @@
 
 Figuren ziehen und Mauern bauen; das größte eigene Gebiet gewinnt.
 
-| | |
-| --- | --- |
-| Spieler | 2–4 (Brett mit 7×7 Feldern) |
-| Host | nur starten; bei Hängern eingreifen |
-| Spieler-Handy | aufstellen (wählen, bestätigen), ziehen, bauen |
-| Display (Publikum am Fernseher) | Brett |
-| Ohne Host / allein | „Mit Freunden“ (`/wall`) und „Gegen Computer“ (`/wall/solo`, Stufe 1–10, Meister 11–14) |
-| Farbe | Sand, Weiß, Ziegelrot, Taubenblau, Moosgrün, Senfgelb, Pflaume, Rosé; im Warteraum und zwischen den Spielen wählbar |
-| Ton | Effekte und Musik an Display und Handy, die Schalter bleiben wie zuletzt |
-| Code | `src/components/wall/`, `src/lib/wall/` |
+|                                 |                                                                                                                     |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Spieler                         | 2–4 (Brett mit 7×7 Feldern)                                                                                         |
+| Host                            | nur starten; bei Hängern eingreifen                                                                                 |
+| Spieler-Handy                   | aufstellen (wählen, bestätigen), ziehen, bauen                                                                      |
+| Display (Publikum am Fernseher) | Brett                                                                                                               |
+| Ohne Host / allein              | „Mit Freunden“ (`/wall`) und „Gegen Computer“ (`/wall/solo`, Stufe 1–10, Meister 11–14)                             |
+| Farbe                           | Sand, Weiß, Ziegelrot, Taubenblau, Moosgrün, Senfgelb, Pflaume, Rosé; im Warteraum und zwischen den Spielen wählbar |
+| Ton                             | Effekte und Musik an Display und Handy, die Schalter bleiben wie zuletzt                                            |
+| Code                            | `src/components/wall/`, `src/lib/wall/`                                                                             |
 
 Bedienung: [spieleabend.md](../spieleabend.md).
 
@@ -21,6 +21,11 @@ Ohne eigene Wahl gilt die Sitzreihenfolge. Eine gewählte Farbe ist für die and
 wählt, behält sie. Wessen gemerkte Farbe schon vergeben ist, bekommt die erste freie und kann eine andere
 nehmen. Sobald die erste Figur gesetzt ist, ändert sich bis zum Spielende nichts. Bei einer Runde aus der
 Lobby startet das Spiel sofort; die gemerkte Farbe gilt dort, wenn das Handy vor der ersten Figur da ist.
+
+## Vorschau beim Mauerbauen
+
+Ist die Seite gewählt, sind die Felder gestreift, die die Mauer jemandem neu bringt, in dessen Farbe und mit
+der Anzahl in der Ecke eines Felds ohne Figur (`gains` in `game.ts`). Das gilt allein und mit Freunden.
 
 ## Gruß nach dem Spiel
 

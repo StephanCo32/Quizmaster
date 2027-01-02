@@ -3,15 +3,15 @@
 Bunte Blasen von unten nach oben schießen: Drei oder mehr gleiche platzen, und was dann lose hängt, fällt
 mit. Die Decke rückt nach; man spielt so lange wie möglich auf den eigenen Punkterekord.
 
-| | |
-| --- | --- |
-| Spieler | 1 |
-| Host | keiner |
-| Spieler-Handy | zielen (ziehen), loslassen schießt; nächste Blase tauschen; Power-up antippen |
-| Display (Publikum am Fernseher) | keins |
-| Ohne Host / allein | nur so: Kachel auf der Startseite, `/blubb`; am Laptop mit Maus oder Tastatur (Pfeile, Leertaste, S) |
-| Ton | Wasserklänge: Schuss, Platzen (steigt bei Ketten), Fallen, Power-up, Decke rückt nach, Ende, neuer Rekord; Musik; still, sobald Tab oder Fenster nicht vorne ist |
-| Code | `src/lib/blubb/`, `src/components/blubb/` (nur im Browser, ohne Server) |
+|                                 |                                                                                                                                                                  |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Spieler                         | 1                                                                                                                                                                |
+| Host                            | keiner                                                                                                                                                           |
+| Spieler-Handy                   | zielen (ziehen), loslassen schießt; nächste Blase tauschen; Power-up antippen                                                                                    |
+| Display (Publikum am Fernseher) | keins                                                                                                                                                            |
+| Ohne Host / allein              | nur so: Kachel auf der Startseite, `/blubb`; am Laptop mit Maus oder Tastatur (Pfeile, Leertaste, S)                                                             |
+| Ton                             | Wasserklänge: Schuss, Platzen (steigt bei Ketten), Fallen, Power-up, Decke rückt nach, Ende, neuer Rekord; Musik; still, sobald Tab oder Fenster nicht vorne ist |
+| Code                            | `src/lib/blubb/`, `src/components/blubb/` (nur im Browser, ohne Server)                                                                                          |
 
 ## Eine Runde
 
@@ -28,13 +28,13 @@ Einzelne Blasen im Feld tragen ein Zeichen. Wer sie platzen oder fallen lässt, 
 Höchstens drei liegen bereit; eingesetzt wird es statt der nächsten Blase, der Zurück-Knopf links neben dem
 Oktopus legt es wieder weg.
 
-| Power-up | Wirkung |
-| --- | --- |
-| Bombe | sprengt alles im Umkreis von zwei Blasen |
-| Regenbogen | passt zu jeder Farbe |
-| Blitz | räumt die ganze Reihe, die er trifft |
-| Farbsauger | entfernt alle Blasen in der Farbe, die er trifft |
-| Fernrohr | die Ziellinie zeigt drei Schüsse lang den ganzen Weg mit Abprallern |
+| Power-up   | Wirkung                                                             |
+| ---------- | ------------------------------------------------------------------- |
+| Bombe      | sprengt alles im Umkreis von zwei Blasen                            |
+| Regenbogen | passt zu jeder Farbe                                                |
+| Blitz      | räumt die ganze Reihe, die er trifft                                |
+| Farbsauger | entfernt alle Blasen in der Farbe, die er trifft                    |
+| Fernrohr   | die Ziellinie zeigt drei Schüsse lang den ganzen Weg mit Abprallern |
 
 ## Aussehen
 

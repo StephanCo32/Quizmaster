@@ -50,17 +50,41 @@
 .wall-square.target {
     cursor: pointer;
 }
-.wall-square.target:not(:empty)::before {
+.wall-square.target:has(.wall-piece)::before {
     outline: 2px dashed rgb(255 255 255 / 0.6);
     outline-offset: -2px;
 }
-.wall-square.target:empty::after {
+.wall-square.target:not(:has(.wall-piece))::after {
     position: relative;
     width: 30%;
     aspect-ratio: 1;
     content: "";
     border: 3px solid #d2ab82;
     border-radius: 50%;
+}
+/* What the planned wall would give: stripes in the new owner's colour, and one small count. */
+.wall-square.gain::before {
+    background:
+        repeating-linear-gradient(45deg, var(--gain) 0 3px, transparent 3px 10px),
+        linear-gradient(160deg, #302e2d, #252423);
+}
+/* Still tappable, but the stripes are what counts now. */
+.wall-square.gain.target::after {
+    opacity: 0.3;
+}
+.wall-gain {
+    position: absolute;
+    top: 8%;
+    left: 8%;
+    z-index: 2;
+    padding: 2px 4px;
+    color: var(--ink);
+    background: var(--face);
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+    pointer-events: none;
 }
 /* Small enough to leave room beside a wall on every side. */
 .wall-piece {

@@ -6,6 +6,7 @@ import {
     createWallState,
     destinations,
     edgeKey,
+    gains,
     openSides,
     scores,
     settle,
@@ -151,6 +152,34 @@ describe("tearing walls down", () => {
         // Shown on the board afterwards: where from, where to, the new wall and the one that went.
         expect(after.last).toMatchObject({ from: 0, to: 2, wall: edgeKey(2, 9), broke: edgeKey(0, 1) });
         expect(after.breakers).toEqual(["p1", "p2", "p2", "p3", "p3"]);
+    });
+});
+
+describe("what a planned wall would give", () => {
+    // Walls run down east of column 0, all but the last one. One piece of Anna's stands in the column.
+    const almost = () => {
+        const state = placed(2, [14, 48, 41, 1]);
+        const at = [
+            { id: "a", owner: "p1", at: 14 },
+            { id: "b", owner: "p1", at: 1 },
+            { id: "c", owner: "p2", at: 48 },
+        ];
+        const game = { ...state.game!, pieces: at, walls: wallsEastOf(0, [0, 1, 2, 3, 4, 5]) };
+        return { players: state.players, game };
+    };
+
+    it("names the squares of the territory the wall completes", () => {
+        const { players, game } = almost();
+        expect(gains(players, game, { pieceId: "a", to: 42, side: "e", breakSide: null })).toEqual([
+            { owner: "p1", cells: [0, 7, 14, 21, 28, 35, 42] },
+        ]);
+    });
+
+    it("gives nothing for a wall that closes nothing, or for squares already held", () => {
+        const { players, game } = almost();
+        expect(gains(players, game, { pieceId: "a", to: 14, side: "n", breakSide: null })).toEqual([]);
+        const closed = { ...game, walls: wallsEastOf(0, [0, 1, 2, 3, 4, 5, 6]) };
+        expect(gains(players, closed, { pieceId: "a", to: 14, side: "s", breakSide: null })).toEqual([]);
     });
 });
 

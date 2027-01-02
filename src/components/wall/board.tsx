@@ -11,6 +11,7 @@ import {
     type Game,
     type Side,
     type WallView,
+    gains,
 } from "@/lib/wall/game";
 
 // In the order of COLOR_NAMES: the face of a stone or wall, its side, and the letter on it.
@@ -178,6 +179,17 @@ export function Board(props: {
     const faded = fadedKey === turnKey;
     // While somebody is planning, the marks of the last turn would only be in the way.
     const last = selected || ghost !== null || faded ? null : game.last;
+    // What the planned wall would newly give to someone, and the square that carries its count: the first
+    // one without a piece on it.
+    const gained = new Map<number, string>();
+    const counts = new Map<number, { owner: string; count: number }>();
+    if (preview?.side && selected)
+        for (const { owner, cells } of gains(players, game, { ...preview, side: preview.side, pieceId: selected })) {
+            for (const cell of cells) gained.set(cell, owner);
+            const taken = (cell: number) =>
+                cell === preview.to || game.pieces.some((p) => p.at === cell && p.id !== selected);
+            counts.set(cells.find((cell) => !taken(cell)) ?? cells[0], { owner, count: cells.length });
+        }
     const broken =
         preview?.breakSide && moving ? edgeKey(moving.at, neighbour(moving.at, preview.breakSide) ?? moving.at) : null;
 
@@ -196,17 +208,30 @@ export function Board(props: {
                     squareName(cell),
                     shown ? `Figur von ${nameOf(view, shown.owner)}` : "frei",
                     target ? "wählbar" : "",
+                    gained.has(cell) ? `gehört dann ${nameOf(view, gained.get(cell)!)}` : "",
                 ];
+                const gain = gained.get(cell);
+                const count = counts.get(cell);
                 return (
                     <button
                         key={cell}
                         type="button"
-                        className={`wall-square${target ? " target" : ""}${last?.to === cell && last.from === cell ? " last-to" : ""}`}
-                        style={owner ? ({ "--owner": `${colorOf(view, owner).face}33` } as CSSProperties) : undefined}
+                        className={`wall-square${target ? " target" : ""}${gain ? " gain" : ""}${last?.to === cell && last.from === cell ? " last-to" : ""}`}
+                        style={
+                            {
+                                "--owner": owner ? `${colorOf(view, owner).face}33` : undefined,
+                                "--gain": gain ? `${colorOf(view, gain).face}66` : undefined,
+                            } as CSSProperties
+                        }
                         aria-label={label.filter(Boolean).join(", ")}
                         disabled={!target}
                         onClick={() => onSquare?.(cell)}
                     >
+                        {count && (
+                            <span className="wall-gain" style={colorVars(view, count.owner)} aria-hidden="true">
+                                +{count.count}
+                            </span>
+                        )}
                         {ghost === cell && view.you && (
                             <span className="wall-piece selected" style={colorVars(view, view.you)}>
                                 {nameOf(view, view.you).slice(0, 1).toUpperCase()}

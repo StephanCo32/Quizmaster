@@ -27,7 +27,7 @@ const meta = {
     title: "Host/Party Setup",
     component: PartySetup,
     parameters: { viewport: { defaultViewport: "host" } },
-    args: { roster: [], rounds: [], templates: [], /* ... */ },
+    args: { roster: [], rounds: [], templates: [] /* ... */ },
 } satisfies Meta<typeof PartySetup>;
 
 export default meta;
@@ -41,6 +41,7 @@ Storybook uses a **framework adapter + builder** (Webpack or Vite) to compile st
 Each story renders inside a **fully isolated iframe**, with no access to the app's own providers, routing, or global state unless a story/decorator supplies it. Per the [official "Why Storybook" doc](https://storybook.js.org/docs/get-started/why-storybook): "Storybook is packaged as a small, development-only workshop that lives alongside your app. It provides an isolated iframe to render components without interference from app business logic and context."
 
 The UI splits into:
+
 - **Manager**: sidebar, toolbar, and addon panels (Controls, Actions, Accessibility, etc.) — outside the iframe.
 - **Preview**: the iframe itself, containing only the rendered story.
 
@@ -55,12 +56,12 @@ The UI splits into:
 
 ### How this differs from running the real app
 
-| Aspect | Storybook | Full app |
-|---|---|---|
-| Isolation | Iframe sandbox, no app context | Full app state, routing, auth |
-| Startup | Renders one component instantly | Full boot: data fetching, auth, init |
-| State | Explicit via `args`/decorators | Implicit, from real app state |
-| Mocking | Trivial — supply args/decorators | Needs real or stubbed services |
+| Aspect    | Storybook                        | Full app                             |
+| --------- | -------------------------------- | ------------------------------------ |
+| Isolation | Iframe sandbox, no app context   | Full app state, routing, auth        |
+| Startup   | Renders one component instantly  | Full boot: data fetching, auth, init |
+| State     | Explicit via `args`/decorators   | Implicit, from real app state        |
+| Mocking   | Trivial — supply args/decorators | Needs real or stubbed services       |
 
 ---
 
@@ -89,6 +90,7 @@ Storybook is used for: isolated UI development, living documentation of componen
 ## Sources
 
 **Official Storybook documentation**
+
 - https://storybook.js.org/ — home page
 - https://storybook.js.org/docs/get-started/whats-a-story — story concept, CSF
 - https://storybook.js.org/docs/get-started/why-storybook — problem/solution framing, iframe isolation
@@ -97,10 +99,12 @@ Storybook is used for: isolated UI development, living documentation of componen
 - https://storybook.js.org/docs/ai — the "AI"/agentic setup section
 
 **Official GitHub repository**
+
 - https://github.com/storybookjs/storybook — source, contributors, issue tracker
 - https://github.com/storybookjs/storybook/blob/main/LICENSE — MIT license
 
 **Local project files (ground truth for this repo)**
+
 - [.storybook/main.ts](../../.storybook/main.ts)
 - [.storybook/preview.ts](../../.storybook/preview.ts)
 - [src/components/host/host-dashboard.stories.tsx](../../src/components/host/host-dashboard.stories.tsx)
@@ -110,4 +114,5 @@ Storybook is used for: isolated UI development, living documentation of componen
 - [node_modules/@storybook/nextjs-vite/package.json](../../node_modules/@storybook/nextjs-vite/package.json)
 
 **Referenced standard**
+
 - https://componentdriven.org/ — Component-Driven Development philosophy cited by Storybook's own docs
