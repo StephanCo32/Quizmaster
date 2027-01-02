@@ -391,6 +391,25 @@
         font-size: 38px;
     }
 }
+/* Levels already beaten step back; the one after the highest of them stands out. */
+.wall-levels button.beaten {
+    opacity: 0.65;
+}
+.wall-levels button.beaten:disabled {
+    opacity: 0.4;
+}
+.wall-levels button small {
+    color: #4fbf84;
+}
+.wall-levels button.next,
+.wall-levels.master button.next {
+    border: 3px solid var(--gold);
+    box-shadow: 0 0 10px rgb(255 201 92 / 0.45);
+}
+.wall-phone p.wall-beaten {
+    display: flex;
+    justify-content: space-between;
+}
 /* On a laptop the big heading would push the levels off the screen. */
 @media (min-width: 700px) {
     .wall-solo h1 {

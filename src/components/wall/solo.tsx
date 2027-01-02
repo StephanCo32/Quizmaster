@@ -11,6 +11,7 @@ import {
     createWallState,
     playerActionSchema,
     toWallView,
+    winners,
     type WallState,
 } from "@/lib/wall/game";
 import { think } from "@/lib/wall/think";
@@ -55,6 +56,18 @@ export function SoloWall() {
     }, []);
 
     const game = state?.game;
+    // Which levels were beaten on this phone, one bit for each.
+    const [beaten, setBeaten] = useStored("quizmaster.wall-beaten", 0);
+    const isBeaten = (choice: Level) => Boolean(beaten & (1 << choice));
+    const all = [...LEVELS, ...MASTER_LEVELS];
+    const record = all.findLast(isBeaten);
+    const next = record === undefined ? undefined : all[all.indexOf(record) + 1];
+    useEffect(() => {
+        if (!state?.game || state.game.phase !== "over" || !level || beaten & (1 << level)) return;
+        // Only a win of one's own counts, not a draw.
+        const won = winners(state.players, state.game);
+        if (won.length === 1 && won[0] === YOU) setBeaten(beaten | (1 << level));
+    }, [state, level, beaten, setBeaten]);
     const waiting = Boolean(game && game.phase !== "over" && game.turn.playerId === COMPUTER);
     useEffect(() => {
         if (!waiting || !state || !level) return;
@@ -82,6 +95,8 @@ export function SoloWall() {
             key={choice}
             type="button"
             disabled={!ready}
+            className={isBeaten(choice) ? "beaten" : choice === next ? "next" : undefined}
+            aria-label={isBeaten(choice) ? `${choice}, besiegt` : undefined}
             onClick={() => {
                 remember();
                 setLevel(choice);
@@ -89,6 +104,7 @@ export function SoloWall() {
             }}
         >
             {choice}
+            {isBeaten(choice) && <small> ✓</small>}
         </button>
     );
 
@@ -100,6 +116,14 @@ export function SoloWall() {
                     Dein Name
                     <input maxLength={30} value={name} onChange={(event) => setName(event.target.value)} />
                 </label>
+                {record !== undefined && (
+                    <p className="wall-beaten">
+                        <span>Besiegt</span>
+                        <b>
+                            {all.filter(isBeaten).length} von {all.length}
+                        </b>
+                    </p>
+                )}
                 <section className="wall-levels" aria-labelledby="wall-levels">
                     <h2 id="wall-levels">
                         Wie stark? <small>1 ist ganz leicht</small>

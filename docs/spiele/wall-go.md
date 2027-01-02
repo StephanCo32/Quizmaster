@@ -27,6 +27,13 @@ Lobby startet das Spiel sofort; die gemerkte Farbe gilt dort, wenn das Handy vor
 Ist die Seite gewählt, sind die Felder gestreift, die die Mauer jemandem neu bringt, in dessen Farbe und mit
 der Anzahl in der Ecke eines Felds ohne Figur (`gains` in `game.ts`). Das gilt allein und mit Freunden.
 
+## Stufen besiegen
+
+Gewinnt man allein gegen den Computer (ein Unentschieden zählt nicht), ist die Stufe auf diesem Handy
+abgehakt, und die Stufe nach der höchsten besiegten ist golden gerahmt. Über der Auswahl steht, wie viele
+besiegt sind.
+
+
 ## Gruß nach dem Spiel
 
 Hat der eingegebene Name eine Zeile in `greetings` (klein geschrieben), erscheint nach jedem Spiel (auch zu
