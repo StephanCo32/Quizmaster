@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getHost } from "@/lib/host/session";
-import { applyHostAction, hostActionSchema, settle, TimeRuleError, toHostView } from "@/lib/zeit/game";
-import { changeTimeGame, deleteTimeGame, getTimeGame } from "@/lib/zeit/store";
+import { applyHostAction, hostActionSchema, TimeRuleError, toHostView } from "@/lib/zeit/game";
+import { changeTimeGame, deleteTimeGame, getSettledTimeGame } from "@/lib/zeit/store";
 
 type Context = { params: Promise<{ gameId: string }> };
 const notFound = () => NextResponse.json({ error: "not_found" }, { status: 404 });
@@ -18,10 +18,9 @@ async function authorize(context: Context) {
 
 export async function GET(_request: Request, context: Context) {
     const access = await authorize(context);
-    const game = access && (await getTimeGame(access.gameId, access.hostId));
+    const game = access && (await getSettledTimeGame(access.gameId, access.hostId));
     if (!game) return notFound();
-    const now = Date.now();
-    return NextResponse.json(toHostView(game.revision, settle(game.state, now), now));
+    return NextResponse.json(toHostView(game.revision, game.state, Date.now()));
 }
 
 export async function POST(request: Request, context: Context) {

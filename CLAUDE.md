@@ -50,7 +50,8 @@ release.
 - **Duell:** one JSON document per game (`duel_games.state`). The host's phone applies an action
   from `game.ts` at once, the server applies the same action and checks the revision.
 - **Zeitauktion:** one JSON document per game (`time_games.state`). Only the server applies actions, and
-  applies them again if another buzzer was faster. Phones measure their own holding time.
+  applies them again if another buzzer was faster. Phones measure their own holding time. A round also
+  ends by time passing (`settle`), and every read stores that (`getSettledTimeGame`).
 
 - **Heiße Leitung:** one JSON document per game (`call_games.state`), server only, retried like
   Zeitauktion. Who gets through is decided on read (`settle`), so pages refetch at `connectAt`; the API
@@ -85,7 +86,9 @@ npx supabase db reset && npm run test:e2e
 local Supabase; `-- -g rangelei` for one game).
 
 `check` runs format, lint, types, unit tests, database tests and both builds. Database tests expect an
-empty database, so reset after e2e. `npm run format` fixes formatting.
+empty database, so reset after e2e. `npm run format` fixes formatting: code and stylesheets only, so do
+not run Prettier over documents or JSON by hand (it would rewrite many of them). The rules
+(`src/lib/*/game.ts`, `wall/engine.ts`) import no React, Next.js, Supabase or server code; lint checks it.
 
 To try a game alone: `npm run dev`, open a new Lobby as Host, then `npm run mitspieler -- ABC123 8`
 (the Lobby's code and up to 8 test players, `scripts/test-players.mjs`, local only).

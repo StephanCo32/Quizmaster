@@ -141,3 +141,37 @@ test("a Zeitauktion survives a lost network, a cancelled round and a double clic
     // The failed requests of the outage are expected, crashes are not.
     expect(room.errors).toEqual([]);
 });
+
+// A round let go within the first moments ends by time alone. Whoever notices that has to save it, or
+// the others never hear of it: here the Host's read lands just after the round is over.
+test("a Zeitauktion round ends on the TV although only the Host's read noticed it", async ({ browser }) => {
+    const account = await createHost();
+    const room = createRoom(browser);
+    const host = await room.open("host", "desk", account.cookie);
+    await visit(host, "/host/zeit");
+    await host.getByRole("button", { name: "Spiel anlegen" }).click();
+    await host.waitForURL(/\/host\/zeit\/[0-9a-f-]{36}/);
+    const gameId = host.url().split("/").pop()!;
+    const tv = await room.open("tv", "tv");
+    await visit(tv, `/display/zeit/${gameId}`);
+    const phone = await room.open("Anna", "phone");
+    await visit(phone, `/zeit/${gameId}`);
+    await phone.getByLabel("Dein Name").fill("Anna");
+    await phone.getByRole("button", { name: "Mitspielen" }).click();
+    await expect(host.getByRole("row")).toHaveCount(2);
+
+    await host.getByRole("button", { name: "Runde 1 starten" }).click();
+    await hold(phone);
+    await expect(tv.getByRole("timer")).toHaveText(/0:00,\d/, { timeout: 10_000 });
+    const started = Date.now();
+    // The Host's page hears of the release only once the round is over by time. Its read then says so,
+    // and that takes back the "tick" it would have sent: here that request never leaves the page.
+    await host.route(`**/api/zeit/games/${gameId}`, async (route) => {
+        if (route.request().method() !== "GET") return;
+        await host.waitForTimeout(Math.max(0, started + 1600 - Date.now()));
+        await route.continue();
+    });
+    await phone.mouse.up();
+    await expect(tv.locator("p.zeit-winner")).toHaveText("Anna");
+    expect(room.errors).toEqual([]);
+});
