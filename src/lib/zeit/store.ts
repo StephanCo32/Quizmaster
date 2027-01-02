@@ -1,7 +1,7 @@
 import "server-only";
 import { gameStore } from "@/lib/game-store";
 import type { TimeGameRow } from "@/lib/supabase/database.types";
-import { createTimeState, toHostView, toTimeScreen, type TimeState } from "./game";
+import { createTimeState, settle, toHostView, toTimeScreen, type TimeState } from "./game";
 
 // Phones only reload for what they show; who holds is nobody else's business.
 const forPlayers = (state: TimeState) =>
@@ -23,6 +23,14 @@ const store = gameStore(
 export const listTimeGames = store.list;
 export const getTimeGame = store.get;
 export const changeTimeGame = store.change;
+
+// A round also ends by time passing. Whoever reads that has to save it: a Host page that reads "over"
+// drops its "tick", and the other pages would never hear of it.
+export async function getSettledTimeGame(gameId: string, hostId?: string) {
+    const game = await getTimeGame(gameId, hostId);
+    if (!game || settle(game.state, Date.now()) === game.state) return game;
+    return changeTimeGame(gameId, (state) => settle(state, Date.now()), hostId);
+}
 
 export const createTimeGame = (hostId: string, title: string, rounds: number, minutes: number) =>
     store.create(hostId, title, createTimeState(rounds, minutes));
