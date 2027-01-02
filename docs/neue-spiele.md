@@ -119,6 +119,9 @@ Quizmaster hat alle drei. Beim Duell führt der Host alles, die Spieler brauchen
   die Typprüfung, was noch fehlt.
 - eine Migration: neue Art und ID-Spalte in `party_games`, dazu `database.types.ts`
 - `src/lib/<spiel>/store.ts`: auf `gameStore` aus `src/lib/game-store.ts` aufsetzen, Tabelle dort eintragen
+- `src/app/api/<spiel>/`: die Routen aus `src/lib/game-api.ts` zusammensetzen (`hostRoutes`, `playerRoutes`,
+  `screenRoute`). Alle drei lesen dasselbe; läuft im Spiel eine Uhr ab, ist das ein Lesen, das den Stand
+  speichert (wie `getSettledTimeGame`)
 - `src/app/api/host/parties/[partyId]/game/route.ts`: starten und die Lobby-Spieler setzen
 - `src/components/party-game/`: Karte in `lobby-hub.tsx`, Handy in `phones.ts`, Fernseher in `screens.tsx`,
   Kopf der Host-Seiten in `game-shell.tsx`
