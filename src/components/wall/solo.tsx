@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { usePlayerName } from "@/lib/ui/use-player-name";
 import { useStayAwake } from "@/lib/ui/use-stay-awake";
-import { computerAction, LEVELS, type Level } from "@/lib/wall/computer";
+import { LEVELS, MASTER_LEVELS, type Level } from "@/lib/wall/computer";
 import {
     applyHostAction,
     applyPlayerAction,
@@ -13,6 +13,7 @@ import {
     toWallView,
     type WallState,
 } from "@/lib/wall/game";
+import { think } from "@/lib/wall/think";
 import { useStored } from "@/lib/ui/use-stored";
 import { ColorSwatches } from "./color-picker";
 import { PhoneGame } from "./phone";
@@ -60,42 +61,57 @@ export function SoloWall() {
         const [least, most] = THINKING_MS[state.game!.phase === "placing" ? "placing" : "moving"];
         const wait = least + Math.random() * (most - least);
         const started = Date.now();
-        // First the board is drawn, then the computer thinks; its thinking counts towards the wait.
-        let timer = window.setTimeout(() => {
-            const action = computerAction(state, level);
+        let gone = false;
+        let timer = 0;
+        // Its thinking counts towards the wait.
+        void think(state, level).then((action) => {
+            if (gone) return;
             timer = window.setTimeout(
                 () => setState(applyPlayerAction(state, COMPUTER, action, 0, () => COMPUTER)),
                 Math.max(0, wait - (Date.now() - started)),
             );
-        }, 300);
-        return () => window.clearTimeout(timer);
+        });
+        return () => {
+            gone = true;
+            window.clearTimeout(timer);
+        };
     }, [waiting, state, level]);
+
+    const levelButton = (choice: Level) => (
+        <button
+            key={choice}
+            type="button"
+            disabled={!ready}
+            onClick={() => {
+                remember();
+                setLevel(choice);
+                setState(newRound(typed, color));
+            }}
+        >
+            {choice}
+        </button>
+    );
 
     if (!view || !game)
         return (
-            <main className="wall-phone" lang="de">
+            <main className="wall-phone wall-solo" lang="de">
                 <h1>Gegen den Computer</h1>
                 <label className="wall-name">
                     Dein Name
                     <input maxLength={30} value={name} onChange={(event) => setName(event.target.value)} />
                 </label>
-                <p>Wie stark soll er spielen? 1 ist ganz leicht, 10 am stärksten.</p>
-                <div className="wall-levels" role="group" aria-label="Stufe">
-                    {LEVELS.map((choice) => (
-                        <button
-                            key={choice}
-                            type="button"
-                            disabled={!ready}
-                            onClick={() => {
-                                remember();
-                                setLevel(choice);
-                                setState(newRound(typed, color));
-                            }}
-                        >
-                            {choice}
-                        </button>
-                    ))}
-                </div>
+                <section className="wall-levels" aria-labelledby="wall-levels">
+                    <h2 id="wall-levels">
+                        Wie stark? <small>1 ist ganz leicht</small>
+                    </h2>
+                    <div>{LEVELS.map(levelButton)}</div>
+                </section>
+                <section className="wall-levels master" aria-labelledby="wall-master">
+                    <h2 id="wall-master">
+                        Meister <small>schaut weiter voraus</small>
+                    </h2>
+                    <div>{MASTER_LEVELS.map(levelButton)}</div>
+                </section>
                 <ColorSwatches picked={color < 0 ? 0 : color} onPick={setColor} />
                 <Link className="back-link" href="/">
                     Zur Startseite
